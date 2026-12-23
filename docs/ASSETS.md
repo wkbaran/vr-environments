@@ -1,0 +1,30 @@
+# Asset sources
+
+## Rain City and Tideglass
+
+Rain City's material inputs include the following [ambientCG](https://docs.ambientcg.com/license/) sets. Tideglass also uses material assets from the terrace project.
+
+| Material | Authoring input |
+| --- | --- |
+| Upholstery | [Fabric 026](https://ambientcg.com/a/Fabric026), 8K |
+| Quilted throw | [Fabric 048](https://ambientcg.com/a/Fabric048), 4K |
+| Floor | [Terrazzo 003](https://ambientcg.com/a/Terrazzo003), 4K |
+| Wood | [Wood 067](https://ambientcg.com/a/Wood067), 4K |
+
+## Xpedition
+
+The cabin uses [Poly Haven](https://polyhaven.com/license) scans. The ship materials adjust tint, physical repeat and roughness for each surface.
+
+| Scan | Creator |
+| --- | --- |
+| [Rough Linen](https://polyhaven.com/a/rough_linen) | Rico Cilliers and colormass |
+| [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | Rico Cilliers and colormass |
+| [Black Walnut Veneer 03](https://polyhaven.com/a/black_walnut_veneer_03) | Jenelle van Heerden |
+| [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel |
+| [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) | Rob Tuytel |
+
+The asset providers publish these sets under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This statement applies only to the listed third-party assets.
+
+## Unreal Engine
+
+The projects use Epic's VR template assets. See [Unreal Engine's license](https://www.unrealengine.com/eula/unreal) for the terms covering template examples. Install each required engine version separately.

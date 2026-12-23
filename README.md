@@ -10,7 +10,7 @@
 ![Blender](https://img.shields.io/badge/art-Blender-E87D0D?logo=blender&logoColor=white)
 ![Git LFS](https://img.shields.io/badge/assets-Git_LFS-6854AA?logo=git&logoColor=white)
 
-[Environments](#environments) · [Getting started](#getting-started) · [Controls](#controls) · [Development](#development)
+[Environments](#environments) · [Getting started](#getting-started) · [Controls](#controls) · [Development](#development) · [Asset credits](docs/ASSETS.md)
 
 </div>
 
@@ -29,6 +29,8 @@
 | Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
 
 ## Getting started
+
+> **Import in progress.** The Unreal projects and their Git LFS assets are still pending. The setup steps below apply once the three project folders appear on `main`.
 
 Each world opens independently on Windows. Install the matching Unreal Engine version, Visual Studio C++ build tools with a Windows SDK, and [Git LFS](https://git-lfs.com/).
 
