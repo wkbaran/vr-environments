@@ -16,11 +16,13 @@
 
 ## Environments
 
-<p align="center">
-  <a href="docs/images/RainCity.png"><img src="docs/images/RainCity.png" width="32%" alt="Rain City rooftop overlooking the illuminated skyline"></a>
-  <a href="docs/images/Tideglass.png"><img src="docs/images/Tideglass.png" width="32%" alt="Tideglass coastal retreat above breaking waves"></a>
-  <a href="docs/images/Xpedition.png"><img src="docs/images/Xpedition.png" width="32%" alt="Xpedition passenger lounge above the clouds"></a>
-</p>
+These three worlds were inspired by ambient videos from [Retrocausal Memories](https://www.youtube.com/channel/UC1JtuuVpw66uHXDVhZpQ1qA). Select a screenshot to enlarge it or a video still to watch the original on YouTube.
+
+| Unreal Engine screenshot | YouTube inspiration |
+| :---: | :---: |
+| [![Rain City rooftop overlooking the illuminated skyline](docs/images/RainCity.png)](docs/images/RainCity.png)<br>**Rain City** | [![A lantern-lit terrace above a rainy neon skyline](https://i.ytimg.com/vi/fxTH-zfnW-Y/maxres2.jpg)](https://www.youtube.com/watch?v=fxTH-zfnW-Y)<br>[▶ Neo Bangkok 2078](https://www.youtube.com/watch?v=fxTH-zfnW-Y) |
+| [![Tideglass coastal retreat above breaking waves](docs/images/Tideglass.png)](docs/images/Tideglass.png)<br>**Tideglass** | [![Cliffside homes overlooking waves breaking on the rocks](https://i.ytimg.com/vi/QfgOFJ8PJ1s/maxres2.jpg)](https://www.youtube.com/watch?v=QfgOFJ8PJ1s)<br>[▶ Neo Atlantic](https://www.youtube.com/watch?v=QfgOFJ8PJ1s) |
+| [![Xpedition passenger lounge above the clouds](docs/images/Xpedition.png)](docs/images/Xpedition.png)<br>**Xpedition** | [![A spacecraft lounge and reflecting pool above the clouds](https://i.ytimg.com/vi/WjY0s0ALnRU/maxres2.jpg)](https://www.youtube.com/watch?v=WjY0s0ALnRU)<br>[▶ Stasis](https://www.youtube.com/watch?v=WjY0s0ALnRU) |
 
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
