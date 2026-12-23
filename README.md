@@ -1,0 +1,68 @@
+<div align="center">
+
+# VR Environments
+
+**A rainy rooftop, a perch above the surf, and a lounge above the clouds.**
+
+![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.8_%C2%B7_5.9-31333B?logo=unrealengine&logoColor=white)
+![OpenXR](https://img.shields.io/badge/VR-OpenXR-137D85)
+![SteamVR](https://img.shields.io/badge/runtime-SteamVR-1B4267?logo=steam&logoColor=white)
+![Blender](https://img.shields.io/badge/art-Blender-E87D0D?logo=blender&logoColor=white)
+![Git LFS](https://img.shields.io/badge/assets-Git_LFS-6854AA?logo=git&logoColor=white)
+
+[Environments](#environments) · [Getting started](#getting-started) · [Controls](#controls) · [Development](#development)
+
+</div>
+
+## Environments
+
+**Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
+
+**Tideglass** looks out over a rocky coast. Follow a wave as it breaks against the headland, then watch the water drain off the ledges in small waterfalls.
+
+**Xpedition** is a passenger lounge above the clouds. Sit by the reflecting pool, walk up to the bridge, or settle into the pilot’s seat and watch the cloud banks drift past.
+
+| Environment | Unreal Engine | Project | Editor map |
+| --- | --- | --- | --- |
+| Rain City | 5.8 | `RainCity/AmbientRetreat.uproject` | `L_RainCity_V2` |
+| Tideglass | 5.8 | `Tideglass/Tideglass.uproject` | `L_Tideglass_V3` |
+| Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
+
+## Getting started
+
+Each world opens independently on Windows. Install the matching Unreal Engine version, Visual Studio C++ build tools with a Windows SDK, and [Git LFS](https://git-lfs.com/).
+
+```sh
+git lfs install
+git clone https://github.com/wkbaran/vr-environments.git
+cd vr-environments
+git lfs pull
+```
+
+1. Open the project with the engine version in the table. Allow Unreal to build the native `TerraceMotion` plugin and finish compiling shaders.
+2. Check the editor map. Tideglass opens on V3 but keeps an older fallback map in its game settings.
+3. Choose **Play** for a desktop preview. For **VR Preview**, start SteamVR with the headset connected and SteamVR selected as the OpenXR runtime. Run one environment at a time.
+
+## Controls
+
+The controller layout uses the original Vive wands. Close the settings panel before moving or changing seats.
+
+| Action | Vive | Keyboard |
+| --- | --- | --- |
+| Move | Click and hold the left pad in the direction of travel | W A S D |
+| Snap turn | Click the left or right edge of the right pad | Q or E |
+| Change seats | Click the center of the right pad | C |
+| Return home | Click the bottom of the right pad | Home |
+| Teleport | Hold the top of the right pad to aim, then release | |
+| Open or close settings | Menu on either wand | M |
+| Adjust settings | Point and squeeze the trigger | Arrows and Enter |
+
+Opening the SteamVR dashboard cancels an active gesture. Release held controls before resuming. In VR, the mixer looks for a Beyond Audio Strap and falls back to the default output if the strap disconnects. Windows playback settings stay unchanged.
+
+## Development
+
+Each project keeps its own configuration, content, tools and copy of the movement plugin. The floor boundaries, seat locations and sound controls vary by environment. Test shared input changes in all three.
+
+Use `python VRWorkflow/inspect_project.py Tideglass` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity` or `Xpedition` to inspect another world. The inspection runs without opening Unreal.
+
+Keep generated builds, local settings, shader caches and profiling captures out of Git. Track Unreal packages, Blender scenes, mesh exports, textures and audio with Git LFS.
