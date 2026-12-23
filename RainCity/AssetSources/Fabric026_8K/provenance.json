@@ -1,0 +1,11 @@
+{
+ "asset": "Fabric026_8K-PNG",
+ "provided_by": "User",
+ "source_folder": "./AssetSources/Fabric026_8K",
+ "source_url": null,
+ "license": "Not included in supplied folder; record before redistribution",
+ "source_resolution": 8192,
+ "unreal_max_texture_size": 4096,
+ "maps_used": ["Color", "NormalDX", "Roughness"],
+ "notes": "Original PNGs copied unchanged. Texture size limit is an Unreal setting, not a modification to source images. Grain scale and recoloring are material settings."
+}

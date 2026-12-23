@@ -1,0 +1,9 @@
+{
+  "asset": "Wood067_4K-PNG",
+  "provided_by": "User",
+ "source_folder": "./AssetSources/Wood067_4K",
+  "source_url": null,
+  "license": "Not included in supplied folder; record before redistribution",
+  "maps_used": ["Color", "NormalDX", "Roughness"],
+  "notes": "Original files copied unchanged. Height/displacement not used. Physical texture repeat is an artistic choice, not verified scan metadata."
+}

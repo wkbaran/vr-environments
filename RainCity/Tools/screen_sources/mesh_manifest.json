@@ -1,0 +1,70 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Screen_MediaSlab",
+      "vertices": 304,
+      "triangles": 532,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Screen_RoofBillboard",
+      "vertices": 416,
+      "triangles": 728,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Screen_StackedMedia",
+      "vertices": 544,
+      "triangles": 952,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Screen_ArcadeBlock",
+      "vertices": 736,
+      "triangles": 1288,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Screen_ScreenTower",
+      "vertices": 544,
+      "triangles": 952,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    }
+  ],
+  "source": "./Tools/screen_sources/Screen_Architecture.blend"
+}

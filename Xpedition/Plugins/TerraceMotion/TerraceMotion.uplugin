@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3, "Version": 1, "VersionName": "1.0",
+  "FriendlyName": "Xpedition Movement",
+  "Description": "Seating, movement, lounge controls and spatial sound for Xpedition.",
+  "Category": "VR",
+  "EnabledByDefault": true,
+  "Modules": [{"Name":"TerraceMotion","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"EnhancedInput","Enabled":true}]
+}

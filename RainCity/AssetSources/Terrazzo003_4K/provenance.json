@@ -1,0 +1,9 @@
+{
+ "asset": "Terrazzo003_4K-PNG",
+ "provided_by": "User",
+ "source_folder": "./AssetSources/Terrazzo003_4K",
+ "source_url": null,
+ "license": "Not included in supplied folder; record before redistribution",
+ "maps_used": ["Color", "NormalDX", "Roughness"],
+ "notes": "Original 4K PNG files copied unchanged. 80 cm repeat, contrast and surface finish are artistic material settings. No displacement."
+}

@@ -1,0 +1,65 @@
+{
+  "meshes": [
+    {
+      "name": "SM_North_Ribbon",
+      "vertices": 752,
+      "triangles": 1316,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_North_Paired",
+      "vertices": 1024,
+      "triangles": 1792,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_North_GardenStack",
+      "vertices": 1120,
+      "triangles": 1960,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_North_Courtyard",
+      "vertices": 1536,
+      "triangles": 2688,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_North_AdSpire",
+      "vertices": 1392,
+      "triangles": 2436,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    }
+  ],
+  "source": "./Tools/north_sources/North_Architecture.blend"
+}

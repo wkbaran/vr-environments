@@ -1,0 +1,65 @@
+{
+  "meshes": [
+    {
+      "name": "SM_West_Foundry",
+      "vertices": 800,
+      "triangles": 1400,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_West_Gantry",
+      "vertices": 848,
+      "triangles": 1484,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_West_Setback",
+      "vertices": 1216,
+      "triangles": 2128,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_West_ServiceSpine",
+      "vertices": 1152,
+      "triangles": 2016,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_West_Jellyfish",
+      "vertices": 592,
+      "triangles": 1036,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    }
+  ],
+  "source": "./Tools/west_sources/West_Architecture.blend"
+}

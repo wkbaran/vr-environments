@@ -1,0 +1,70 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Circuit_Relay",
+      "vertices": 436,
+      "triangles": 760,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Circuit_CoolingStack",
+      "vertices": 608,
+      "triangles": 1064,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Circuit_BridgeNode",
+      "vertices": 420,
+      "triangles": 732,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Circuit_DataVault",
+      "vertices": 324,
+      "triangles": 564,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Circuit_GridHeart",
+      "vertices": 2604,
+      "triangles": 4408,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    }
+  ],
+  "source": "./Tools/circuit_sources/Circuit_Architecture.blend"
+}

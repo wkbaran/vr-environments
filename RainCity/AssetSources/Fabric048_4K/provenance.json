@@ -1,0 +1,9 @@
+{
+  "source_folder": "./AssetSources/Fabric048_4K",
+  "source_url": null,
+  "license": "Not included in supplied folder; record before redistribution.",
+  "maps_used": ["Color", "NormalDX", "Roughness"],
+  "source_images_unchanged": true,
+  "mesh": "Original project throw with continuous quilt UVs; geometry preserved",
+  "scale": "Artistic 96 cm texture repeat, approximately 12 cm quilt squares"
+}

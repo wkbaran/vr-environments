@@ -1,0 +1,70 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Sprawl_Rowhouses",
+      "vertices": 640,
+      "triangles": 1120,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Sprawl_Courtyard",
+      "vertices": 576,
+      "triangles": 1008,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Sprawl_Workshop",
+      "vertices": 368,
+      "triangles": 644,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Sprawl_TerracedBlock",
+      "vertices": 432,
+      "triangles": 756,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Sprawl_Fountain",
+      "vertices": 5408,
+      "triangles": 9016,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    }
+  ],
+  "source": "./Tools/sprawl_sources/Sprawl_Architecture.blend"
+}

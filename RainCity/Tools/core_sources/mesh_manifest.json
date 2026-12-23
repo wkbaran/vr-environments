@@ -1,0 +1,65 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Core_Stepped",
+      "vertices": 1360,
+      "triangles": 2380,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Core_Terraced",
+      "vertices": 1792,
+      "triangles": 3136,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Core_Slender",
+      "vertices": 1360,
+      "triangles": 2380,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Core_Crown",
+      "vertices": 1360,
+      "triangles": 2380,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Core_Megatower",
+      "vertices": 4704,
+      "triangles": 8232,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    }
+  ],
+  "source": "./Tools/core_sources/Core_Architecture.blend"
+}

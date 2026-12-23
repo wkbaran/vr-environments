@@ -1,0 +1,12 @@
+{
+  "mesh_polygons": {
+    "SM_TailoredCushion": 4992,
+    "SM_PlumpPillow": 1152,
+    "SM_DrapedThrow": 3232,
+    "SM_LoungePlant": 600,
+    "SM_CeramicCup": 528,
+    "SM_RoundedJoinery": 218
+  },
+  "texture_size": 1024,
+  "license": "Original procedural assets created for this project"
+}

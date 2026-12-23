@@ -1,0 +1,83 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Plaza_Terrace",
+      "vertices": 480,
+      "triangles": 840,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Plaza_Pavilion",
+      "vertices": 480,
+      "triangles": 840,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Plaza_Courtyard",
+      "vertices": 464,
+      "triangles": 812,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Plaza_Gallery",
+      "vertices": 336,
+      "triangles": 588,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Plaza_Obsidian",
+      "vertices": 160,
+      "triangles": 192,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_Plaza_Lesser",
+      "vertices": 136,
+      "triangles": 156,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    }
+  ],
+  "source": "./Tools/plaza_sources/Plaza_Architecture.blend"
+}

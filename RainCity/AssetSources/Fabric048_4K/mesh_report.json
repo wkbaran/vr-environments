@@ -1,0 +1,9 @@
+{
+  "original_mesh": "Tools/v2_sources/SM_DrapedThrow.fbx",
+  "polygons": 3232,
+  "vertices": 3234,
+  "geometry_changed": false,
+  "uv_changed": true,
+  "texture_repeat_cm": 96,
+  "approximate_quilt_square_cm": 12
+}

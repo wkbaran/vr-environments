@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "bloom_intensity": 0.48,
+  "bloom_threshold": 0.2,
+  "accent_gain": 1.22,
+  "sign_gain": 1.16,
+  "mist_opacity": 0.28,
+  "rain_gain": 2.0,
+  "rain_speed": 1.0,
+  "note": "Layered low basin haze, selective landmark accents, depth-tiered rain and exposed-surface wetness. Fixed exposure retained."
+}

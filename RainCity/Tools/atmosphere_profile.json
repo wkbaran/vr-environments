@@ -1,0 +1,10 @@
+{
+  "rain_brightness": 1.0,
+  "rain_speed": 1.0,
+  "traffic_speed": 1.0,
+  "water_motion_speed": 1.0,
+  "water_reflection_brightness": 1.0,
+  "rain_volume": 0.55,
+  "roof_volume": 0.42,
+  "city_volume": 0.65
+}

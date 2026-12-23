@@ -16,6 +16,12 @@
 
 ## Environments
 
+<p align="center">
+  <a href="docs/images/RainCity.png"><img src="docs/images/RainCity.png" width="32%" alt="Rain City rooftop overlooking the illuminated skyline"></a>
+  <a href="docs/images/Tideglass.png"><img src="docs/images/Tideglass.png" width="32%" alt="Tideglass coastal retreat above breaking waves"></a>
+  <a href="docs/images/Xpedition.png"><img src="docs/images/Xpedition.png" width="32%" alt="Xpedition passenger lounge above the clouds"></a>
+</p>
+
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
 **Tideglass** looks out over a rocky coast. Follow a wave as it breaks against the headland, then watch the water drain off the ledges in small waterfalls.
@@ -29,8 +35,6 @@
 | Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
 
 ## Getting started
-
-> **Import in progress.** The Unreal projects and their Git LFS assets are still pending. The setup steps below apply once the three project folders appear on `main`.
 
 Each world opens independently on Windows. Install the matching Unreal Engine version, Visual Studio C++ build tools with a Windows SDK, and [Git LFS](https://git-lfs.com/).
 

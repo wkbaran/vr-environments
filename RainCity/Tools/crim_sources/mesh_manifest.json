@@ -1,0 +1,53 @@
+{
+  "meshes": [
+    {
+      "name": "SM_Crim_BladeHotel",
+      "vertices": 512,
+      "triangles": 896,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Crim_StackedClubs",
+      "vertices": 784,
+      "triangles": 1372,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Crim_TwinMarquee",
+      "vertices": 720,
+      "triangles": 1260,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    },
+    {
+      "name": "SM_Crim_MediaTheater",
+      "vertices": 544,
+      "triangles": 952,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign"
+      ]
+    }
+  ],
+  "source": "./Tools/crim_sources/Crim_Architecture.blend"
+}

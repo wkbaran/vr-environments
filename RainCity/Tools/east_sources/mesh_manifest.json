@@ -1,0 +1,70 @@
+{
+  "meshes": [
+    {
+      "name": "SM_East_BayResidence",
+      "vertices": 496,
+      "triangles": 868,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_East_SplitResidence",
+      "vertices": 736,
+      "triangles": 1288,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_East_GardenResidence",
+      "vertices": 624,
+      "triangles": 1092,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_East_CourtyardResidence",
+      "vertices": 992,
+      "triangles": 1736,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    },
+    {
+      "name": "SM_East_WindowTower",
+      "vertices": 688,
+      "triangles": 1204,
+      "slots": [
+        "Glass",
+        "Structure",
+        "Roof",
+        "Accent",
+        "Sign",
+        "Stone"
+      ]
+    }
+  ],
+  "source": "./Tools/east_sources/East_Architecture.blend"
+}
