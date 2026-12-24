@@ -1,0 +1,5 @@
+# Only the catalog, documentation and tooling are shared.
+/Cache/
+/Private/
+/Staging/
+__pycache__/

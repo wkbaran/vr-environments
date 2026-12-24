@@ -45,6 +45,16 @@ For video-based worlds, revisit the original video after each major iteration an
 - For teleport jitter, filter the tracked origin and direction together, then use the same trace for the preview and the actual landing. Reset on a new press, tracking recovery or discontinuity. For ghost trails, check the render pass. Xpedition draws the guide after temporal reconstruction with a short depth fade for occlusion. Test near and far targets, blocked landings, tracking loss and release while turning.
 - A desktop shortcut can run a different revision and retain different effect toggles from VR Preview. Resolve its target, working directory and arguments. Verify the packaged executable, content containers and settings together. Preserve the previous build and any unsaved editor work.
 
+## Monorepo and reusable assets
+
+Keep one repository with an independent Unreal project per environment. A developer should be able to download one world and open it without the others. Share workflow, tools and source references. Keep runtime dependencies inside the consuming project and avoid cross-project package paths. When introducing a world, add its folder to the README and test a sparse checkout with its own Git LFS filter.
+
+- Commit source code, configuration, generators, import recipes, documentation and versioned manifests to Git. Use Git LFS for maps, Unreal packages, original Blender files and project-specific binary inputs that may be redistributed. Review large binary changes before committing. Each new version can consume its full size again.
+- Check the [asset library](AssetLibrary/README.md) before downloading a scan. Pin reusable inputs by ID and version in [the catalog](AssetLibrary/catalog.json). Record source, creator, license evidence, physical scale, map roles, SHA-256, target path and import recipe. Keep recoverable third-party originals in the shared cache or a verified external mirror. Confirm restoration from a clean checkout before retiring any existing LFS source.
+- Keep restricted originals, reusable derivatives and receipts in private storage outside public Git and LFS. Document a permitted import path and a redistributable fallback. Check the license before sharing raw, imported or packaged content.
+- Keep packaged builds in separate release storage. Exclude local caches, temporary downloads, generated binaries, Saved, Intermediate and DerivedDataCache. Review the actual file list and LFS objects before publication. Check storage and download usage as the collection grows.
+- Verify a cache with `python AssetLibrary/library.py verify`. Restore into staging first, check the intended destination and preserve any local differences. See the [single-world setup](README.md#download-one-environment) for the public repository layout.
+
 ## Publishing from Windows
 
 - A launcher downloaded from chat may run from Downloads. In a batch file, `%~dp0` means the directory containing that copy of the launcher. An error ending in `Downloads\work\publish-reviewed.py` identifies the old export launcher. It failed before staging or pushing. Use the publisher for the current reviewed commit. For the Xpedition update, `Publish-Xpedition.cmd` starts with “Reviewed Xpedition update” and uses Git and Git LFS directly. Both `Publish-VR-Environments` launchers belong to the earlier export.

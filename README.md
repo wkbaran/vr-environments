@@ -40,12 +40,41 @@ These three worlds were inspired by ambient videos from [Retrocausal Memories](h
 
 Each world opens independently on Windows. Install the matching Unreal Engine version, Visual Studio C++ build tools with a Windows SDK, and [Git LFS](https://git-lfs.com/).
 
-```sh
+### Download one environment
+
+For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity` or `Tideglass`. Use the folder name exactly as shown.
+
+```powershell
+git lfs install
+git clone --sparse --filter=blob:none https://github.com/wkbaran/vr-environments.git
+cd vr-environments
+git config --local lfs.fetchinclude "Xpedition/**"
+git sparse-checkout set Xpedition VRWorkflow AssetLibrary docs
+git lfs pull
+```
+
+Sparse checkout selects the folders on disk. The local LFS filter keeps future pulls scoped to the chosen world. If the map is missing or a texture file contains a few lines of text, check `git sparse-checkout list` and `git config --get lfs.fetchinclude`, then run `git lfs pull` again.
+
+To add Tideglass to the Xpedition checkout later, expand both selections.
+
+```powershell
+git config --local lfs.fetchinclude "Xpedition/**,Tideglass/**"
+git sparse-checkout add Tideglass
+git lfs pull
+```
+
+### Download all environments
+
+For a fresh checkout of the full collection, use the following commands instead.
+
+```powershell
 git lfs install
 git clone https://github.com/wkbaran/vr-environments.git
 cd vr-environments
 git lfs pull
 ```
+
+### Open the environment
 
 1. Open the project with the engine version in the table. Allow Unreal to build the native `TerraceMotion` plugin and finish compiling shaders.
 2. Check the editor map. Tideglass opens on V3 but keeps an older fallback map in its game settings.
@@ -73,4 +102,6 @@ Each project keeps its own configuration, content, tools and copy of the movemen
 
 Use `python VRWorkflow/inspect_project.py Tideglass` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity` or `Xpedition` to inspect another world. The inspection runs without opening Unreal.
 
-Keep generated builds, local settings, shader caches and profiling captures out of Git. Track Unreal packages, Blender scenes, mesh exports, textures and audio with Git LFS.
+The [asset library](AssetLibrary/README.md) catalogs reusable materials and can restore verified source files for authoring. The existing environments include their imported Unreal assets and open without a separate library download.
+
+Keep generated builds, local settings, shader caches and profiling captures out of Git. Use Git LFS for distributable project binaries, including Unreal packages, Blender scenes, mesh exports and audio.

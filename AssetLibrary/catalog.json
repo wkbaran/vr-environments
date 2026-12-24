@@ -1,0 +1,378 @@
+{
+  "schema": 1,
+  "baseline": "9da6568206cbf8e9eae8b661e6208c7f36ec67cf",
+  "worlds": {
+    "RainCity": {
+      "map": "L_RainCity_V2",
+      "assets": [
+        "ambientcg-fabric026-8k@1",
+        "ambientcg-fabric048-4k@1",
+        "ambientcg-terrazzo003-4k@1",
+        "ambientcg-wood067-4k@1"
+      ]
+    },
+    "Tideglass": {
+      "map": "L_Tideglass_V3",
+      "assets": [
+        "ambientcg-fabric026-8k@1",
+        "ambientcg-fabric048-4k@1",
+        "ambientcg-terrazzo003-4k@1",
+        "ambientcg-wood067-4k@1"
+      ]
+    },
+    "Xpedition": {
+      "map": "L_Xpedition",
+      "assets": [
+        "polyhaven-metal-plate-02-4k@1",
+        "polyhaven-rough-linen-4k@1",
+        "polyhaven-dirty-carpet-4k@1",
+        "polyhaven-poly-wool-herringbone-4k@1",
+        "polyhaven-black-walnut-veneer-03-4k@1"
+      ]
+    }
+  },
+  "assets": {
+    "ambientcg-fabric026-8k@1": {
+      "title": "Upholstery",
+      "creator": "ambientCG",
+      "source": "https://ambientcg.com/a/Fabric026",
+      "license": "CC0-1.0",
+      "evidence": "https://docs.ambientcg.com/license/",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "AssetSources/Fabric026_8K",
+      "scale": "Adjust to upholstery grain. Limit to 4096 in Unreal.",
+      "recipe": "RainCity/Tools/fabric_texture.py",
+      "files": [
+        {
+          "name": "Fabric026_8K-PNG_Color.png",
+          "role": "Color",
+          "width": 8192,
+          "height": 8192,
+          "bytes": 86734047,
+          "sha256": "6257cadc6abc32764aef223863e964e0dde470f9d672297171062cc536ffaa87"
+        },
+        {
+          "name": "Fabric026_8K-PNG_NormalDX.png",
+          "role": "NormalDX",
+          "width": 8192,
+          "height": 8192,
+          "bytes": 365705553,
+          "sha256": "c9cec8bd188d10510e0a33ba82282e354c6104d223858fd11310faae316e7495"
+        },
+        {
+          "name": "Fabric026_8K-PNG_Roughness.png",
+          "role": "Roughness",
+          "width": 8192,
+          "height": 8192,
+          "bytes": 19766495,
+          "sha256": "adeb94b544d016e38a3ef2a78e7383a624edd4a5e6c3dcf87d335540c23fe78f"
+        }
+      ]
+    },
+    "ambientcg-fabric048-4k@1": {
+      "title": "Quilted throw",
+      "creator": "ambientCG",
+      "source": "https://ambientcg.com/a/Fabric048",
+      "license": "CC0-1.0",
+      "evidence": "https://docs.ambientcg.com/license/",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "AssetSources/Fabric048_4K",
+      "scale": "96 cm repeat on the throw",
+      "recipe": "RainCity/Tools/blanket_texture.py",
+      "files": [
+        {
+          "name": "Fabric048_4K-PNG_Color.png",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 12778715,
+          "sha256": "88ac611479bf46e37f9e20310089902f262efbf34c974602c73fb52eaa4802a3"
+        },
+        {
+          "name": "Fabric048_4K-PNG_NormalDX.png",
+          "role": "NormalDX",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 91716861,
+          "sha256": "d99172b015e0cdeac1e7b3d94d7e0b922f9ad865924b71b073127fc8cc1f8a19"
+        },
+        {
+          "name": "Fabric048_4K-PNG_Roughness.png",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 6650371,
+          "sha256": "4c25eaa9a34b750c8ad3ad55838901559dac912781415562f91df65a73b28cae"
+        }
+      ]
+    },
+    "ambientcg-terrazzo003-4k@1": {
+      "title": "Terrazzo floor",
+      "creator": "ambientCG",
+      "source": "https://ambientcg.com/a/Terrazzo003",
+      "license": "CC0-1.0",
+      "evidence": "https://docs.ambientcg.com/license/",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "AssetSources/Terrazzo003_4K",
+      "scale": "80 cm repeat on the terrace",
+      "recipe": "RainCity/Tools/stone_texture.py",
+      "files": [
+        {
+          "name": "Terrazzo003_4K-PNG_Color.png",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 18161783,
+          "sha256": "ead333c0a2c394b3a9ccd8b6045d3fc7e75d7b1b389ed28169bbb4852c54cf41"
+        },
+        {
+          "name": "Terrazzo003_4K-PNG_NormalDX.png",
+          "role": "NormalDX",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 80400118,
+          "sha256": "7f99bbd47ca8efa66eebd4f28c8bc61ac335001691649a7a966d9223cc2e4f31"
+        },
+        {
+          "name": "Terrazzo003_4K-PNG_Roughness.png",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 8717437,
+          "sha256": "9d31bcfd88a749d8ec89ab0ffa71f4db9c700c5c4e03a47a95517b0142a73c0c"
+        }
+      ]
+    },
+    "ambientcg-wood067-4k@1": {
+      "title": "Wood finish",
+      "creator": "ambientCG",
+      "source": "https://ambientcg.com/a/Wood067",
+      "license": "CC0-1.0",
+      "evidence": "https://docs.ambientcg.com/license/",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "AssetSources/Wood067_4K",
+      "scale": "Match the grain to the boards in the target project.",
+      "recipe": "RainCity/Tools/wood_texture.py",
+      "files": [
+        {
+          "name": "Wood067_4K-PNG_Color.png",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 23829588,
+          "sha256": "76ee04822df1ae239447f7f86a5d6d9c5db62643dc45533136412e3fe8815a82"
+        },
+        {
+          "name": "Wood067_4K-PNG_NormalDX.png",
+          "role": "NormalDX",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 80343925,
+          "sha256": "2d3d7733a948babdf4a1c4dd578ac89bb308f0ec94876d10e4fdf539c31f6f02"
+        },
+        {
+          "name": "Wood067_4K-PNG_Roughness.png",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 5293640,
+          "sha256": "4f4fc72964d8e7eed892be13a391d41897c61bdaddab72daf801327575aab6e6"
+        }
+      ]
+    },
+    "polyhaven-metal-plate-02-4k@1": {
+      "title": "Metal Plate 02",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/metal_plate_02",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "Art/Scans",
+      "scale": "200 cm source, varied by finish",
+      "recipe": "Xpedition/Tools/scans.py",
+      "files": [
+        {
+          "name": "T_Alloy_C.jpg",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 10488395,
+          "sha256": "8f87ae49fa2e8245db08f18d4847fbdd75f2ef03c6405c7f90679b137541bb53"
+        },
+        {
+          "name": "T_Alloy_N.jpg",
+          "role": "NormalGL",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 1723616,
+          "sha256": "7b5ddff95f81da6575e5f20694b0a4330a158ef479ed5c489492db805987e8e1"
+        },
+        {
+          "name": "T_Alloy_R.jpg",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 15459837,
+          "sha256": "fc6aa00f0e506de20735a4ff7d97c27ee90181139c13225a804a6d231ef050b3"
+        }
+      ]
+    },
+    "polyhaven-rough-linen-4k@1": {
+      "title": "Rough Linen",
+      "creator": "Rico Cilliers and colormass",
+      "source": "https://polyhaven.com/a/rough_linen",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "Art/Scans",
+      "scale": "17.4 cm repeat",
+      "recipe": "Xpedition/Tools/scans.py",
+      "files": [
+        {
+          "name": "T_Flax_C.jpg",
+          "role": "Color",
+          "width": 4096,
+          "height": 4105,
+          "bytes": 13063407,
+          "sha256": "3de1b95153b34a2d98196cd7f904d36b3e7da3e48f1fb951b025947ff86b18ed"
+        },
+        {
+          "name": "T_Flax_N.jpg",
+          "role": "NormalGL",
+          "width": 4096,
+          "height": 4105,
+          "bytes": 13434258,
+          "sha256": "ce71de9a5a17da4f27b5307fcdd9514a2b0258cadca7e3ab16b7ed99abf91acf"
+        },
+        {
+          "name": "T_Flax_R.jpg",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4105,
+          "bytes": 18101601,
+          "sha256": "f94c35b6ddf1560783d3cd450810ebe4452a49028d562ce140b3e253b2bbf0b3"
+        }
+      ]
+    },
+    "polyhaven-dirty-carpet-4k@1": {
+      "title": "Dirty Carpet",
+      "creator": "Rohit Seervi",
+      "source": "https://polyhaven.com/a/dirty_carpet",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "Art/Scans",
+      "scale": "60 cm repeat",
+      "recipe": "Xpedition/Tools/scans.py",
+      "files": [
+        {
+          "name": "T_Pile_C.jpg",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 13196738,
+          "sha256": "88ab81df252f96ee9371a1a9144be9b05cbc6bc09e27caf65dd54b27efccf978"
+        },
+        {
+          "name": "T_Pile_N.jpg",
+          "role": "NormalGL",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 16986254,
+          "sha256": "13109b7167a33a411b208858c34ef77c3092ddd4bbae53c99de76b0c71007a51"
+        },
+        {
+          "name": "T_Pile_R.jpg",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 6355231,
+          "sha256": "55997b41cb7aefab70674a6e945e25e7fec5cba89d8b0cf334759aa4b66181b0"
+        }
+      ]
+    },
+    "polyhaven-poly-wool-herringbone-4k@1": {
+      "title": "Poly Wool Herringbone",
+      "creator": "Rico Cilliers and colormass",
+      "source": "https://polyhaven.com/a/poly_wool_herringbone",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "Art/Scans",
+      "scale": "18.6 cm repeat",
+      "recipe": "Xpedition/Tools/scans.py",
+      "files": [
+        {
+          "name": "T_Twill_C.jpg",
+          "role": "Color",
+          "width": 4096,
+          "height": 4181,
+          "bytes": 13604416,
+          "sha256": "9ef379056217f63d54ccb5cd275da433ba91139e7aa036aa579ee9cbb480364d"
+        },
+        {
+          "name": "T_Twill_N.jpg",
+          "role": "NormalGL",
+          "width": 4096,
+          "height": 4181,
+          "bytes": 14305938,
+          "sha256": "57354137097c9a6f783b142b78447aa8db046889ff2f082b5415ca3270120116"
+        },
+        {
+          "name": "T_Twill_R.jpg",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4181,
+          "bytes": 15049055,
+          "sha256": "04ba7ce77111a715fd689aa420a6e880b3d166a11e2e9068ae52c0235f2c3329"
+        }
+      ]
+    },
+    "polyhaven-black-walnut-veneer-03-4k@1": {
+      "title": "Black Walnut Veneer 03",
+      "creator": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/black_walnut_veneer_03",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "git-lfs",
+      "folder": "Art/Scans",
+      "scale": "100 cm repeat",
+      "recipe": "Xpedition/Tools/scans.py",
+      "files": [
+        {
+          "name": "T_Walnut_C.jpg",
+          "role": "Color",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 10577934,
+          "sha256": "076562e962119f2e780dd2cacfe866c01b9f4b4e555538d528ad97504eece356"
+        },
+        {
+          "name": "T_Walnut_N.jpg",
+          "role": "NormalGL",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 8545097,
+          "sha256": "1e3285e2a852b3d3001cc2928a355ae1195058951038f66447f88086d5b19a2d"
+        },
+        {
+          "name": "T_Walnut_R.jpg",
+          "role": "Roughness",
+          "width": 4096,
+          "height": 4096,
+          "bytes": 9546149,
+          "sha256": "ce227f789123d7239512582fdf5fbcece4ff1d3e991cbc92eeb891ebafd16e0c"
+        }
+      ]
+    }
+  }
+}

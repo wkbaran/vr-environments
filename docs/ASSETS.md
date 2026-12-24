@@ -21,7 +21,7 @@ The cabin uses [Poly Haven](https://polyhaven.com/license) scans. The ship mater
 | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | Rico Cilliers and colormass |
 | [Black Walnut Veneer 03](https://polyhaven.com/a/black_walnut_veneer_03) | Jenelle van Heerden |
 | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel |
-| [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) | Rob Tuytel |
+| [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) | Rohit Seervi |
 
 The asset providers publish these sets under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This statement applies only to the listed third-party assets.
 
