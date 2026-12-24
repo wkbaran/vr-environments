@@ -1,6 +1,6 @@
 # Shared source assets
 
-The [catalog](catalog.json) identifies the source files behind the three worlds. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
+The [catalog](catalog.json) identifies the source files behind the four worlds. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
 
 | Set | Used by | Source size | Key |
 | --- | --- | --- | --- |
@@ -15,6 +15,10 @@ The [catalog](catalog.json) identifies the source files behind the three worlds.
 | Carpet | Xpedition | 4096 × 4096 | `polyhaven-dirty-carpet-4k@1` |
 
 Each set has color, normal and roughness maps. Import color as sRGB and the other two as linear data. Keep DirectX normals unchanged and flip green once for OpenGL normals in Unreal. Xpedition resizes the two nonsquare fabrics to 4096 × 4096 at build time. Preserve the original pixels in the cache. See [asset credits](../docs/ASSETS.md) for the source pages.
+
+## Amayadori sources
+
+The [Amayadori inventory](../Amayadori/Planning/Assets.md) adds a mossy rock set, a rock surface, two stumps, a bark color study a small fern extraction and the full Shrub 04 and Fern 02 archives. These eight entries supplement the nine original sets above. The window seat adds `polyhaven-leather-white@1` and `innerscene-bonsai-pine@1` for a total of 19 sets. Four existing materials are also pinned for the room. Use `python Amayadori/Tools/prepare.py --stage` for the archive-aware preparation step. Source files live outside Git.
 
 ## Use a material in a new project
 

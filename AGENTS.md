@@ -2,6 +2,10 @@
 
 Apply this workflow to Unreal PC VR environments in this workspace. Follow the user's current brief and any project-specific instructions. Keep each world independent. Reuse the engineering from Tideglass and RainCity while developing original layouts, architecture, props, sound and atmosphere. Leave other projects untouched.
 
+## Windows file locations
+
+Never write directly to any directory under OneDrive, including a workspace opened there. Use the normal `%USERPROFILE%\Downloads` directory for downloads and launchers and `%USERPROFILE%\Documents` for projects and documents. Let OneDrive handle synchronization. Check the resolved destination before writing, including shortcuts, generated assets and build output. If a known folder redirects into OneDrive, use the corresponding local profile folder instead.
+
 ## Start here
 
 Prefer the Blender and Unreal Engine MCPs whenever possible. They are much faster than Computer Use. Verify each connection with a read-only query. If either MCP fails to connect, ask the user for help before switching to Computer Use for that editor. Continue independent work while waiting.
@@ -16,6 +20,23 @@ For video-based worlds, revisit the original video after each major iteration an
 6. Plan rendering quality and performance around every seating position and the complete reachable walking area. Include physical lean, turning, teleport landings and transitions. Keep the best quality on surfaces, reflections and shadows visible from those positions. Optimize inaccessible and unseen work first. Confirm changes from the seats and walking routes in motion.
 7. Keep locomotion grounded. Limit controller glide and teleport landings to supported walkable floor. Block walls, furniture, pools, drops, gaps and any area that could cause hovering or flight. Give obstacles a small clearance margin. Keep a valid floor anchor independent of physical headset motion, so leaning or taking a real step beyond the margin never traps the player. Allow sliding along and backing away from boundaries without pushing the camera. Check seat exits, tight corners, diagonal sliding, recovery after leaning into an obstacle and teleport edges. A separate seated or scenic view needs physical support and a safe floor exit.
 8. Capture matched views with the project's own camera script or [the portable capture queue](VRWorkflow/capture_views.py). Check the actual images and fix visible regressions. Keep the editor ready for Play or VR Preview. Report what changed, what was verified, preview paths and outstanding headset checks. Never equate desktop success with physical VR validation.
+
+## Guides for future environments
+
+For a new world, start with [visual references and preferences](VRWorkflow/references.md). Use the guides below as the work requires. For an existing world, preserve the working build and the parts the user already likes. Project-specific findings belong in its handoff.
+
+Bill often favors a quiet, usable room with a much larger world outside. Compose from the seat or pillow. Keep a nearby object that establishes scale, a window with real depth and a view worth watching for a long time. Favor plausible fittings, restrained finishes, small signs of occupancy and motion with a visible cause and aftermath. Warm pools of light against cool rain are one recurring choice. A bright industrial berth or dark orbital room can work equally well. Follow the current brief.
+
+| Task | Read | Apply first |
+| --- | --- | --- |
+| Choose an engine and renderer | [Rendering](VRWorkflow/rendering.md) | For new PC VR projects, try UE 5.9, DX12, forward shading, instanced stereo and 4x MSAA. Compare alternatives on a representative scene before migrating a working project. |
+| Check clarity and frame delivery | [Performance](VRWorkflow/performance.md) | Protect fine detail on the Beyond 2e during small head movements. Record stereo timings and verify actual gaze tracking before counting savings. |
+| Obtain and prepare source materials | [Assets](VRWorkflow/assets.md) | Prototype with free scans and reusable assets. Check public redistribution rights and get approval before spending. |
+| Shape rock, moss and vegetation | [Nature](VRWorkflow/nature.md) | Establish geological structure, species and growth conditions before increasing density. |
+| Build surf, pools or underwater views | [Water](VRWorkflow/water.md) | Connect the crest, impact, runoff, wetness and retreat. Test the complete sequence. |
+| Put rain on glass or mist in a valley | [Weather](VRWorkflow/weather.md) | Work from one convincing pane outward. Preserve interior comfort and exterior depth. |
+| Build a skyline, mountain range or star field | [Distance](VRWorkflow/distance.md) | Check parallax from every reachable position before replacing geometry with a distant image. |
+| Furnish, finish and light a room | [Interiors](VRWorkflow/interiors.md) | Review a connected seat, wall, light and window together at actual eye height. |
 
 ## VR rendering and stability
 
@@ -36,6 +57,12 @@ For video-based worlds, revisit the original video after each major iteration an
 - For a new finish, show one connected wall bay, ceiling section and window support first. Compare from the same seat before extending the treatment. Preserve the parts that already work. Use the user's screenshot to identify the exact object. The blue cabinet pulls were the two long outer bars, distinct from the short center handles.
 - Favor broad, quiet surfaces with detail that rewards leaning in. On Xpedition use warm satin ivory with darker champagne pulls, trim and grilles, thin recessed seals and selective blue light. Give each detail a purpose. Use fine louvers, small round fasteners, shallow service panels, legible markings and clean edge transitions. Remove unexplained shapes and check that fittings have mounts.
 - Judge water and sky in motion from where people sit. Give ripples something bright and dark to reflect and make sure the movement reads across the room. Keep cloud drift perceptible. Try small emissive points with restrained bloom for star lights before adding volumetric effects. For gallery shots, include the furniture and view together so the viewer can judge scale.
+
+## Recurring details and controls
+
+- Include the same tea service in each environment unless the brief calls for something else. Start from [Amayadori's tea set](Amayadori/Tools/tea_service.py), with its celadon teapot, two cups of green tea, wooden saucers and tray. Keep the scale and silhouette consistent. Adapt the setting around it and keep the pieces within reach. Use local packages and refresh the reflections for the new room. See [interiors](VRWorkflow/interiors.md).
+- Give every world the same settings menu conventions. Open with either Vive menu button or M. Support pointing and dragging with either trigger, mouse and keyboard. Include seating, recenter, movement, snap turn, master and local sound levels, lighting, reset and confirmed exit. Adapt the environmental controls to the scene. Save preferences locally and start each new session at the intended seat. See [Unreal controls](VRWorkflow/unreal.md).
+- Use a continuous range for weather where practical. In Amayadori the slider changes drop density and sound together while the mixer stays independent. At zero let the glass and roof drain. Verify a saved dry start, a partial setting and full intensity. See [weather](VRWorkflow/weather.md).
 
 ## Stereo and interaction checks
 

@@ -1,0 +1,272 @@
+{
+  "revision": 10,
+  "reference": "https://youtu.be/PxA1NnGunMY",
+  "units": "cm",
+  "orientation": "X toward main window, Y right, Z up. Rectangle order is xmin, ymin, xmax, ymax.",
+  "map": "/Game/Amayadori/Maps/L_Amayadori",
+  "floor_xyxy": [
+    -460,
+    -280,
+    0,
+    280
+  ],
+  "clear_height": 265,
+  "clearance": 24,
+  "window": {
+    "plane_x": 3.1,
+    "y_span": [
+      -230,
+      165
+    ],
+    "z_span": [
+      64,
+      228
+    ],
+    "lantern_xyz": [
+      -38,
+      -203,
+      80
+    ],
+    "glass_cm": 1.2
+  },
+  "daybed": {
+    "center_xy": [
+      -274,
+      -60
+    ],
+    "faces": "+X",
+    "usable_inches": {
+      "length": 76,
+      "depth": 24,
+      "top_above_floor": 19.5
+    },
+    "cushion_xyxy": [
+      -304.48,
+      -156.52,
+      -243.52,
+      36.52
+    ],
+    "top_cm": 49.53,
+    "loose_items_excluded": true
+  },
+  "obstacles_xyxy": {
+    "daybed": [
+      -322,
+      -161,
+      -241,
+      41
+    ],
+    "tea_bench": [
+      -294,
+      197,
+      -206,
+      259
+    ],
+    "bookcase": [
+      -128,
+      238,
+      -14,
+      280
+    ],
+    "sill": [
+      -78,
+      -230,
+      0,
+      165
+    ],
+    "coffee_table": [
+      -188.5,
+      -87.48,
+      -130.5,
+      36.52
+    ]
+  },
+  "forest": {
+    "shelter_light_xyz": [
+      2100,
+      -760,
+      270
+    ],
+    "understory_x": [
+      45,
+      280
+    ],
+    "cedar_band_x": [
+      360,
+      1450
+    ],
+    "mist_x": [
+      1500,
+      4200
+    ]
+  },
+  "views": {
+    "composition": {
+      "eye": [
+        -388,
+        -28,
+        109
+      ],
+      "pitch": -6,
+      "yaw": 13
+    },
+    "home": {
+      "eye": [
+        -274,
+        -60,
+        130
+      ],
+      "pitch": 0,
+      "yaw": 0,
+      "support": "daybed",
+      "exit": [
+        -214.75,
+        -60
+      ]
+    },
+    "pillow": {
+      "eye": [
+        -274,
+        -131,
+        85
+      ],
+      "pitch": 0,
+      "yaw": 22,
+      "support": "daybed",
+      "exit": [
+        -214.75,
+        -131
+      ]
+    },
+    "tea": {
+      "eye": [
+        -250,
+        222,
+        117
+      ],
+      "pitch": -3,
+      "yaw": -32,
+      "support": "tea_bench",
+      "exit": [
+        -157,
+        197
+      ]
+    },
+    "pane": {
+      "eye": [
+        -104.25,
+        14,
+        150
+      ],
+      "pitch": -10,
+      "yaw": 15
+    },
+    "shoji": {
+      "eye": [
+        -61,
+        204,
+        144
+      ],
+      "pitch": -12,
+      "yaw": 90
+    },
+    "reverse": {
+      "eye": [
+        -104.25,
+        33,
+        146
+      ],
+      "pitch": -7,
+      "yaw": 173
+    },
+    "window": {
+      "eye": [
+        -51,
+        -85,
+        129
+      ],
+      "pitch": 0,
+      "yaw": -16,
+      "support": "sill",
+      "exit": [
+        -104.25,
+        -85
+      ]
+    }
+  },
+  "walk_route_xy": [
+    [
+      -388,
+      -28
+    ],
+    [
+      -388,
+      -207
+    ],
+    [
+      -214.75,
+      -207
+    ],
+    [
+      -214.75,
+      -131
+    ],
+    [
+      -214.75,
+      -60
+    ],
+    [
+      -214.75,
+      75
+    ],
+    [
+      -104.25,
+      75
+    ],
+    [
+      -104.25,
+      33
+    ],
+    [
+      -104.25,
+      14
+    ],
+    [
+      -104.25,
+      -85
+    ],
+    [
+      -104.25,
+      199
+    ],
+    [
+      -61,
+      204
+    ],
+    [
+      -157,
+      197
+    ]
+  ],
+  "coffee_table": {
+    "top_cm": 44.45,
+    "center_xy": [
+      -159.5,
+      -25.48
+    ],
+    "size_xy": [
+      58,
+      124
+    ]
+  },
+  "window_seat": {
+    "top_cm": 49.53,
+    "cushion_xyxy": [
+      -77,
+      -159,
+      -16,
+      94
+    ],
+    "sill_depth_cm": 78
+  }
+}

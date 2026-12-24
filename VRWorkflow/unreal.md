@@ -36,12 +36,27 @@ folder = capture(root, "/Game/Harbor/Maps/L_Harbor",
 
 Keep editor rendering active and let the Slate tick callback finish. Do not block it with sleeps. The helper writes a unique Review/Views-* directory, waits for complete PNGs, restores the camera on normal completion and writes complete.txt. Check file freshness, actual composition and camera restoration. Stop on map changes. An unfocused editor can stall rendering. Compare daybed, both sides, standing, near surfaces, horizon, feature close-up and two frames of motion with matching exposure and FOV.
 
+## Settings menu for each world
+
+Use [Amayadori's panel](../Amayadori/Plugins/AmayaRoom/Source/AmayaRoom/Private/AmayaPanel.cpp) and [pawn](../Amayadori/Plugins/AmayaRoom/Source/AmayaRoom/Private/AmayaControls.cpp) as references. Keep the implementation, inputs, panel material and save file local to the new world. Explicitly cook content loaded by path. Verify the packaged menu, pointer, controls and sound with the editor closed.
+
+- Use either Vive menu button or M to open and close. The panel should appear near the current line of sight, remain stable while pointing and pause movement. Release held props and cancel teleport before opening. Require a fresh press before resuming gameplay.
+- Support either trigger, desktop clicks and drags, Tab or up and down for focus, and left and right for adjustment. Keep the hand and row that began the drag until release or tracking loss. Derive the pointer mapping from the same track endpoints used for drawing.
+- Keep seat, recenter, movement mode, speed, snap turn, environment intensity, independent mixer channels, light level, reset and confirmed exit easy to find. Put sound and light controls in the same place across worlds. Give effects a useful range and a quiet endpoint.
+- Save after a short pause, on release, on close and on shutdown. Clamp saved values and migrate old switches explicitly. Preserve preferences between sessions while starting on the designated seat. Test a fresh launch, a partial value, zero, a relaunch, reset and a canceled exit. Check editor and packaged saves separately.
+
 ## Runtime and recovery
 
 - Prefer Play for desktop and VR Preview for the headset. Check input focus, mouse capture and mappings. For black VR check active OpenXR runtime, headset wake and tracking, XR logs, actual map, pawn possession, camera exposure and stereo rendering. A black mirror alone is inconclusive. Log tracking validity, height and up vector before recentering. Avoid hard-coded 180-degree compensation.
 - Derive seats, forward vectors, safe exits, walk boundaries, teleport exclusions and lean limits from the same furniture layout. Test every transition and wrap, turn, Home, grab/release, reset, controller drift, UI and audio. Separate click edges from stick direction with radial dead zone and hysteresis. Log raw and processed axes before diagnosing missed clicks. Check for duplicate modifiers.
 - Measure frame timing at target headset resolution. At 90 Hz the frame budget is 11.1 ms. Check GPU, game thread, render thread, shader cost, texture residency, transparency and both-eye stability. Use static batches, instances, baked lighting and LOD where appropriate. Match Nanite to actual renderer capabilities. A D3D11 SM5 baseline needs conventional meshes. Test DX12/SM6 features in isolation before changing a working profile.
 - On a crash preserve logs and crash reports, inspect memory pressure and last successful stage, avoid concurrent heavy tools and resume from a verified checkpoint. A zero exit status alone proves little. Require fresh run-specific outputs. When unattended, try a read-only headless probe first. If UI interaction is unavailable, continue source work, offline tests and staging. Never weaken lock settings. Explicitly separate offline checks, saved editor state, desktop tests and headset results.
+
+## Shipping checks
+
+A successful compile, cook and archive each cover a different part of the release. Verify the Shipping executable against the current source, inspect the cook summary after shader compilation, then read the packaged file list. UE 5.9 can list a container with `UnrealPak.exe "<path>.utoc" -List`. Check the startup map, the settings material, controller meshes, actions and any assets loaded by name. Confirm the launcher points to this build with the right working directory and VR arguments.
+
+If UE 5.9 staging fails while creating `StagedBuild_<Project>.ini`, check write access to Engine/Intermediate/Build/BuildCookRun. Use a writable staging copy of the packaging tools. Preserve the completed cook and its Zen data. Check the final Engine/Config marker, executable and containers as a set. An open editor may still have the previous native module in memory after the new binary is built.
 
 ## Preserving VR Preview
 

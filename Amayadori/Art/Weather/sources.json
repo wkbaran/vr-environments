@@ -1,0 +1,38 @@
+[
+  {
+    "file": "A_BasinRain.wav",
+    "source": "AmbientRetreat/Tools/nocturne_sources",
+    "bytes": 12864044,
+    "sha256": "2f803816eb3cfe7e1cb4ef86fc6addc9fb3b1026b58c0b3436b2efb1ca4b27a3"
+  },
+  {
+    "file": "A_CanopyRain.wav",
+    "source": "AmbientRetreat/Tools/nocturne_sources",
+    "bytes": 4512044,
+    "sha256": "ff4fd7ffd3915d3ce1163587320873666a70944711cff163489cc197ec22a8c5"
+  },
+  {
+    "file": "A_EaveEast.wav",
+    "source": "AmbientRetreat/Tools/nocturne_sources",
+    "bytes": 5664044,
+    "sha256": "d86a15ee82efe91b8ed1d0d339ab77765ff4ce14ffda60ec1e21bbb9db10b379"
+  },
+  {
+    "file": "A_EaveWest.wav",
+    "source": "AmbientRetreat/Tools/nocturne_sources",
+    "bytes": 4128044,
+    "sha256": "e153bfdbe2e7b82175c5fc9914701473d1df177344281e40f5be80b0c7dc7d34"
+  },
+  {
+    "file": "A_RainExterior.wav",
+    "source": "AmbientRetreat/Tools/atmosphere_sources",
+    "bytes": 9024044,
+    "sha256": "dfa94acc349f75f859209e58b5707ee1a5da11e1ab26e9762118b93015ebee07"
+  },
+  {
+    "file": "A_RunoffWest.wav",
+    "source": "AmbientRetreat/Tools/nocturne_sources",
+    "bytes": 3936044,
+    "sha256": "597424d4d44724f48bf31a0ccd4a19540f1211ecb37ec88c4877648729e19486"
+  }
+]

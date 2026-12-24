@@ -1,0 +1,36 @@
+# Distance, windows and parallax
+
+Plan around every place the viewer can reach. A ridge hidden from the pillow may fill the window from the chair. A reflection may reveal an object behind the viewer. Measure the nearest possible eye position and the object's projected size before deciding how much detail survives.
+
+## Map the visible world
+
+1. Mark seated, reclined, standing and teleport positions, the continuous walking routes and room-scale lean beyond the locomotion boundary. Include both eyes and low, oblique views along frames.
+2. Trace the view through each opening from the extremes. Build the union of the visible areas with a margin. Check mirrors, reflections, cast shadows, glass and anything that moves into view before cutting hidden geometry.
+3. Move sideways. Genuine near geometry should uncover parts of the middle distance. If a roofline, tree or ridge slides with the sky, bring it forward as a separate mesh. Preserve physically correct binocular views even when the opening is narrow.
+4. Keep the transition between representations out of obvious sightlines where possible. Test both directions at walking speed. Check for popping, different changes in each eye, texture lag and shadows suddenly disappearing.
+
+## Starting bands for a room with a limited walking area
+
+| Nearest approach | Protect | Candidate representation |
+| --- | --- | --- |
+| 0 to 2 m | Stereo depth, contact, bevels, real thickness and texture scale | Full geometry and physically based materials |
+| 2 to 20 m | Individual leaves, roots, wave crests, mullions and visible interiors | Detailed meshes with measured LODs and local animation |
+| 20 to 150 m | Crown gaps, major facade depth, ledges, silhouettes and drifting spray | Instances, simpler shaders and selective animation |
+| 150 m to 3 km | Terrain overlap, urban mass, skyline openings and atmospheric layers | Merged proxy meshes, hierarchical LODs or view-dependent impostors |
+| Beyond | Skyline shape, believable light, cloud depth and motion | Low-cost silhouette meshes and a calibrated HDR panorama where translation is imperceptible |
+
+These are trial ranges. A nearby tree against a bright sky may need more detail than an equally distant shadowed wall. Inspect large mountains and towers separately. A small room rarely needs open-world streaming infrastructure.
+
+## Three exterior recipes
+
+**Mountain valley.** Give the nearest trees distinct trunks and space between crowns. Group mid-distance forest into irregular stands. Keep separate ridge silhouettes with different haze and contrast. A far panorama works once moving between windows no longer reveals a shift.
+
+**Futuristic city.** Detail the closest terrace and visible backs of fittings. Use modular buildings beyond it, with panes grouped by apartment and stretches of unlit facade. Stagger traffic in altitude, cadence and occlusion. Dim the far signs into haze. For green towers, connect planted terraces to drainage, structural support and plausible soil depth.
+
+**Orbit.** Anchor the frame, nearby spacecraft and planet to their intended distances. Keep the distant sky stable under translation. Treat stars as filtered small light sources. Check for seams, twinkling during head turns and excessive bloom. Preserve sky darkness. Slow motion should belong to identifiable bodies or weather.
+
+## Bake and compare
+
+Hide the room, freeze time and lock exposure and sky lighting across all six cube faces. Preserve the live source, time of day, capture origin and reproducible recipe. Separate nearby cloud banks from the distant sky if motion matters. Inspect edges and poles, especially around bright stars. Check skylight capture distance if a sky shell darkens the interior. Re-bake after changing sun or atmosphere.
+
+Compare before and after from identical seats and side positions, both still and moving. Include two fixed-camera frames several seconds apart to confirm drift. Record the frame-time difference using [the performance protocol](performance.md).

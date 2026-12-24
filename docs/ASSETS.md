@@ -25,6 +25,10 @@ The cabin uses [Poly Haven](https://polyhaven.com/license) scans. The ship mater
 
 The asset providers publish these sets under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This statement applies only to the listed third-party assets.
 
+## Amayadori
+
+The [source inventory](../Amayadori/Planning/Assets.md) records the CC0 Poly Haven and ambientCG materials and plants and the Innerscene bonsai. The [catalog](../AssetLibrary/catalog.json) pins 16 sets and 32 source files. Keep the source cache outside Git. The [weather manifest](../Amayadori/Art/Weather/sources.json) identifies the six original Rain City loops reused here. The reference video is linked for inspiration only.
+
 ## Unreal Engine
 
 The projects use Epic's VR template assets. See [Unreal Engine's license](https://www.unrealengine.com/eula/unreal) for the terms covering template examples. Install each required engine version separately.

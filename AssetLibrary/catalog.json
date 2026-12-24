@@ -29,6 +29,27 @@
         "polyhaven-poly-wool-herringbone-4k@1",
         "polyhaven-black-walnut-veneer-03-4k@1"
       ]
+    },
+    "Amayadori": {
+      "map": "L_Amayadori",
+      "assets": [
+        "ambientcg-fabric026-8k@1",
+        "ambientcg-fabric048-4k@1",
+        "polyhaven-rough-linen-4k@1",
+        "polyhaven-poly-wool-herringbone-4k@1",
+        "polyhaven-black-walnut-veneer-03-4k@1",
+        "ambientcg-wood067-4k@1",
+        "polyhaven-rock-moss-set-01-4k@1",
+        "polyhaven-mossy-rock-4k@1",
+        "polyhaven-tree-stump-01-4k@1",
+        "polyhaven-tree-stump-02-4k@1",
+        "polyhaven-tree-bark-03-color-4k@1",
+        "polyhaven-fern-02-single-2k@1",
+        "polyhaven-shrub-04-4k@1",
+        "polyhaven-fern-02-4k@1",
+        "polyhaven-leather-white@1",
+        "innerscene-bonsai-pine@1"
+      ]
     }
   },
   "assets": {
@@ -371,6 +392,396 @@
           "height": 4096,
           "bytes": 9546149,
           "sha256": "ce227f789123d7239512582fdf5fbcece4ff1d3e991cbc92eeb891ebafd16e0c"
+        }
+      ]
+    },
+    "polyhaven-rock-moss-set-01-4k@1": {
+      "title": "Six mossy garden stones",
+      "creator": "Kless Gyzen",
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/rock_moss_set_01",
+      "scale": "8 m across the full set",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "rock_moss_set_01_4k.blend.zip",
+          "role": "ModelArchive",
+          "bytes": 34366559,
+          "sha256": "2eb434e948b03e82edeeab2ae82f0043ac9fea76491a6c546480cc2c36e60d52",
+          "members": [
+            {
+              "path": "rock_moss_set_01_4k.blend",
+              "bytes": 2697897,
+              "crc32": "cd8aade0"
+            },
+            {
+              "path": "textures/rock_moss_set_01_diff_4k.jpg",
+              "bytes": 2530683,
+              "crc32": "56c4da36"
+            },
+            {
+              "path": "textures/rock_moss_set_01_rough_4k.jpg",
+              "bytes": 1021159,
+              "crc32": "6dfc6510"
+            },
+            {
+              "path": "textures/rock_moss_set_01_nor_gl_4k.exr",
+              "bytes": 28116152,
+              "crc32": "4a8b8baf"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-mossy-rock-4k@1": {
+      "title": "Mossy rock surface",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/mossy_rock",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/mossy_rock",
+      "scale": "3 m material repeat",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "mossy_rock_4k.blend.zip",
+          "role": "MaterialArchive",
+          "bytes": 92242798,
+          "sha256": "2253faba15080cc76b624d137ed7be49287e21ef13867160de7ae4832b0d0a99",
+          "members": [
+            {
+              "path": "mossy_rock_4k.blend",
+              "bytes": 216485,
+              "crc32": "ea1e778e"
+            },
+            {
+              "path": "textures/mossy_rock_nor_gl_4k.exr",
+              "bytes": 34534153,
+              "crc32": "d372160b"
+            },
+            {
+              "path": "textures/mossy_rock_disp_4k.png",
+              "bytes": 24067253,
+              "crc32": "bce3979f"
+            },
+            {
+              "path": "textures/mossy_rock_rough_4k.exr",
+              "bytes": 16491519,
+              "crc32": "f28570b7"
+            },
+            {
+              "path": "textures/mossy_rock_diff_4k.jpg",
+              "bytes": 16932614,
+              "crc32": "da2eb2e7"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-tree-stump-01-4k@1": {
+      "title": "Forest stump with roots",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/tree_stump_01",
+      "scale": "1.6 m wide",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "tree_stump_01_4k.blend.zip",
+          "role": "ModelArchive",
+          "bytes": 54045075,
+          "sha256": "e135c9fda52bdf0b7508b80e7ce05b7d860ef48b2573a596fb0d7c4b99dbe94e",
+          "members": [
+            {
+              "path": "tree_stump_01_4k.blend",
+              "bytes": 1803379,
+              "crc32": "eefd983f"
+            },
+            {
+              "path": "textures/tree_stump_01_rough_4k.exr",
+              "bytes": 11396204,
+              "crc32": "a72d959c"
+            },
+            {
+              "path": "textures/tree_stump_01_diff_4k.jpg",
+              "bytes": 9987244,
+              "crc32": "0d614bd7"
+            },
+            {
+              "path": "textures/tree_stump_01_nor_gl_4k.exr",
+              "bytes": 30857604,
+              "crc32": "ea09a196"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-tree-stump-02-4k@1": {
+      "title": "Mossy stump with litter",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/tree_stump_02",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/tree_stump_02",
+      "scale": "1.5 m wide",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "tree_stump_02_4k.blend.zip",
+          "role": "ModelArchive",
+          "bytes": 66892043,
+          "sha256": "7d77dd9608777f597dd4449c0cc115e1e8437c9fe70398e3487df0e85daa0a07",
+          "members": [
+            {
+              "path": "tree_stump_02_4k.blend",
+              "bytes": 2851165,
+              "crc32": "759dc215"
+            },
+            {
+              "path": "textures/tree_stump_02_nor_gl_4k.exr",
+              "bytes": 38670352,
+              "crc32": "3946747a"
+            },
+            {
+              "path": "textures/tree_stump_02_rough_4k.exr",
+              "bytes": 13270123,
+              "crc32": "d504fa05"
+            },
+            {
+              "path": "textures/tree_stump_02_diff_4k.jpg",
+              "bytes": 12099759,
+              "crc32": "30629c5f"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-tree-bark-03-color-4k@1": {
+      "title": "Bark color study",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/tree_bark_03",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K JPG",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/tree_bark_03",
+      "scale": "1 m repeat, distance use only",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "tree_bark_03_diff_4k.jpg",
+          "role": "Color",
+          "bytes": 11934444,
+          "sha256": "7774ee067cdf2d0212882448e21bfd945b7899a667458c8891bd17f11d03536b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/tree_bark_03/tree_bark_03_diff_4k.jpg"
+        }
+      ]
+    },
+    "polyhaven-fern-02-single-2k@1": {
+      "title": "Fern clump with cutout maps",
+      "creator": "Rico Cilliers and Rob Tuytel",
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Project extraction of one Fern 02 clump and 2K maps, Xpedition/Art at 9da6568",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/fern_02",
+      "scale": "Local vertices in metres. Check crown height before placement.",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "TideglassFern.json",
+          "role": "Mesh",
+          "bytes": 69191,
+          "sha256": "a92470899da896c95eda8795f480cec3f444eb2029a4c83596db21c9565597b3"
+        },
+        {
+          "name": "T_BrackenColor.jpg",
+          "role": "Color",
+          "bytes": 993703,
+          "sha256": "9ee18172170728050871772e2cd6d8d37b52f9138e61b49b04486623f9caf84b"
+        },
+        {
+          "name": "T_BrackenMask.png",
+          "role": "Opacity",
+          "bytes": 230089,
+          "sha256": "f51eb9b8f9f4b25a882f8fe12d1ef53ba69448bac7e71396ec1f05b684e9ea75"
+        },
+        {
+          "name": "T_BrackenNormal.png",
+          "role": "NormalGL",
+          "bytes": 8922243,
+          "sha256": "9e0dc804ad0a082043d29bd1f21a80352ea54e8130e272b724774ce3064bcd96"
+        }
+      ]
+    },
+    "polyhaven-shrub-04-4k@1": {
+      "title": "Shrub 04 full set",
+      "creator": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/shrub_04",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/shrub_04_4k",
+      "scale": "Blender metres. Preserve individual spread and apply 100 cm per metre.",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "shrub_04_4k.blend.zip",
+          "role": "ModelArchive",
+          "bytes": 17229162,
+          "sha256": "18f3867f4ca4e353037abac1cdb6333f7e54476a2a6cea61ecf1f566a457f074",
+          "members": [
+            {
+              "path": "shrub_04_4k.blend",
+              "bytes": 1547950,
+              "crc32": "34be1765"
+            },
+            {
+              "path": "textures/shrub_04_diff_4k.jpg",
+              "bytes": 3774294,
+              "crc32": "d29e6e3b"
+            },
+            {
+              "path": "textures/shrub_04_nor_gl_4k.exr",
+              "bytes": 9164941,
+              "crc32": "111aa1d1"
+            },
+            {
+              "path": "textures/shrub_04_mask_4k.png",
+              "bytes": 48209,
+              "crc32": "84a89280"
+            },
+            {
+              "path": "textures/shrub_04_rough_4k.exr",
+              "bytes": 2486347,
+              "crc32": "e3665812"
+            },
+            {
+              "path": "textures/shrub_04_alpha_4k.png",
+              "bytes": 206515,
+              "crc32": "d3ef269e"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-fern-02-4k@1": {
+      "title": "Fern 02 full set",
+      "creator": "Rico Cilliers and Rob Tuytel",
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "Poly Haven 4K Blender ZIP",
+      "cataloged": "2026-12-23",
+      "folder": "Sources/fern_02_4k",
+      "scale": "Blender metres. Preserve individual spread and apply 100 cm per metre.",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "fern_02_4k.blend.zip",
+          "role": "ModelArchive",
+          "bytes": 17075340,
+          "sha256": "57e6098e7799a348af42986404af407053f358a88d713e38f46316ac3505cb36",
+          "members": [
+            {
+              "path": "fern_02_4k.blend",
+              "bytes": 261710,
+              "crc32": "9909aa46"
+            },
+            {
+              "path": "textures/fern_02_alpha_4k.png",
+              "bytes": 470827,
+              "crc32": "2d493ce1"
+            },
+            {
+              "path": "textures/fern_02_diff_4k.jpg",
+              "bytes": 3025392,
+              "crc32": "21626e9f"
+            },
+            {
+              "path": "textures/fern_02_nor_gl_4k.exr",
+              "bytes": 10330145,
+              "crc32": "114a5e48"
+            },
+            {
+              "path": "textures/fern_02_rough_4k.exr",
+              "bytes": 2986520,
+              "crc32": "abb43ec6"
+            }
+          ]
+        }
+      ]
+    },
+    "polyhaven-leather-white@1": {
+      "title": "White book leather",
+      "creator": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/leather_white",
+      "license": "CC0-1.0",
+      "evidence": "https://polyhaven.com/license",
+      "distribution": "public",
+      "origin": "source download",
+      "cataloged": "2026-12-24",
+      "folder": "Sources/polyhaven-leather-white",
+      "scale": "30 cm repeat, dye in linear space",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "leather_white_diff_4k.jpg",
+          "role": "Color",
+          "bytes": 14972596,
+          "sha256": "96732ff766b1347acf2f02a110c619234bce97e9847c2b01a5d69e45b353b10e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leather_white/leather_white_diff_4k.jpg"
+        },
+        {
+          "name": "leather_white_nor_dx_2k.jpg",
+          "role": "NormalDX",
+          "bytes": 3268334,
+          "sha256": "eb752eff495210f6e9bbec95cddd89c89d3beac61c7e98b8102036897ba0dbee",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_white/leather_white_nor_dx_2k.jpg"
+        }
+      ]
+    },
+    "innerscene-bonsai-pine@1": {
+      "title": "Pine bonsai in glazed pot",
+      "creator": "Innerscene",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/bonsai-pine-informal-upright-419cac23",
+      "license": "CC0-1.0",
+      "evidence": "https://www.innerscene.com/tools/library/3d-parts/bonsai-pine-informal-upright-419cac23",
+      "distribution": "public",
+      "origin": "source download",
+      "cataloged": "2026-12-24",
+      "folder": "Sources/innerscene-bonsai-pine",
+      "scale": "0.542 m source height, scaled to fit sill",
+      "recipe": "Amayadori/Planning/Assets.md",
+      "files": [
+        {
+          "name": "bonsai-pine-informal-upright.glb",
+          "role": "Model with seven base colors",
+          "bytes": 555824,
+          "sha256": "597e551dbd742dd564b2aae070f1b86d6d602ad92d29313e3d4e4bf63038fbba",
+          "url": "https://www.innerscene.com/api/library/bonsai-pine-informal-upright-419cac23/download"
         }
       ]
     }

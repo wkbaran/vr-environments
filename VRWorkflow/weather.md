@@ -1,0 +1,35 @@
+# Weather at the window and beyond
+
+A storm can feel enormous while the room stays dry, still and comfortable. Pick a wind direction, rain intensity and recent weather history. Share them across glass, trees, runoff, clouds, the water surface and any existing ambience. Give each system its own delay.
+
+## Make one pane work first
+
+1. Build a frame with a real reveal, seals, an exterior sill and a drain. Place water on the exposed surface. Use pane-local coordinates with physical scale so drops stay attached when the head moves. Check the local downward direction on sloping or curved panes.
+2. Begin with tiny beads of varied sizes. Feed a larger bead until it depins, merges with another and follows a slightly uneven path. Leave a narrowing wet trail that changes how later drops travel. Accumulate water along the bottom edge. Allow sheltered areas under an eave to stay clearer.
+3. Combine foreground drop normals with restrained distortion, a reflected lamp and a distant exterior highlight. Check what the actual renderer can sample. If refraction breaks at the pane edge or differs between eyes, simplify it and keep the specular cue. Excessive distortion makes the entire view swim.
+4. Use a persistent mask, an authored looping sequence or a local simulation according to viewing distance. Offset onset and progression across panes. Retain sharp details at arm's length. Reduce subpixel highlights before they crawl. Check translucent overdraw on the widest window.
+5. Watch the same drop against a leaf, a dark frame and a bright sign. Lean, turn and look along the pane. The room, bead and skyline should stay at three separate depths. Check that rain cannot leak through the roof, cross the eyes or vanish simultaneously across every pane.
+
+## Weather beyond the glass
+
+| Layer | Direction |
+| --- | --- |
+| Near | Short local rain streaks, splash at a sill, drips from the roof and rings in puddles. Mask the sheltered volume. |
+| Garden | Vary runoff by leaf size, give branches an uneven response, darken porous stone and preserve wet highlights. |
+| Valley | Set mist between ridges and low along streams. Keep the first treeline legible. Use localized fog before paying for full-volume shafts. |
+| City | Preserve a few illuminated edges and moving vehicles through haze. Keep reflected signage dim enough to see through it. |
+| Horizon | Compare live clouds with layered HDR bakes. Match exposure, sun direction and drift to nearer wind cues. See [distance](distance.md). |
+
+## Adjustable rainfall
+
+For a rain slider, use the approved storm as 100%. At lower intensities keep individual drops legible. Select fewer streaks, glass beads and runoff sources using stable per-drop or per-lane values. Keep the clock running when the setting changes. Use one decision for a roof drop, its impact spray and its ring, so a splash always has a source.
+
+Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level. See [Amayadori's timing notes](../Amayadori/Planning/Storm.md).
+
+## Timing and comfort
+
+- Transition through buildup, steady rain, a lull and lingering runoff. On stopping rain, let existing drops and wet surfaces drain naturally. Honor the user's rain and volume controls. Verify that the controls persist as the project intends.
+- For optional lightning, favor restrained illumination of cloud interiors. Keep flashes infrequent and independently switchable. Avoid forced exposure swings in the dark room. If thunder is present, use a plausible delay for the apparent distance.
+- Review a quiet interval, a strong gust, a transition and a full loop. Look for recurring streaks, identical panes, abrupt fog edges and motion synchronized across unrelated layers. Check the same views at the target headset rate with rain on and off.
+
+See also [water](water.md), [interior lighting](interiors.md) and [performance checks](performance.md).
