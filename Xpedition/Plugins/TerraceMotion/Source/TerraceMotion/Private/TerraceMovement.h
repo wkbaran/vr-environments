@@ -124,7 +124,9 @@ private:
     double TrackingLift=0.;
     bool DesktopLook=false;
     void Walk(FVector2D Direction,float Seconds);
-    void Preview();
+    void Preview(float Seconds);
+    FVector StableOrigin=FVector::ZeroVector;
+    FVector StableDirection=FVector::ForwardVector;
     FVector2D Eyes() const;
     FVector Base=FVector::ZeroVector;
     FVector2D Anchor=FVector2D::ZeroVector;

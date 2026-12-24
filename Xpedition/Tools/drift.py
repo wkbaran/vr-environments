@@ -105,7 +105,7 @@ float front=smoothstep(.30,.383,dip);
  float weight=layer<0?skyStill:layer==0?1.-middle-skyStill:(layer==1?middle-front:front);
  [branch] if(weight>.0001){
   float speed=layer<0?0.:(layer==0?.00080:(layer==1?.00275:.00565));
-  float ang=T*speed;
+  float ang=T*(1.5*speed);
   float si,co; sincos(ang,si,co);
   float dist=layer<0?10000.:(layer==0?23.:(layer==1?8.2:3.35));
   float3 D=normalize(ray+origin/dist);

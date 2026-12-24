@@ -33,6 +33,7 @@ def custom(m,code,inputs,port,y=0,kind='3'):
   if isinstance(ref,str):ref=add(m,ref,-910,y+163*j)
   assert M.connect_material_expressions(ref,'NormAltitudeInLayer' if key=='AltitudeN' else '',node,key),key
  output(m,node,port)
+ return node
 def finish(m):
  M.recompile_material(m)
  assert E.save_loaded_asset(m,False)
@@ -56,8 +57,7 @@ finishes={
  'Hull':('Alloy',.57,(.179,.226,.30),.069,.291,.385,.274,.5),
  'Bone':('Alloy',.53,(.376,.437,.531),.069,.16,.35,.225,.30),
  'Seal':('Alloy',1.79,(.012,.015,.019),.069,.24,.58,.21,.04),
- 'Pot':('Alloy',2.8,(.183,.159,.142),.069,.63,.5,.63,0),
- 'Tea':('Alloy',1.52,(.062,.043,.034),.069,.23,.22,.32,.05)
+ 'Pot':('Alloy',2.8,(.183,.159,.142),.069,.63,.5,.63,0)
 }
 def scanned(m,key):
  name,scale,tint,mean,amp,rough,variation,metal=finishes[key]
@@ -130,6 +130,7 @@ if(P.z<5.){
  return finish(m)
 
 def surface(key,c):
+ if key in ('Ivory','Champagne','Glow'):return enamel(key)
  m=material(key)
  if key=='Leaf':
   prop(m,two_sided=True,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.38)
@@ -168,14 +169,14 @@ sea=lerp(sea,float3(.1,.47,.67)*(.13+.9*step(frac(bin.y),.21)*step(frac(bin.x),g
 return sea+float3(.91,.53,.155)*route*(1.-side);
 """,{'P':'WorldPosition','T':'Time'},'EMISSIVE_COLOR')
   return finish(m)
- if key in ('Celadon','Bronze','Tea','Pot'):
+ if key in ('Celadon','Bronze','Pot'):
   shader={
    'Celadon':'float glaze=smoothstep(37.5,61.,P.z)+.1*g.n(P.xy*2.+P.z);return lerp(float3(.028,.094,.078),float3(.16,.39,.33),glaze);',
    'Bronze':'return lerp(float3(.18,.072,.026),float3(.5,.26,.084),g.n(P.xy*.6+P.z));',
    'Pot':'float2 uv=P.xy+float2(.75,.43)*P.z;float speck=smoothstep(.87,.96,g.n(uv*2.1));return lerp(float3(.22,.26,.25),float3(.45,.49,.43),g.n(uv*.23))*(1.-speck*.38);',
-   'Tea':'return lerp(float3(.039,.095,.012),float3(.148,.238,.031),UV.x*UV.x);'}[key]
+  }[key]
   custom(m,noise+shader,{'P':'WorldPosition','UV':'TextureCoordinate'},'BASE_COLOR')
-  val(m,'ROUGHNESS',{'Celadon':.23,'Bronze':.29,'Tea':.092,'Pot':.31}[key],290)
+  val(m,'ROUGHNESS',{'Celadon':.23,'Bronze':.29,'Pot':.31}[key],290)
   val(m,'METALLIC',.87 if key=='Bronze' else 0.,460)
   return finish(m)
  if key in finishes:return scanned(m,key)
@@ -232,10 +233,29 @@ float2 cell=floor(p);
 float2 off=float2(g.hash(cell),g.hash(cell+26.))*.64+.18;
 float d=length(frac(p)-off);
 float t=g.hash(cell+4.);
+// The back of the long light wells is at z=421.5 cm. Keep all other Ice fixtures steady.
+if(P.z>419. && P.x>74. && P.x<206.){
+ float phase=6.283185*g.hash(cell+57.);
+ float rate=.67+1.41*g.hash(cell+90.);
+ float peak=smoothstep(.84,.995,t);
+ float pulse=.5+.5*sin(T*rate+phase+.39*sin(.53*T+phase));
+ float energy=(.65+3.7*t*t+peak*38.)*(.62+.69*pulse*pulse);
+ float variance=.00125+.0013*t;
+ float footprint=.0;
+#if PIXELSHADER || (COMPUTESHADER && !RAYTRACINGSHADER)
+ footprint=min(.09,dot(fwidth(p),fwidth(p))*.042);
+#endif
+ float v=variance+footprint;
+ float core=exp(-.5*d*d/v)*variance/v;
+ float halo=.051*exp(-32.*d*d)*peak;
+ float3 sky=float3(.12,.37,.75)*(.39+.49*g.n(p*.36));
+ float3 tint=lerp(float3(.38,.71,1.),float3(.95,.98,1.),t);
+ return sky+tint*energy*(core+halo);
+}
 float flux=exp(-32.*d*d)*.58+exp(-145.*d*d)*4.3;
 return float3(.33,.60,.90)*(.26+.41*g.n(p*.4)+flux*t*t)*(1.+step(315.,P.z)*2.85);
-""",{'P':'WorldPosition'},'EMISSIVE_COLOR')
-  else:custom(m,'return float3(1.,.57,.24)*(7.6+step(310.,P.z)*41.);',{'P':'WorldPosition'},'EMISSIVE_COLOR')
+""",{'P':'WorldPosition','T':'Time'},'EMISSIVE_COLOR')
+  else:custom(m,'return float3(1.,.57,.24)*(7.6+step(310.,P.z)*41.+step(410.,P.z)*105.);',{'P':'WorldPosition'},'EMISSIVE_COLOR')
   return finish(m)
  if key=='Basin':
   custom(m,noise+"""
@@ -244,24 +264,38 @@ float2 q=abs(p-float2(2.273,0.));
 float e=min(.503-q.x,2.1255-q.y);
 float course=smoothstep(.002,.006,min(abs(frac((p.x-2.273)*4.+.5)-.5),abs(frac(p.y*4.+.5)-.5)));
 float wash=.89+.1*g.n(p*9.)+.05*g.n(p*121.);
-float3 tile=lerp(float3(.015,.067,.106),float3(.036,.156,.211),wash*.72);
+float3 tile=lerp(float3(.006,.019,.029),float3(.015,.057,.078),wash*.72);
 return tile*(.74+.26*course)*(.64+.36*smoothstep(.005,.098,e));
 """,{'P':'WorldPosition'},'BASE_COLOR')
   val(m,'ROUGHNESS',.33,235)
   return finish(m)
- if key=='Water':
-  prop(m,shading_model=u.MaterialShadingModel.MSM_SINGLE_LAYER_WATER,blend_mode=u.BlendMode.BLEND_OPAQUE,tangent_space_normal=False)
+ if key in ('Water','Tea'):
+  # SLW transmits the opaque scene underneath. The cup profile gives 0-4.5 cm of tea.
+  tea=key=='Tea'
+  prop(m,shading_model=u.MaterialShadingModel.MSM_SINGLE_LAYER_WATER,blend_mode=u.BlendMode.BLEND_OPAQUE,tangent_space_normal=tea)
   wo=add(m,'SingleLayerWaterMaterialOutput',320,1010)
-  for i,(name,c) in enumerate([('ScatteringCoefficients',(.0018,.0048,.0074)),('AbsorptionCoefficients',(.044,.014,.006)),('PhaseG',.31),('ColorScaleBehindWater',(.87,.955,1.))]):
+  scatter,absorb,behind=((.016,.016,.003),(.146,.112,.475),(.98,.97,.82)) if tea else ((.00088,.00255,.0041),(.054,.024,.012),(.81,.905,.98))
+  for i,(name,c) in enumerate([('ScatteringCoefficients',scatter),('AbsorptionCoefficients',absorb),('PhaseG',.31),('ColorScaleBehindWater',behind)]):
    t=add(m,'Constant3Vector',-280,990+182*i,constant=u.LinearColor(*c,1)) if isinstance(c,tuple) else add(m,'Constant',-280,990+182*i,r=c)
    assert M.connect_material_expressions(t,'',wo,name),name
+  if tea:
+   col(m,'BASE_COLOR',(.048,.052,.009),-370)
+   val(m,'SPECULAR',.28,-244)
+   val(m,'ROUGHNESS',.092,-132)
+   val(m,'OPACITY',.028,0)
+   return finish(m)
   rip=add(m,'ScalarParameter',-1180,475,parameter_name='Ripples',default_value=1.)
   # Gravity-wave phase rates and analytic slopes share one height field. Far ends are return jets.
   waves="""
+ float T=Seconds*1.18;
  float2 p=P.xy*.01-float2(2.273,0);
  float2 edge=abs(p)-float2(.333,1.9555);
  float clearance=.17-length(max(edge,0.))-min(max(edge.x,edge.y),0.);
- float fade=smoothstep(0.,.054,clearance);
+ float t=saturate(clearance/.084);
+ float fade=t*t*(3.-2.*t);
+ float2 edgeDir=any(edge>0.)?max(edge,0.)/max(length(max(edge,0.)),.00001):
+    (edge.x>edge.y?float2(1.,0.):float2(0.,1.));
+ float2 df=-sign(p)*edgeDir*(6.*t*(1.-t)/.084);
  float3 w=0.;
  struct Surface {
  float3 wave(float2 p,float2 k,float phase,float a){
@@ -280,15 +314,43 @@ return tile*(.74+.26*course)*(.64+.36*smoothstep(.005,.098,e));
  w+=surf.wave(p,float2(18.73,-16.25),4.88*T,.00021);
  w+=surf.wave(p,float2(-28.1,10.35),-5.39*T,.00014);
  w+=surf.wave(p,float2(37.46,44.34),7.54*T,.000067);
+ // Increase the travelling swells more than the short jet ripples.
+ w*=1.42;
  w+=surf.ring(p-float2(.047,2.02),6.79*T,47.,.00059*(.68+.32*cos(1.9*T)));
  w+=surf.ring(p+float2(.079,2.02),5.96*T,36.3,.00053*(.72+.28*sin(1.47*T)));
- w*=fade*saturate(Amount);
+ // Limit crests below the 11 mm lip, differentiating the limiter and edge fade.
+ w*=4.65*saturate(Amount);
+ float scale=rsqrt(1.+w.z*w.z/(.010*.010));
+ w.xy=fade*w.xy*scale*scale*scale+df*w.z*scale;
+ w.z*=fade*scale;
 """
-  inputs={'P':'WorldPosition','T':'Time','Amount':rip}
-  custom(m,waves+'return normalize(float3(-w.xy,1.));',inputs,'NORMAL',205)
+  inputs={'P':'WorldPosition','Seconds':'Time','Amount':rip}
+  normal=custom(m,waves+'return normalize(float3(-w.xy,1.));',inputs,'NORMAL',205)
   custom(m,waves+'return float3(0.,0.,w.z*100.);',inputs,'WORLD_POSITION_OFFSET',550)
   col(m,'BASE_COLOR',(.007,.027,.039),-370)
-  val(m,'SPECULAR',.36,-244)
+  val(m,'SPECULAR',.48,-244)
+  # The moving sky dome is excluded from hardware rays. Sample the static
+  # upper sky at reflected elevation, only for rays leaving the long window.
+  sky=add(m,'TextureObject',-1060,2250,texture=u.load_asset(base+'Sky/T_DriftEast'),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+  custom(m,"""
+ float3 view=normalize(Eye);
+ float3 D=reflect(-view,normalize(N));
+ float3 pos=P*.01;
+ float rx=max(.001,D.x);
+ float sill=pos.z+(3.16-pos.x)*D.z/rx;
+ float2 opening=pos.yz+(3.48-pos.x)*D.yz/rx;
+ float visible=smoothstep(.03,.11,D.x)*smoothstep(.245,.31,sill)
+   *(1.-smoothstep(3.63,3.93,opening.y))*(1.-smoothstep(7.05,7.33,opening.x))
+   *smoothstep(-11.62,-11.34,opening.x);
+ float rib=min(abs(opening.x-4.9),min(abs(opening.x+5.25),abs(opening.x+8.78)));
+ visible*=smoothstep(.146,.259,rib);
+ float slope=D.z/max(length(D.xy),.001);
+ float2 uv=float2(.5,.5-clamp(slope,0.,1.)*(.5/1.035));
+ float3 skyColor=Texture2DSampleLevel(Sky,SkySampler,uv,3.6).rgb;
+ float f=pow(1.-saturate(dot(view,N)),5.);
+ float rim=1.-smoothstep(.035,.13,abs(slope));
+ return visible*(min(skyColor,float3(2.4,2.9,3.6))*(.05+.74*f)+rim*f*float3(.34,.31,.275));
+ """,{'Eye':'CameraVectorWS','P':'WorldPosition','N':normal,'Sky':sky},'EMISSIVE_COLOR',2210)
   val(m,'ROUGHNESS',.045,-132)
   val(m,'OPACITY',.018,0)
   return finish(m)
@@ -315,3 +377,32 @@ return tile*(.74+.26*course)*(.64+.36*smoothstep(.005,.098,e));
  val(m,'METALLIC',{'Metal':.86,'Graphite':.58,'Hull':.35,'Bone':.14}.get(key,0),361)
  return finish(m)
 
+
+# Satin enamel, anodized trim and low-intensity inset lights.
+def enamel(key):
+ assert key in ('Ivory','Champagne','Glow')
+ m=material(key)
+ if key=='Ivory':
+  col(m,'BASE_COLOR',(.86,.696,.49),-350)
+  col(m,'EMISSIVE_COLOR',(.068,.04,.015),850)
+  val(m,'METALLIC',.042,610)
+  tex=add(m,'TextureSample',-950,0,texture=u.load_asset(base+'Scans/T_Alloy_R'),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
+  custom(m,'return .416 + (R.x-.66)*.072;',{'R':tex},'ROUGHNESS',50,'1')
+ elif key=='Glow':
+  prop(m,shading_model=u.MaterialShadingModel.MSM_UNLIT)
+  col(m,'EMISSIVE_COLOR',(4.3,2.8,1.55))
+ else:
+  finishes[key]=('Alloy',.85,(.75,.441,.203),.069,.089,.315,.18,.69)
+  return scanned(m,key)
+ return finish(m)
+
+def bind_enamel():
+ mesh=u.load_asset(base+'Ship/SM_Bone')
+ slots=[str(s.get_editor_property('material_slot_name')).removeprefix('Preview_') for s in mesh.get_editor_property('static_materials')]
+ assert len(slots)==4 and slots[0]=='Bone' and set(slots)=={'Bone','Champagne','Glow','Ivory'},slots
+ for i,key in enumerate(slots):
+  m=u.load_asset(base+'Surfaces/M_'+key)
+  assert m,key
+  mesh.set_material(i,m)
+ assert E.save_loaded_asset(mesh,False)
+ return slots

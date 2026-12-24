@@ -162,9 +162,75 @@ void UTerraceMovement::TestVRGuard(UEnhancedPlayerInput* Input,APlayerController
         UE_LOG(LogTerrace,Display,TEXT("VRCheck %s %s"),Ok?TEXT("PASS"):TEXT("FAIL"),Label);
     };
     auto Blocked=[&](bool Focus){ return VRInputBlocked(true,Focus,Input,PC); };
+    if (FParse::Param(FCommandLine::Get(),TEXT("TerraceArcCheck")))
+    {
+        ++Step;
+        if (Step==1)
+        {
+            Player->SetActorLocationAndRotation(Base+FVector(50.,-635.,0.),FRotator::ZeroRotator);
+            Camera->SetRelativeLocationAndRotation(FVector(0,0,145),FRotator(-29.,-90.,0.));
+        }
+        Testing=SimulateTracking=true;
+        const bool Obstacle=Step>77;
+        const double Yaw=Obstacle ? 124. : -102.+FMath::Clamp(Step-34,0,38)*.62;
+        if (Step==78)
+        {
+            Camera->SetRelativeLocationAndRotation(FVector(0,0,145),FRotator(-31.,124.,0.));
+        }
+        const FVector Hand=FVector(50.,-635.,103.)+FRotator(0.,Obstacle ? 124. : -90.,0.).RotateVector(FVector(42.,16.,0.));
+        Pointer->SetWorldLocationAndRotation(Base+Hand,FRotator(Obstacle ? -18. : -4.,Yaw,0.));
+        Preview(1.f/90.f);
+        if (Step==32 || Step==50 || Step==51 || Step==52 || Step==69 || Step==96)
+        {
+            const auto Filename=FPaths::Combine(FPaths::ProjectSavedDir(),FString::Printf(TEXT("Arc%d.png"),Step));
+            FScreenshotRequest::RequestScreenshot(Filename,false,false);
+            UE_LOG(LogTerrace,Display,TEXT("AIM FRAME %d valid %d dest %s"),Step,int(CanLand),*Landing.ToString());
+        }
+        if (Step==102) FPlatformMisc::RequestExitWithStatus(false,0);
+        return;
+    }
+
     if (++Step<8) return;
     if (Step==8)
     {
+        // Exercise the real component, arc, landing and visibility paths without XR hardware.
+        const FTransform OldPointer=Pointer->GetComponentTransform();
+        Testing=SimulateTracking=true;
+        Trail->SetVisibility(false);
+        const FVector TestOrigin(50.,-650.,110.);
+        auto Aim=[&](double Yaw)
+        {
+            Pointer->SetWorldLocationAndRotation(Base+TestOrigin,FRotator(0.,Yaw,0.));
+            Preview(1.f/90.f);
+        };
+        Aim(-90.);
+        const FVector2D Center=Landing;
+        Expect(CanLand && Trail->GetInstanceCount()>32 && Trail->IsVisible(),TEXT("clear teleport lane"));
+        double MaxError=0.;
+        for(int32 I=0; I<30; ++I)
+        {
+            Aim(-90.+(I%2 ? .17 : -.17));
+            MaxError=FMath::Max(MaxError,(Landing-Center).Size());
+        }
+        Expect(CanLand && MaxError<.24,TEXT("damp alternating 0.17 degree tremor to under 2.4 mm"));
+        Aim(-83.);
+        Expect((Landing-Center).Size()>15.,TEXT("intentional turn responds in one frame"));
+        Terrace::FArc Shown;
+        Shown.Trace(StableOrigin,StableDirection,NewPerch);
+        Expect(Shown.Valid==CanLand && (Landing-FVector2D(Shown.Path.Last())).Size()<.01,TEXT("marker and destination agree"));
+        SimulateTracking=false;
+        Preview(1.f/90.f);
+        Expect(!CanLand && !Trail->IsVisible(),TEXT("tracking loss cancels teleport"));
+        SimulateTracking=true;
+        Aim(-90.);
+        Expect(CanLand && (Landing-Center).Size()<.01,TEXT("tracking recovery resets filter"));
+        Pointer->SetWorldLocationAndRotation(Base+FVector(50.,-650.,110.),FRotator(-5.,124.,0.));
+        Preview(1.f/90.f);
+        Expect(!CanLand && Trail->GetMaterial(0)==Bad,TEXT("island blocks teleport"));
+        Pointer->SetWorldTransform(OldPointer);
+        Testing=SimulateTracking=CanLand=false;
+        Trail->SetVisibility(false);
+
         Expect(!VRRoute && !VRInputBlocked(false,false,Input,PC),TEXT("desktop bypass"));
         Blocked(true); Blocked(true); Blocked(true);
         Expect(!Blocked(true),TEXT("focused input"));
@@ -392,25 +458,55 @@ bool UTerraceMovement::HasAim() const
 #endif
     return IsValid(Pointer) && Pointer->IsTracked();
 }
-void UTerraceMovement::Preview()
+void UTerraceMovement::Preview(float Seconds)
 {
     CanLand=false;
     if (!HasAim())
     {
-        Trail->SetVisibility(false);return;
+        Trail->SetVisibility(false);
+        return;
+    }
+    const FVector Origin=Pointer->GetComponentLocation()-Base;
+    const FVector Direction=Pointer->GetForwardVector();
+    // Restart on each press, tracking recovery, hitch or discontinuity. Filter the
+    // ray, never the impact. Every shown point must come from the same trace.
+    const double Travel=(Origin-StableOrigin).Size();
+    const double Turn=(Direction-StableDirection).Size();
+    if (!Trail->IsVisible() || Seconds<=0.f || Seconds>.10f || Travel>12. || Turn>.18)
+    {
+        StableOrigin=Origin;
+        StableDirection=Direction;
+    }
+    else
+    {
+        // Exponential response in seconds. Near rest, damp hand tremor;
+        // deliberate wrist movement rapidly shortens the time constant.
+        auto Response=[Seconds](double Amount)
+        {
+            const double T=FMath::Lerp(.055,.008,FMath::Clamp(Amount,0.,1.));
+            return 1.-FMath::Exp(-double(Seconds)/T);
+        };
+        StableOrigin=FMath::Lerp(StableOrigin,Origin,Response((Travel-.25)/2.));
+        StableDirection=FMath::Lerp(StableDirection,Direction,Response((Turn-.004)/.033)).GetSafeNormal();
     }
     Terrace::FArc Arc;
-    Arc.Trace(Pointer->GetComponentLocation()-Base,Pointer->GetForwardVector(),NewPerch);
+    Arc.Trace(StableOrigin,StableDirection,NewPerch);
     CanLand=Arc.Valid;
     UE_LOG(LogTerrace,VeryVerbose,TEXT("Aim from %s to %s valid %d"),*Arc.Path[0].ToString(),*Arc.Path.Last().ToString(),int(CanLand));
     Landing=FVector2D(Arc.Path.Last());
     TArray<FTransform> Parts;
+    Parts.Reserve(Arc.Path.Num()+32);
     auto Segment=[&](FVector Start,FVector End,double Width)
     {
         const FVector D=End-Start;
         Parts.Emplace(D.Rotation(),(Start+End)*.5,FVector(D.Size()+.06,Width,Width)*.01);
     };
-    for (int32 I=1;I<Arc.Path.Num();++I) Segment(Arc.Path[I-1],Arc.Path[I],.55);
+    const FVector EyesAt=Camera->GetComponentLocation()-Base;
+    for (int32 I=1;I<Arc.Path.Num();++I)
+    {
+        const double Distance=(Arc.Path[I]-EyesAt).Size();
+        Segment(Arc.Path[I-1],Arc.Path[I],FMath::Clamp(.70+.0028*Distance,.82,1.95));
+    }
     const FVector Hit=Arc.Path.Last()+FVector(0,0,1.6);
     if (CanLand)
     {
@@ -419,13 +515,13 @@ void UTerraceMovement::Preview()
             FVector A=Hit+FVector(12,0,0).RotateAngleAxis(11.25*I,FVector::UpVector);
             FVector B=Hit+FVector(12,0,0).RotateAngleAxis(11.25*(I+1),FVector::UpVector);
             A.Z=Terrace::Floor(FVector2D(A),NewPerch)+1.6;B.Z=Terrace::Floor(FVector2D(B),NewPerch)+1.6;
-            Segment(A,B,1.1);
+            Segment(A,B,1.85);
         }
     }
     else
     {
-        Segment(Hit-FVector(5,5,0),Hit+FVector(5,5,0),1.2);
-        Segment(Hit-FVector(5,-5,0),Hit+FVector(5,-5,0),1.2);
+        Segment(Hit-FVector(5,5,0),Hit+FVector(5,5,0),1.85);
+        Segment(Hit-FVector(5,-5,0),Hit+FVector(5,-5,0),1.85);
     }
     Trail->SetMaterial(0,CanLand ? Good : Bad);
     if (Trail->GetInstanceCount()!=Parts.Num()) {Trail->ClearInstances();Trail->AddInstances(Parts,false,false,false);}
@@ -522,7 +618,7 @@ void UTerraceMovement::Tick(float Seconds)
     }
     if (Click && Pad==EPad::Aim)
     {
-        Preview(); LastAim=W->GetTimeSeconds();
+        Preview(Seconds); LastAim=W->GetTimeSeconds();
     }
     // Preserve a simultaneous walk on seat/snap release. Teleport owns its release frame.
     const bool ReleasingAim=!Click && Pad==EPad::Aim;
