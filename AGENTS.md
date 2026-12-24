@@ -45,6 +45,12 @@ For video-based worlds, revisit the original video after each major iteration an
 - For teleport jitter, filter the tracked origin and direction together, then use the same trace for the preview and the actual landing. Reset on a new press, tracking recovery or discontinuity. For ghost trails, check the render pass. Xpedition draws the guide after temporal reconstruction with a short depth fade for occlusion. Test near and far targets, blocked landings, tracking loss and release while turning.
 - A desktop shortcut can run a different revision and retain different effect toggles from VR Preview. Resolve its target, working directory and arguments. Verify the packaged executable, content containers and settings together. Preserve the previous build and any unsaved editor work.
 
+## Publishing from Windows
+
+- A launcher downloaded from chat may run from Downloads. In a batch file, `%~dp0` means the directory containing that copy of the launcher. An error ending in `Downloads\work\publish-reviewed.py` identifies the old export launcher. It failed before staging or pushing. Use the publisher for the current reviewed commit. For the Xpedition update, `Publish-Xpedition.cmd` starts with “Reviewed Xpedition update” and uses Git and Git LFS directly. Both `Publish-VR-Environments` launchers belong to the earlier export.
+- Give each release a distinct launcher name and print the destination and reviewed revision at startup. Resolve the workspace independently of the download location. Verify the checkout and any required helper files before proceeding. Provide a read-only `--check` mode and test a standalone copy from outside the workspace. When handing it off, give the exact filename and how to recognize it.
+- Check the reviewed commit, remote URL, current remote branch and LFS objects before uploading. Push LFS objects first, then the reviewed commit without forcing. Confirm the resulting remote revision. A successful preflight alone does not confirm publication.
+
 ## Keep future sessions fast
 
 Keep generators, source assets, dependencies, import settings, controls, camera presets and current verification commands in the project. Record proven fixes beside the code and keep one current handoff per project. Store transient logs and experiments under Saved. Preserve the working method outside Saved before relying on it. Update this shared guide only for lessons that transfer across projects.
