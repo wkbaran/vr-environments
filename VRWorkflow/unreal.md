@@ -58,6 +58,14 @@ A successful compile, cook and archive each cover a different part of the releas
 
 If UE 5.9 staging fails while creating `StagedBuild_<Project>.ini`, check write access to Engine/Intermediate/Build/BuildCookRun. Use a writable staging copy of the packaging tools. Preserve the completed cook and its Zen data. Check the final Engine/Config marker, executable and containers as a set. An open editor may still have the previous native module in memory after the new binary is built.
 
+### Verdant release checks
+
+- Inspect the shader formats inherited from BaseEngine.ini. Adding SM6 can leave both DX11 and DX12 SM5 enabled. In Verdant, the SM5 compiler rejected dynamic loops in the garden and window spill materials. The cook still reported success. Search the entire cook log for failed materials and fallback warnings. For an SM6-only project, remove both inherited SM5 entries and confirm the shader archive and the launch arguments agree.
+- For a file-based local cook, use `-SkipZenStore` in the cooker options and `-NoZenAutoLaunch` on BuildCookRun with an available local cache. Put AutomationTool logs, its saved folder and UBA cache under writable paths. Local file caches in 5.9 produce deprecation warnings.
+- When staging from a writable engine copy, preserve the internationalization preset directory. For Verdant this was `Engine/Content/Internationalization/English/icudt78l` in the source tree. Check for `Engine/Content/Internationalization/icudt78l` inside the final pak. A missing preset can pass packaging and then stop the game at startup.
+- Inspect both the pak and IoStore lists. Walk project dependencies from the startup map and check input actions, menu materials, controllers and other assets loaded by name separately. Unreferenced source assets may legitimately be absent. Verify the installed runtime files against the archive.
+- Check preprocessor guards on camera tours and automatic exit options. VerdantReview runs only in an editor-capable executable. A timed wait for that tour in Shipping cannot verify a rendered frame. Record editor captures, packaged startup and headset checks separately.
+
 ## Preserving VR Preview
 
 Keep standalone movement tests out of an active editor session. A second Unreal process can take over the SteamVR app key even with -nohmd. If Preview has audio while the headset stays in the waiting room, check the registered process against the editor. End the extra test, preserve unsaved work and reopen the editor if needed.

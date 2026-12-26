@@ -1,16 +1,16 @@
 # Shared source assets
 
-The [catalog](catalog.json) identifies the source files behind the four worlds. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
+The [catalog](catalog.json) identifies the source files behind the five worlds. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
 
 | Set | Used by | Source size | Key |
 | --- | --- | --- | --- |
-| Upholstery | Rain City, Tideglass | 8192 × 8192 | `ambientcg-fabric026-8k@1` |
+| Upholstery | Rain City, Tideglass, Verdant | 8192 × 8192 | `ambientcg-fabric026-8k@1` |
 | Quilted throw | Rain City, Tideglass | 4096 × 4096 | `ambientcg-fabric048-4k@1` |
 | Terrazzo floor | Rain City, Tideglass | 4096 × 4096 | `ambientcg-terrazzo003-4k@1` |
-| Wood finish | Rain City, Tideglass | 4096 × 4096 | `ambientcg-wood067-4k@1` |
-| Rough linen | Xpedition | 4096 × 4105 | `polyhaven-rough-linen-4k@1` |
-| Wool herringbone | Xpedition | 4096 × 4181 | `polyhaven-poly-wool-herringbone-4k@1` |
-| Black walnut | Xpedition | 4096 × 4096 | `polyhaven-black-walnut-veneer-03-4k@1` |
+| Wood finish | Rain City, Tideglass, Verdant | 4096 × 4096 | `ambientcg-wood067-4k@1` |
+| Rough linen | Xpedition, Verdant | 4096 × 4105 | `polyhaven-rough-linen-4k@1` |
+| Wool herringbone | Xpedition, Verdant | 4096 × 4181 | `polyhaven-poly-wool-herringbone-4k@1` |
+| Black walnut | Xpedition, Verdant | 4096 × 4096 | `polyhaven-black-walnut-veneer-03-4k@1` |
 | Metal plate | Xpedition | 4096 × 4096 | `polyhaven-metal-plate-02-4k@1` |
 | Carpet | Xpedition | 4096 × 4096 | `polyhaven-dirty-carpet-4k@1` |
 
@@ -19,6 +19,10 @@ Each set has color, normal and roughness maps. Import color as sRGB and the othe
 ## Amayadori sources
 
 The [Amayadori inventory](../Amayadori/Planning/Assets.md) adds a mossy rock set, a rock surface, two stumps, a bark color study a small fern extraction and the full Shrub 04 and Fern 02 archives. These eight entries supplement the nine original sets above. The window seat adds `polyhaven-leather-white@1` and `innerscene-bonsai-pine@1` for a total of 19 sets. Four existing materials are also pinned for the room. Use `python Amayadori/Tools/prepare.py --stage` for the archive-aware preparation step. Source files live outside Git.
+
+## Verdant sources
+
+[Verdant](../Verdant/README.md) reuses nine sets. In addition to the five materials above, it uses Rock Moss Set 01, the mossy rock surface, Shrub 04 and Fern 02 from the Amayadori inventory. Run `python AssetLibrary/library.py verify Verdant` first. For the additional wood, upholstery, stone and leaf maps, `python Verdant/Tools/stage_finishes.py` reads the cache and writes twelve derived textures and a recipe to Verdant/Saved/Finishes. See the project handoff for the Unreal import and lighting checks.
 
 ## Use a material in a new project
 

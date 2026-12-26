@@ -50,6 +50,20 @@
         "polyhaven-leather-white@1",
         "innerscene-bonsai-pine@1"
       ]
+    },
+    "Verdant": {
+      "map": "L_Verdant",
+      "assets": [
+        "polyhaven-rough-linen-4k@1",
+        "polyhaven-poly-wool-herringbone-4k@1",
+        "polyhaven-black-walnut-veneer-03-4k@1",
+        "polyhaven-mossy-rock-4k@1",
+        "polyhaven-rock-moss-set-01-4k@1",
+        "polyhaven-shrub-04-4k@1",
+        "polyhaven-fern-02-4k@1",
+        "ambientcg-fabric026-8k@1",
+        "ambientcg-wood067-4k@1"
+      ]
     }
   },
   "assets": {

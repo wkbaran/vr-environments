@@ -31,6 +31,16 @@ Use projected size and nearest reachable view to adjust these ranges. Tiny anima
 - Use real branching and curved leaves near a pane. Check both sides in diffuse light. At distance retain crown mass and gaps against the sky. Compare conventional instanced LODs with a separate Nanite Foliage test only if a deferred path is viable. Profile wind, masked overdraw and shadows independently.
 - Send a common gust across the scene with a spatial delay. Heavy branches respond slowly. Lighter leaves flutter locally. Fade barely visible animation before it becomes shimmer.
 
+## Cliff planting and trained vines
+
+Use the rock's buried volume to join it to the slope. Align several elongated pieces along a seam, stagger their ends and leave recesses between groups. Check the outer contour against the sky. Regular rows of round moss scans can read as giant leaves. Trace the final cliff and stone meshes for planting positions. Cluster fans at exposed cracks, vary their scale and keep breaks beside the waterfall lip.
+
+Test every reduction level before scattering hundreds of copies. Check open or non-manifold edges, very short edges, UV area after half-precision conversion and the tangent and bitangent lengths. Verdant retained four of six Rock Moss scans. Replacing the two problematic templates removed shading warnings without turning off MikkTSpace. Retest after the Unreal import.
+
+Build the large tree from several twisted stems that join, fork and taper into a broad, broken crown. Run roots toward supports and along ledges. Reserve straight continuous spans for structure. Let vines follow a support, wrap it, detach and taper into loose ends. Compare their thickness with the supports and measure their drop in storeys. From below, check the tips against the next inhabited terrace.
+
+Weight a branch and its leaves together where they join. Pin roots and contact points. Carry the same delayed gust through the crown and free vine tips, with less displacement on thick wood. Preserve wind data in the authored UV channels and include the maximum bend in bounds and clearance tests.
+
 ## A useful Tideglass trial
 
 Keep the working map. In a separate trial rebuild the closest offshore rock, adjacent cliff, one moss boundary and a wind-shaped plant group. Compare original and candidate in flat light, then with the storm restored. Check the view from the rail, both seats and an oblique lean. Rebuild the [water contact and runoff](water.md) against the new mesh before judging the result. See [asset preparation](assets.md) and [the Tideglass index](tideglass.md).

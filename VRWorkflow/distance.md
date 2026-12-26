@@ -29,6 +29,14 @@ These are trial ranges. A nearby tree against a bright sky may need more detail 
 
 **Orbit.** Anchor the frame, nearby spacecraft and planet to their intended distances. Keep the distant sky stable under translation. Treat stars as filtered small light sources. Check for seams, twinkling during head turns and excessive bloom. Preserve sky darkness. Slow motion should belong to identifiable bodies or weather.
 
+## Give a city scale without repeating a tower
+
+Keep a gap beside the foreground terrace so the eye can follow the drop to the next district. At the main seat, compare a near balcony, a smaller building in the middle distance and a distant crown through the same gap. Lean sideways to check their relative movement. If the view looks flat, inspect the gap and the distribution of haze before adding more skyline.
+
+Vary the footprint as a tower rises. Offset inhabited lobes, taper the upper floors and recess the garden decks. On smaller buildings vary roof height, planting density and which rooms are occupied. Break up long parallel verticals with short buttresses where a platform actually projects. Keep exposed lift rails distinct from vines and check their full travel.
+
+For a passing vehicle, use floor heights, dark and occupied bays, a bridge and a few readable navigation lights to establish size. Judge the silhouette at the crossing distance. Save railings, duct vanes and panel seams for closer views and fade fine patterns with projected size. Anchor wear in vehicle space. Check the swept volume including vertical motion and wind displacement. Restore normal animation after matched captures.
+
 ## Bake and compare
 
 Hide the room, freeze time and lock exposure and sky lighting across all six cube faces. Preserve the live source, time of day, capture origin and reproducible recipe. Separate nearby cloud banks from the distant sky if motion matters. Inspect edges and poles, especially around bright stars. Check skylight capture distance if a sky shell darkens the interior. Re-bake after changing sun or atmosphere.

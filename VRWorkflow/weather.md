@@ -26,6 +26,15 @@ For a rain slider, use the approved storm as 100%. At lower intensities keep ind
 
 Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level. See [Amayadori's timing notes](../Amayadori/Planning/Storm.md).
 
+## Give a storm depth
+
+Use one clock and several response times. Compare two fixed views a few seconds apart, then watch from the seat through a whole gust.
+
+- Keep nearby rain fine. If long bright lines dominate the view, reduce width and contrast first. Let distant rain form broad, faint curtains that bend, thin and disappear. Break up the silhouette against both sky and dark trees. Check that no moving sheet cuts through the room.
+- Move cloud layers at different rates and let cloud cover gently modulate exterior light. Use a fixed exposure for comparison. Keep the room lamps steady and watch for the entire image pulsing in unison.
+- Give exposed leaves a broken sheen. Let bark, rock and concrete darken in patches. Carry wet reflections across roofs and terrace paving. Sheltered areas should respond less. Stop new drops first, then watch runoff and wet highlights subside. Repeat at a partial slider setting.
+- At a waterfall, vary the pool lip and the amount of water crossing each section together. Separate ribbons around protruding stones, reconnect them in places and put spray where the flow strikes. Inspect from the side for gaps between the pool, falling sheet and impact.
+
 ## Timing and comfort
 
 - Transition through buildup, steady rain, a lull and lingering runoff. On stopping rain, let existing drops and wet surfaces drain naturally. Honor the user's rain and volume controls. Verify that the controls persist as the project intends.

@@ -58,6 +58,12 @@ Bill often favors a quiet, usable room with a much larger world outside. Compose
 - Favor broad, quiet surfaces with detail that rewards leaning in. On Xpedition use warm satin ivory with darker champagne pulls, trim and grilles, thin recessed seals and selective blue light. Give each detail a purpose. Use fine louvers, small round fasteners, shallow service panels, legible markings and clean edge transitions. Remove unexplained shapes and check that fittings have mounts.
 - Judge water and sky in motion from where people sit. Give ripples something bright and dark to reflect and make sure the movement reads across the room. Keep cloud drift perceptible. Try small emissive points with restrained bloom for star lights before adding volumetric effects. For gallery shots, include the furniture and view together so the viewer can judge scale.
 
+## Realism checks from Verdant
+
+- Judge the same scene at three scales. From the daybed, check mass, gaps, depth and light. From the window, check how ledges, plant roots and water meet. Use a close view to diagnose, then return to the seat and check both eyes. A still on the monitor can understate depth and hide shimmer.
+- When an object reads as something else, temporarily hide the suspect mesh in a matched view and restore it. Verdant's apparent oversized leaves were moss-covered scans. Burying the rocks along the cliff joints and rooting smaller plants on their exposed faces solved the silhouette problem.
+- Look for a visible cause and a local consequence. A lamp catches nearby leaves, a lit room reflects on wet paving, rain leaves streaks below a sill, and a gust moves a crown before loose vine tips settle. Keep the surrounding shadow. See [light and wear](VRWorkflow/art.md), [planting](VRWorkflow/nature.md), [weather](VRWorkflow/weather.md) and [distance](VRWorkflow/distance.md).
+
 ## Recurring details and controls
 
 - Include the same tea service in each environment unless the brief calls for something else. Start from [Amayadori's tea set](Amayadori/Tools/tea_service.py), with its celadon teapot, two cups of green tea, wooden saucers and tray. Keep the scale and silhouette consistent. Adapt the setting around it and keep the pieces within reach. Use local packages and refresh the reflections for the new room. See [interiors](VRWorkflow/interiors.md).
