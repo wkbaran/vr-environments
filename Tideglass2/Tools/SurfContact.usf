@@ -1,0 +1,114 @@
+// Evaluate the waterline crest at each anchor a quarter real second ago.
+// Both the vertex and pixel stages use the same clock, including after a loop.
+struct BreakerClock {
+ float phaseAt(float2 xy,float t){
+  float angle=dot(xy,float2(.042,.166))+1.296*t+.20*sin(.059*xy.x+.11*t);
+  return (angle-1.57079633)*.159154943;
+ }
+};
+BreakerClock breaker;
+float splashTime=(T-.25)*swellRate;
+float secondsPerWave=4.8481368/swellRate;
+// Additional sheets carry fixed waterline anchors and the outlet normal scaled
+// by ledge height. UV0 preserves the original close-range breakers untouched.
+if(UV.x>=23.5){
+ float site=floor(UV.x), mode=floor(UV.y);
+ float2 st=frac(UV)/.75;
+ float u=st.x,v=st.y;
+ float level=length(Outlet);
+ float2 outward=Outlet/max(.001,level);
+ float2 along=float2(-outward.y,outward.x);
+ float cycle=breaker.phaseAt(Contact,splashTime);
+ float wave=floor(cycle);
+ float age=frac(cycle)*secondsPerWave;
+ float contactTime=splashTime-age*swellRate;
+ float incidence=saturate(dot(outward,float2(.245,.969)));
+ float drive=.5+.27*sin(dot(Contact,float2(.065,.049))+.223*contactTime)+
+                 .23*cos(dot(Contact,float2(-.093,.028))+.164*contactTime);
+ float chop=sin(dot(Contact,float2(-.078,.257))+1.623*contactTime);
+ float punch=saturate(.08+.51*drive+.24*incidence+.17*chop+.119*sin(2.16*wave+site*1.48));
+ float runup=.49+2.42*punch;
+ // Sheets are traced to the highest viable outlet. Smaller sets release
+ // lower on the same path, below the maximum run-up.
+ float pool=frac(sin(site*83.51+4.53)*513.71);
+ float head=min(level*(.49+.51*pool),runup*.86);
+ float origin=sqrt(saturate((level-head)/(level+1.1)));
+ float fill=smoothstep(.53,1.8,runup)*(.51+.49*pool);
+ float start=.31+.13*head+.12*sin(wave+site)+.18*pool;
+ float endDrain=start+.55+1.14*fill+.34*punch;
+ float fall=sqrt(2.*(level+1.1)/9.81);
+ float seed=frac(sin(18.46*site+7.214*mode)*278.18);
+ float lag=age-.054*abs(u-.48)-.019*(1.+sin(u*11.+site));
+ float strength=.24+.76*punch;
+ // DISPLACE
+ if(mode<.5){
+  float dt=clamp(lag-.13*(1.-v),0.,1.62);
+  float fan=.91+.116*sin(u*10.+site+wave)+.067*sin(u*27.+site)+.029*cos(u*55.);
+  float lift=dt*((3.28+5.02*punch)*fan-4.905*dt);
+  float2 deflect=outward*(.47*dt+dt*dt*.64)+along*((u-.5)*dt*2.17+.2*dt*sin(site+u*8.));
+  return 100.*float3(deflect*v,v*max(-1.18,lift)+.27*(1.-v));
+ }
+ if(mode<1.5){
+  float t=age-max(0.,v-origin)*fall;
+  float2 drift=along*(.052*sin(16.*t+site)+.021*cos(29.*t+u*6.)+.18*(u-.5));
+  return 100.*float3(v*(drift+outward*(.075+.065*cos(7.3*t+site))),0.);
+ }
+ if(mode<3.5){
+  float dt=clamp(age,0.,2.1);
+  float2 wind=outward*.46+along*(u-.5)*1.39+float2(.38,.14);
+  return 100.*float3(wind*v*dt,v*(strength*(1.49+2.15*min(1.,dt*2.1))-2.72));
+ }
+ float dt=clamp(age-.12*seed,0.,1.68);
+ float2 off=outward*(.34+1.68*seed)+along*(frac(seed*23.)-.5)*3.53;
+ return 100.*float3(dt*off,max(-1.4,dt*((4.31+4.79*punch)*(.67+.38*seed)-4.905*dt)));
+ // SHADE
+ float haze=exp2(-.0082*D);
+ float edgeU=smoothstep(0.,.15,min(u,1.-u));
+ float rim=1.-smoothstep(.71,1.,v);
+ float salt=0.;
+ if(mode<.5){
+  float elapsed=lag-.13*(1.-v);
+  float live=smoothstep(0.,.147,elapsed)*(1.-smoothstep(.45,1.26,elapsed));
+  float2 sprayQ=float2(10.*u+site,6.6*v-4.27*elapsed);
+  float eddy=c.n(sprayQ*.65+wave);
+  sprayQ+=float2(1.43,.82)*eddy;
+  float froth=.62*c.f(sprayQ)+.38*c.f(sprayQ*float2(3.4,1.74)+wave);
+  float tears=smoothstep(.27+.19*v+.08*elapsed,.67,froth+.22*(eddy-.5));
+  salt=live*edgeU*rim*smoothstep(.0,.15,v)*tears*(.57+1.34*punch);
+ }else if(mode<1.5){
+  float release=age-max(0.,v-origin)*fall;
+  float flow=smoothstep(start,start+.21,release)*(1.-smoothstep(endDrain-.55,endDrain,release));
+  float2 q=float2(8.*u+site,release*6.3+wave);
+  float inlet=c.n(float2(4.35*u+site,1.38*release));
+  q.x+=.94*inlet+.51*sin(11.*v+site+2.6*release);
+  float jets=c.f(q*float2(1.32,.55));
+  float foam=c.f(q*2.57+jets*2.5);
+  float beads=c.n(q*float2(3.62,4.3)+foam*3.17);
+  float strands=smoothstep(.21+.14*v+.18*(1.-flow),.7,.38*jets+.31*foam+.31*inlet);
+  float gaps=smoothstep(.16+.21*v,.64,.69*beads+.31*foam);
+  float attach=smoothstep(origin-.085,origin+.16,v+.23*(inlet-.5)+.097*(foam-.5));
+  float taper=1.-smoothstep(.17+.17*flow,.5,abs(u-.5)+.09*sin(site+release*5.));
+  salt=fill*flow*taper*strands*attach*(1.-smoothstep(.87,1.,v))*(.47+foam*1.76)*(.26+1.29*gaps);
+ }else if(mode<3.5){
+  float t=age;
+  float frame=clamp(6.+25.*t,6.,62.99);
+  float2 uv=lerp(.018,.982,float2(u,1.-v));
+  float ix=floor(frame);
+  float3 d0=FlipTex.SampleLevel(FlipTexSampler,(float2(fmod(ix,8.),floor(ix/8.))+uv)*.125,0.).rgb;
+  float3 d1=FlipTex.SampleLevel(FlipTexSampler,(float2(fmod(ix+1.,8.),floor((ix+1.)/8.))+uv)*.125,0.).rgb;
+  float3 mist=lerp(d0,d1,frac(frame));
+  float amount=mode<2.5?mist.r:mist.g;
+  float2 vapor=float2(5.*u,4.1*v-1.93*t)+site+wave;
+  float turbulence=c.f(vapor);
+  float drift=c.f(vapor*3.8+2.37*turbulence);
+  float shape=saturate(1.-dot((st-.5)*float2(1.96,1.73),(st-.5)*float2(1.96,1.73)));
+  float sprayFog=shape*smoothstep(.32+.14*v,.71,.51*turbulence+.49*drift);
+  salt=((1.-exp(-5.6*amount))*(.39+.71*drift)+.73*sprayFog)*smoothstep(0.,.22,t)
+       *(1.-smoothstep(.68,1.82,t))*edgeU*rim*strength*smoothstep(0.,.16,v);
+ }else{
+  float dt=age-.12*seed;
+  float dotMask=saturate(1.-dot(2.*st-1.,2.*st-1.));
+  salt=dotMask*strength*smoothstep(0.,.09,dt)*(1.-smoothstep(.64,1.43,dt));
+ }
+ return float3(1.13,1.61,1.92)*salt*haze;
+}

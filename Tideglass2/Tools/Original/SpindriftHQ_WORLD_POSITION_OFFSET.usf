@@ -1,0 +1,78 @@
+
+float siteId=floor(UV.x);
+float part=floor(UV.y);
+float2 anchor=float2(0.,0.);
+if(abs(siteId-0.)<.5) anchor=float2(7.01,6.6);if(abs(siteId-1.)<.5) anchor=float2(10.7,8.85);if(abs(siteId-2.)<.5) anchor=float2(20.55,2.2);if(abs(siteId-3.)<.5) anchor=float2(24.3,5.46);if(abs(siteId-4.)<.5) anchor=float2(39.0,18.0);if(abs(siteId-5.)<.5) anchor=float2(14.0,-2.95);if(abs(siteId-6.)<.5) anchor=float2(5.0,-2.45);if(abs(siteId-7.)<.5) anchor=float2(-5.0,9.0);if(abs(siteId-8.)<.5) anchor=float2(31.0,-3.2);if(abs(siteId-9.)<.5) anchor=float2(66.0,14.0);if(abs(siteId-10.)<.5) anchor=float2(30.0,4.4);if(abs(siteId-11.)<.5) anchor=float2(47.0,19.0);if(abs(siteId-12.)<.5) anchor=float2(76.0,15.0);if(abs(siteId-13.)<.5) anchor=float2(90.0,31.0);if(abs(siteId-14.)<.5) anchor=float2(-19.0,20.0);if(abs(siteId-15.)<.5) anchor=float2(25.0,115.0);if(abs(siteId-16.)<.5) anchor=float2(37.0,111.0);
+float2 centerXY=float2(10.,6.);
+if(abs(siteId-2.)<.5) centerXY=float2(25,1);if(abs(siteId-3.)<.5) centerXY=float2(25,1);if(abs(siteId-4.)<.5) centerXY=float2(43,16);if(abs(siteId-5.)<.5) centerXY=float2(13,-5);if(abs(siteId-6.)<.5) centerXY=float2(5,-6);if(abs(siteId-7.)<.5) centerXY=float2(-8,9);if(abs(siteId-8.)<.5) centerXY=float2(31,-6);if(abs(siteId-9.)<.5) centerXY=float2(70,11);if(abs(siteId-10.)<.5) centerXY=float2(30,3);if(abs(siteId-11.)<.5) centerXY=float2(47,17);if(abs(siteId-12.)<.5) centerXY=float2(76,12);if(abs(siteId-13.)<.5) centerXY=float2(96,31);if(abs(siteId-14.)<.5) centerXY=float2(-24,22);if(abs(siteId-15.)<.5) centerXY=float2(39,128);if(abs(siteId-16.)<.5) centerXY=float2(39,128);
+float seed=frac(sin(part*1.31+siteId*4.83)*124.29);
+float scatter=frac(seed*39.48);
+// Same twelve crest times as the Breakers loop, including phase modulation.
+float playhead=frac(T/58.1776417)*58.1776417;
+float first=(1.5707963-dot(anchor,float2(.042,.166)))/1.296;
+float cycle=floor((playhead-first+.31)/4.8481368);
+float eta=first+4.8481368*cycle;
+float loopEta=first+4.8481368*(cycle-12.*floor(cycle/12.));
+eta-=.2*sin(anchor.x*.059+.11*loopEta)/1.296;
+float phase=cycle+(playhead-eta)/4.8481368;
+float age=frac(phase-.052*seed)*4.84814;
+float force=.76+.24*sin(2.094395*floor(phase-.052*seed)+siteId*1.72);
+// A repeating sequence of twelve impacts, locked to the existing audio clock.
+float hitTime=frac(phase)*4.8481368;
+float eventId=floor(phase)-12.*floor(phase/12.);
+float punch=.56+.31*sin(2.094395*eventId+1.72*siteId)+.115*cos(eventId*1.047198+siteId);
+float burst=smoothstep(.26,.88,punch);
+force=.25+.82*burst;
+float span=2.*frac(UV.x);
+float depth01=2.*frac(UV.y);
+float fan=part-3.;
+float track=fan*.875+span;
+float localTime=hitTime-.07-.12*abs(track-1.44)-.045*sin(track*9.+eventId);
+// A crest has to reach a ledge before it can supply runoff.
+float ledge=part>=120.?part-120.:part-110.;
+float crestHeight=ledge<.5?1.04:ledge<1.5?.89:ledge<2.5?1.34:ledge<3.5?1.14:ledge<4.5?1.:.83;
+float fill=smoothstep(crestHeight-.12,crestHeight+.38,.85+1.24*burst);
+float drainStart=.68+.08*sin(ledge*4.2+eventId)+.14*crestHeight;
+float drainEnd=drainStart+.64+1.05*fill+.33*burst+.18*cos(ledge*3.7+eventId);
+float fallTime=sqrt(2.*(crestHeight+.68)/9.81);
+float bead=frac(span*17.31+ledge*.33+eventId*.07);
+float dropAge=hitTime-drainStart-.16-span*(drainEnd-drainStart+.18);
+float life=part<6.?2.18:part<18.?1.32:1.96;
+
+if(part>=110.){
+ float2 radial=normalize(P.xy-(float2(20000.,0.)+100.*centerXY));
+ float2 across=float2(-radial.y,radial.x);
+ if(part>=120.){
+  float dt=clamp(dropAge,0.,.77);
+  return 100.*float3((radial*(.63+.73*bead)+across*(bead-.5)*.52)*dt,-dt*(1.05+4.905*dt));
+ }
+ float phaseR=span*fallTime-hitTime;
+ float wobble=.026*sin(17.*phaseR+ledge)+.019*sin(39.*phaseR+depth01*3.);
+ wobble+=(depth01-.5)*.17*span+.02*sin(ledge*4.2+eventId);
+ return 100.*float3((radial*.012+across*wobble)*span,0.);
+}
+
+if(part>=3. && part<6.){
+ float2 r=normalize((P.xy-(float2(20000.,0.)+100.*centerXY))*.01);
+ float2 tangent=float2(-r.y,r.x);
+ float u=track;
+ float lobes=.66+.16*sin(u*8.3+eventId)+.10*sin(u*27.+eventId*3.)+.08*sin(u*51.);
+ float off=clamp(localTime-.31*(1.-depth01),0.,1.55);
+ float speed=(3.45+4.15*burst)*lobes;
+ float lift=max(-1.,off*(speed-4.905*off));
+ float bend=.12*off+off*off*(1.+.46*sin(track*7.));
+ float2 shift=r*(bend-.13*lift)+tangent*(.22*sin(9.*u+eventId)+.16)*off;
+ return 100.*float3(shift*depth01,depth01*lift);
+}
+if(part<3.){
+ float tBreak=frac(phase)*4.8481368;
+ float level=2.*frac(UV.y);
+ float spread=level*(.24+.62*min(tBreak,2.2));
+ float2 tangent=normalize(float2(-anchor.y,anchor.x));
+ float2 motion=tangent*((4.*frac(UV.x)-1.)*spread+.33*tBreak*level)+normalize(anchor)*level*(part-1.)*.61;
+ return 100.*float3(motion,level*(3.1*(force-1.)+.55));
+}
+float t=min(age,life);
+float up=part<6.?t*(3.85-1.33*t):t*(5.84+4.7*scatter-4.905*t);
+float2 drift=float2(3.9*(seed-.58),.38+1.98*scatter)*t;
+return 100.*float3(drift,up*force);

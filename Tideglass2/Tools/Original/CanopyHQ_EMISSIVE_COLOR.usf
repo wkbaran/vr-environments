@@ -1,0 +1,85 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(1.44,2.07,2.85);
+
+float3 n=normalize(cross(ddy(p),ddx(p))); n*=sign(dot(n,V));
+float3 col;
+float m=c.f(p.xy*2.1+p.z*.8);
+if(UV.x<4.0) {
+ float bark=c.f(float2((p.x+p.y)*46.,p.z*3.1));
+ float grooves=smoothstep(.36,.72,bark);
+ col=lerp(float3(.072,.047,.026),float3(.24,.19,.12),grooves)*(.65+.54*m);
+ col=lerp(col,float3(.065,.13,.045),smoothstep(.64,.83,m)*.46);
+} else {
+ float along=saturate(frac(UV.x)/.92),across=abs(UV.y-.5)*2.;
+ float species=step(8.,UV.x);
+ float3 dark=lerp(float3(.048,.131,.039),float3(.084,.182,.045),species);
+ float3 bright=lerp(float3(.19,.36,.09),float3(.24,.41,.12),species);
+ float fine=c.n(p.xy*133+p.z*51);float speck=c.f(p.xy*22+p.z*12);
+
+ // Reconstruct the local axes of each leaf from its texture coordinates.
+ float3 dxL=ddx(p),dyL=ddy(p);
+ float2 ds=ddx(UV),dt=ddy(UV);
+ float orient=sign(ds.x*dt.y-ds.y*dt.x);
+ float3 Uaxis=(dxL*dt.y-dyL*ds.y)*orient;
+ float3 Waxis=(dyL*ds.x-dxL*dt.x)*orient;
+ Uaxis*=rsqrt(max(1e-14,dot(Uaxis,Uaxis)));
+ Waxis*=rsqrt(max(1e-14,dot(Waxis,Waxis)));
+ float sideL=clamp(UV.y*2.-1.,-1.,1.);
+ float vein=1.-smoothstep(.012,.042+fwidth(sideL),across);
+ float arc=along*8.7-1.57*across+.47*across*across+.13*sin(along*9.);
+ float curl=.39*sideL+.14*sin(4.6*along+sideL*2.)+.11*sign(sideL)*vein;
+ float ridge=sin(arc*6.283)*.088*(1.-smoothstep(.09,.49,fwidth(arc)));
+ float pores=(fine-.5)*(1.-smoothstep(.003,.018,length(dxL)));
+ n=normalize(n+Waxis*(curl+.18*pores)+Uaxis*(.51*(along-.39)+ridge+.12*pores));
+
+ float branches=(1-smoothstep(.018,.075,abs(frac(arc)-.5)))*smoothstep(.06,.25,across);
+ float aa=saturate(1-max(fwidth(along),fwidth(across))*11.);
+ col=lerp(dark,bright,.11+.65*m+.24*speck);
+ col*=.67+.46*sqrt(saturate(1-across))+.22*fine*aa;
+ col=lerp(col,col*1.43+float3(.04,.04,.003),aa*(.78*vein+.36*branches));
+ // Soft skylight, thin-leaf translucency and a restrained wet sheen.
+ col*=.58+.63*abs(n.z)+.18*saturate(n.y);
+ col+=float3(.12,.19,.06)*pow(1-saturate(dot(n,V)),5)*(.4+.25*m);
+}
+
+float3 key=normalize(float3(-.9205,.3907,.404));
+float back=pow(saturate(dot(-V,key)),3.);
+float light=Exposure.y*(.08+.92*abs(dot(key,n)))*smoothstep(.12,.74,Exposure.x+.17);
+col*=float3(.43,.73,1.04)*(.114+1.21*Exposure.x*Exposure.x)+float3(1.24,1.13,.73)*light;
+if(UV.x>4.){
+ float facing=pow(saturate(dot(n,normalize(key+V))),14.);
+ col+=float3(.23,.32,.28)*facing*Exposure.y+float3(.21,.27,.04)*back*light;
+ col+=float3(.04,.079,.10)*pow(saturate(1-dot(V,n)),3.)*Exposure.x;
+ float3 H=normalize(V+key);
+ float wetGloss=pow(saturate(dot(H,n)),68.);
+ col+=float3(.24,.34,.41)*wetGloss*(.22+.78*Exposure.x);
+ col+=float3(.045,.094,.016)*saturate(-dot(n,key))*Exposure.x;
+}
+
+float3 dir=-normalize(V);
+float bloomPath=pow(saturate(dot(dir.xy,float2(-.9205,.3907))),13.);
+float bank=c.f(p.xy*.028+p.z*.016+float2(.008*T,0));
+float spume=(1.-smoothstep(-10.,2.,p.z))*(.24+.76*bank);
+float3 scatter=lerp(float3(.92,1.49,2.03),float3(3.68,2.54,1.54),bloomPath*.84);
+float islandAir=smoothstep(78.,103.,p.y)*(1.-smoothstep(34.,45.,length(p.xy-float2(39.,128.))));
+float airWeight=lerp(.32,1.,smoothstep(174.,310.,D));
+float depth=exp2(-max(D-3.,0.)*(.0046+.005*bank+.0073*spume)*lerp(airWeight,.39,islandAir));
+return lerp(scatter*(.72+.5*bank),col,depth);

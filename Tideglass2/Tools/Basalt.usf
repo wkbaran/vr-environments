@@ -1,0 +1,18 @@
+// Upper basalt. Follow the dip of the rock across mesh boundaries.
+float alpine=smoothstep(21.,45.,p.z)*smoothstep(52.,82.,p.x);
+[branch] if(alpine>0.){
+ float2 cliffUV=float2(p.y+.39*p.x+.147*p.z,p.z-.15*p.x+.086*p.y);
+ float seam=c.n(cliffUV*.119);
+ float vein=c.f(cliffUV*float2(.31,.048)+.68*seam);
+ float cut=smoothstep(.49,.76,vein+.14*(fracture-.5));
+ float bedsHigh=c.n(cliffUV*float2(.117,.64)+.41*seam);
+ float crag=saturate(dot(n,normalize(float3(-.32,.83,.51))));
+ float shelf=smoothstep(.16,.68,n.z+.31*(bedsHigh-.42)+.24*(warp-.48));
+ float mossLine=saturate(shelf*(.65+1.03*seam));
+ float3 dryRock=float3(.096,.121,.122)*(.25+.67*crag+.31*bedsHigh);
+ float3 heather=float3(.046,.142,.061)*(.41+.67*crag+.43*ledgeMask);
+ float3 layer=lerp(.61*col+dryRock,heather,mossLine);
+ col=lerp(col,layer*(1.-.57*cut),alpine);
+ float shelterRock=saturate(.126*cut+.09*(1.-crag)+.10*(.5-seam)+.087*(.5-bedsHigh));
+ airColor*=1.-alpine*shelterRock;
+}

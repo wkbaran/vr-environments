@@ -9,6 +9,8 @@ Plan around every place the viewer can reach. A ridge hidden from the pillow may
 3. Move sideways. Genuine near geometry should uncover parts of the middle distance. If a roofline, tree or ridge slides with the sky, bring it forward as a separate mesh. Preserve physically correct binocular views even when the opening is narrow.
 4. Keep the transition between representations out of obvious sightlines where possible. Test both directions at walking speed. Check for popping, different changes in each eye, texture lag and shadows suddenly disappearing.
 
+Start with four groups in the blockout. Keep the immediate frame clear of the eyes, give the foreground weight, use changing scale and overlap in the middle distance, and leave a readable skyline. Test the silhouette without fog, then restore atmospheric depth.
+
 ## Starting bands for a room with a limited walking area
 
 | Nearest approach | Protect | Candidate representation |
@@ -37,7 +39,15 @@ Vary the footprint as a tower rises. Offset inhabited lobes, taper the upper flo
 
 For a passing vehicle, use floor heights, dark and occupied bays, a bridge and a few readable navigation lights to establish size. Judge the silhouette at the crossing distance. Save railings, duct vanes and panel seams for closer views and fade fine patterns with projected size. Anchor wear in vehicle space. Check the swept volume including vertical motion and wind displacement. Restore normal animation after matched captures.
 
-## Bake and compare
+## Bake visibility conservatively
+
+For an inaccessible, mostly static district, first try producing a smaller mesh from the original geometry. This preserves depth and can keep live material effects. A visibility bake removes unseen surfaces. Lighting bakes and sky captures solve separate problems.
+
+- Sample the reachable volume described above, including turns and transitions. Only dependable opaque surfaces can prove occlusion. Exclude glass, fog, transient foliage and animated silhouettes as blockers. Expand projected bounds for eye separation, gaps between samples, movement and displacement.
+- Keep a face if any view could see it or if it contributes to lighting, reflections or shadows. A handful of invisible sample points cannot prove an entire triangle is hidden. Keep uncertain geometry. Preserve UVs, material IDs, normals and live animation inputs.
+- Save a reversible derivative, source fingerprint, blockers, camera coverage and counts. Invalidate it when the openings, seats, routes, geometry or motion bounds change. Compare against the uncut scene from extra positions between samples, including the reverse view. Reject holes, missing shadows and visible switches.
+
+## Bake and compare the sky
 
 Hide the room, freeze time and lock exposure and sky lighting across all six cube faces. Preserve the live source, time of day, capture origin and reproducible recipe. Separate nearby cloud banks from the distant sky if motion matters. Inspect edges and poles, especially around bright stars. Check skylight capture distance if a sky shell darkens the interior. Re-bake after changing sun or atmosphere.
 

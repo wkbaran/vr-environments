@@ -1,37 +1,39 @@
-# Visual references and preferences
-
-Use this as a starting point for an original environment. Follow the current brief when it differs. The ten December 2026 thumbnails establish composition, mood and scale. They do not establish motion, audio, exact dimensions or a requirement to reproduce any particular image.
-
-## The view from the seat
+# Establish the view
 
 Bill keeps coming back to a small, sheltered place where he could spend an evening looking out at an enormous world. Establish the view from a pillow, chair or low bench before drawing the rest of the floor plan. Leave enough foreground in the frame to feel the weight of a blanket, the thickness of a window reveal or the warmth of a reading lamp. Leave enough open glass to let the eye travel.
 
 The room can be quiet even when the world outside is dramatic. A storm, traffic or the passage of a ship gives the viewer somewhere to look. Still stretches make those events more convincing. Let the viewer choose what to watch. Avoid camera drift, attention-seeking displays and a loop that announces itself every few seconds.
 
-## What to carry forward from the ten thumbnails
+## Before building
 
-| Reference | Quality worth keeping | First thing to prove in VR |
-| --- | --- | --- |
-| Rain against a garden bedroom | A warm bedside lamp, plants at the sill and wet garden stone beyond the pane | A drop crosses a sharp leaf and a distant highlight. All three stay at distinct depths as the viewer leans. |
-| Blue nebula through a deep ship window | Warm recessed cabin strips wrap around a saturated blue opening. A woven chair gives scale. | Keep the blue light on the frame and the recess dark enough to read its depth. |
-| Mountain reading room | Rough indoor stone, books and a low bed frame several wooded ridges through broad glass. | Make the nearest slope move against the valley and keep the farther ridges distinct in rain. |
-| Industrial berth over a bright city | Exposed mechanisms, a thick pressure frame and rumpled pale sheets against a high-key skyline | Retain texture in the sheets and the sunlit towers. A passing craft should reveal their scale. |
-| Circular neon city window | The dark inner ring frames vertical signs and a storm at several depths. | Reflected signs should break across wet glass without covering the skyline. Keep lightning optional. |
-| Japanese woodland retreat | Dark timber, a cool green forest, isolated warm lanterns and pools of darkness | Keep individual trunks and a distant lit structure legible without lifting every black. |
-| Round deep-space window | Indigo bedding and a nearly black cabin leave room for small stars and violet clouds. | Stars stay steady on a slow head turn. The near rim has depth while the sky feels remote. |
-| Lived-in orbital apartment | A shelf, appliances, plants and one playful personal object beneath distant traffic | Check that props have plausible uses and mounts, and leave a clear view above them. |
-| Minimal rainy city room | A broad soft blue opening, one amber corner and large stretches of quiet wall | Keep the far city partially obscured. Resist filling the blank wall with controls. |
-| Green towers above a ravine | Rainforest growth softens monumental vertical architecture. Small occupied terraces establish scale. | A nearby vine, an inhabited ledge and a distant tower should separate under sideways motion. |
+1. Verify the actual source link, revision and representative timestamp with the supplied images. Sample several moments, including quiet intervals, transitions and aftermath. Listen separately for continuous ambience, distinct local sources, timing and shelter. Record what is observed, what is inferred and what remains unknown. A still gives no evidence of speed or sound.
+2. Identify what the camera means. When the requested experience is the view in the video, put the seated eyes at that camera pose and build the main seat beneath them. A visible chair may be a secondary seat. Establish floor, horizon, forward direction, lens and familiar scale cues before laying out furniture.
+3. Sketch the near frame, foreground, middle distance and horizon. Record landmark positions as fractions of the image, overlaps, sky openings, sightlines, areas of light and the direction of travel. Decide what supports each mass and how the world extends behind the viewer.
+4. Separate the essential mood and relationships from incidental props and explicit exclusions. Design an original space. For a new concept, show a proposed seated image or sketch for approval before detailed production unless the brief already establishes it or the user asks to proceed. Keep the approved image and decisions in the [handoff](handoff.md).
 
-## Judgments learned from existing rooms
+## Review the experience
 
-- Preserve the ordinary things that make a space feel usable. Rain City's everyday objects and Xpedition's tea table work because the viewer can judge their size and imagine reaching for them.
-- Concentrate craftsmanship at joins and touch points. Bill noticed the bulky fittings, projecting roof corner and oversized ceiling relief in Xpedition. Check the shape from below before adding surface detail. Warm ivory, satin champagne hardware, recessed seals and selective blue accents belonged to that cabin. Select a new palette for each world.
-- Give natural materials the same care as the room. Tideglass's shoreline runoff was worth extending. Its rounded rocks, uniform moss, repetitive tree shapes and patterned foam still weakened the view. Preserve the cause and effect of the runoff while improving the underlying scenery.
-- Warm light against a cool exterior is a recurring preference. The deep-space bedroom and bright industrial berth also show how much variation is welcome. Preserve dark adaptation and readable shadow detail on the Beyond 2e.
+Return to the source at each major iteration and before sign-off. Match the seated pose, aspect, exposure and field of view for comparisons. Keep the headset's projection intact. Compare silhouettes and open space first, then light and scale, then motion and detail. Check the real view from adjacent positions too.
 
-## Review with the viewer in mind
+Treat a markup as directions for what the viewer should perceive. Translate screen arrows into a specific change in depth, height, angle, footprint or occlusion. If the roof hides an approved landmark, try adjusting the overhang before moving the landmark or viewer. Preserve approved parts. Verify both the requested improvement and the unchanged surroundings with [matched captures](unreal.md#reproducible-captures).
 
-Capture the whole composition, one lean toward a reachable detail and one sideways look along the window. Sit through a full recurring event and compare quieter moments before and after. Record which choices came from the brief, which are experiments and which the user actually liked. For videos follow [the visual guide](art.md) and compare multiple timestamps.
+## Optional independent review
 
-Continue with [interiors](interiors.md), [distance and parallax](distance.md) and [weather](weather.md).
+After the main visual and performance passes, the main agent may ask a subagent for a fresh assessment before final headset checks. This is especially useful when several iterations have made the scene familiar. Keep the reviewer read-only. Give it the brief, approved departures and exclusions, reference frames or video timestamps, latest matched captures and clips, and the target viewing positions. Include the main seat at normal scale, a lean or side view and one complete motion cycle when available.
+
+### Suggested reviewer prompt
+
+> Compare the supplied evidence from the viewer's position. Give two independent grades out of 10, with reasons and confidence for each.
+>
+> - **Source fidelity** — compare framing, scale, silhouette, depth, mood, light and timing. Respect intentional differences and approved changes.
+> - **Realism** — judge whether the scene feels physically convincing on its own. Inspect support and contact, material scale, light spill, atmospheric depth and how moving elements affect one another over time.
+>
+> Use 5 for a recognizable scene with conspicuous problems, 8 for a convincing view with localized distractions and 10 for no material issues visible in the supplied evidence. Name the strongest features to preserve. Mark missing evidence as unassessed. Stills cannot establish motion or headset quality.
+>
+> Rank the most valuable remaining improvements by how strongly and how often they affect the seated experience, then consider other reachable views, cost and regression risk. For each, cite a view or timestamp, describe the visible issue, suggest the smallest useful change and say how to verify it. Separate observations from guesses about causes. Return no suggestions if none are supported.
+
+### Continue the main review
+
+The main agent owns the decisions and implementation. Check recommendations against the evidence, user priorities, protected work and frame budget. Act on worthwhile findings without waiting for another prompt. Capture the same views, compare before and after, retest affected performance or interactions and revert regressions. Send updated evidence for another assessment when useful.
+
+Continue while there are concrete, achievable improvements. A score is advisory. Avoid a fixed pass count, a mandatory grade or changes made solely to raise the score. Finish when the brief is met and remaining suggestions are unsupported, outside scope or unlikely to justify their tradeoffs. Record unresolved issues and proceed to headset validation. If the optional review is skipped, continue the normal matched-view checks.

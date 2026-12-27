@@ -20,24 +20,30 @@ A storm can feel enormous while the room stays dry, still and comfortable. Pick 
 | City | Preserve a few illuminated edges and moving vehicles through haze. Keep reflected signage dim enough to see through it. |
 | Horizon | Compare live clouds with layered HDR bakes. Match exposure, sun direction and drift to nearer wind cues. See [distance](distance.md). |
 
+## Connect a drop to its impact
+
+Use individual, short, wind-sheared streaks distributed irregularly across depth. Skip broad rain curtains by default. Keep one stable seed across a streak's vertices. Align it with velocity and fade it before respawn. Test roof shelter and side openings in the actual wind direction, including the edge of the playable space.
+
+Trace runoff from the real catchment. Grow a hanging bead, release it along a falling path, then start a small splash or spreading ring at the hit point on a suitable surface. Align the ring to the receiver. Leave a short trail and fade the remnant. Recompute hits when awnings, foliage or paving move. Check for dry rings, drips in midair and waterfalls from narrow lips.
+
 ## Adjustable rainfall
 
 For a rain slider, use the approved storm as 100%. At lower intensities keep individual drops legible. Select fewer streaks, glass beads and runoff sources using stable per-drop or per-lane values. Keep the clock running when the setting changes. Use one decision for a roof drop, its impact spray and its ring, so a splash always has a source.
 
-Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level. See [Amayadori's timing notes](../Amayadori/Planning/Storm.md).
+Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level.
 
 ## Give a storm depth
 
 Use one clock and several response times. Compare two fixed views a few seconds apart, then watch from the seat through a whole gust.
 
-- Keep nearby rain fine. If long bright lines dominate the view, reduce width and contrast first. Let distant rain form broad, faint curtains that bend, thin and disappear. Break up the silhouette against both sky and dark trees. Check that no moving sheet cuts through the room.
-- Move cloud layers at different rates and let cloud cover gently modulate exterior light. Use a fixed exposure for comparison. Keep the room lamps steady and watch for the entire image pulsing in unison.
+- Give gusts a travel direction and vary the response of heavy branches, free tips, streaks and spray. Use local position and shelter to stagger the motion. See [planting](nature.md).
+- Move cloud layers at different rates and let cloud cover gently modulate exterior light. Use a fixed exposure for comparison. Check for lighting pulses, visible tiling and sky bands. Isolate the cloud field, fog and final color pass in turn. Blend neighboring density samples and soften layer boundaries before adding noise. Keep the skyline readable.
 - Give exposed leaves a broken sheen. Let bark, rock and concrete darken in patches. Carry wet reflections across roofs and terrace paving. Sheltered areas should respond less. Stop new drops first, then watch runoff and wet highlights subside. Repeat at a partial slider setting.
 - At a waterfall, vary the pool lip and the amount of water crossing each section together. Separate ribbons around protruding stones, reconnect them in places and put spray where the flow strikes. Inspect from the side for gaps between the pool, falling sheet and impact.
 
 ## Timing and comfort
 
-- Transition through buildup, steady rain, a lull and lingering runoff. On stopping rain, let existing drops and wet surfaces drain naturally. Honor the user's rain and volume controls. Verify that the controls persist as the project intends.
+- Layer distant weather, nearby foliage, roof impacts and runoff by position. Crossfade loops of different lengths. Preserve a quiet interior and use shelter to change the mix. Turn away, move between seats and listen for abrupt changes, clipping and directional errors.
 - For optional lightning, favor restrained illumination of cloud interiors. Keep flashes infrequent and independently switchable. Avoid forced exposure swings in the dark room. If thunder is present, use a plausible delay for the apparent distance.
 - Review a quiet interval, a strong gust, a transition and a full loop. Look for recurring streaks, identical panes, abrupt fog edges and motion synchronized across unrelated layers. Check the same views at the target headset rate with rain on and off.
 

@@ -21,14 +21,14 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | Unreal Engine screenshot | YouTube inspiration |
 | :---: | :---: |
 | [<img src="docs/images/RainCityLounge.png" alt="Two red sofas flank a lantern-lit table overlooking Rain City's neon skyline" width="480">](docs/images/RainCityLounge.png)<br>**Rain City** | [<img src="https://i.ytimg.com/vi/fxTH-zfnW-Y/maxres2.jpg" alt="A lantern-lit terrace above a rainy neon skyline" width="480">](https://www.youtube.com/watch?v=fxTH-zfnW-Y)<br>[▶ Neo Bangkok 2078](https://www.youtube.com/watch?v=fxTH-zfnW-Y) |
-| [<img src="docs/images/TideglassSeat.png" alt="A green armchair, fire bowl and tea table overlooking the Tideglass coast" width="480">](docs/images/TideglassSeat.png)<br>**Tideglass** · [Sofa view](docs/images/TideglassLounge.png) | [<img src="https://i.ytimg.com/vi/QfgOFJ8PJ1s/maxres2.jpg" alt="Cliffside homes overlooking waves breaking on the rocks" width="480">](https://www.youtube.com/watch?v=QfgOFJ8PJ1s)<br>[▶ Neo Atlantic](https://www.youtube.com/watch?v=QfgOFJ8PJ1s) |
+| [<img src="docs/images/Tideglass2.png" alt="The Tideglass2 couch view with glowing cliff homes on the left, surf on the right and a fire beside the tea table" width="480">](docs/images/Tideglass2.png)<br>**Tideglass2** | [<img src="https://i.ytimg.com/vi/QfgOFJ8PJ1s/maxres2.jpg" alt="Cliffside homes and surf in Neo Atlantic" width="480">](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s)<br>[▶ Neo Atlantic at 7:32](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s) |
 | [<img src="docs/images/Xpedition.png" alt="Xpedition’s ivory cabin, sofas and reflecting pool overlooking the clouds" width="480">](docs/images/Xpedition.png)<br>**Xpedition** | [<img src="https://i.ytimg.com/vi/WjY0s0ALnRU/maxres2.jpg" alt="A spacecraft lounge and reflecting pool above the clouds" width="480">](https://www.youtube.com/watch?v=WjY0s0ALnRU)<br>[▶ Stasis](https://www.youtube.com/watch?v=WjY0s0ALnRU) |
 | [<img src="docs/images/Amayadori.png" alt="A quilted daybed and celadon tea set facing a window seat and rain in the cedars" width="480">](docs/images/Amayadori.png)<br>**Amayadori** | [<img src="https://i.ytimg.com/vi/PxA1NnGunMY/maxresdefault.jpg" alt="A lamp beside a forest window in the original video" width="480">](https://www.youtube.com/watch?v=PxA1NnGunMY)<br>[Cozy Bedroom Ambience for Night time Relaxation](https://www.youtube.com/watch?v=PxA1NnGunMY) |
 | [<img src="docs/images/Verdant.png" alt="A passenger airship crossing the ravine between garden towers and a waterfall, seen from the daybed" width="480">](docs/images/Verdant.png)<br>**Verdant** · [Airship detail](docs/images/VerdantFerry.png) | [<img src="https://i.ytimg.com/vi/wBDbar0uGXY/hqdefault.jpg" alt="VantaBliss’s rainy solarpunk bedroom overlooking a tropical city" width="480">](https://www.youtube.com/watch?v=wBDbar0uGXY)<br>[Cozy Solarpunk Bedroom Ambience by VantaBliss](https://www.youtube.com/watch?v=wBDbar0uGXY) |
 
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
-**Tideglass** looks out over a rocky coast. Follow a wave as it breaks against the headland, then watch the water drain off the ledges in small waterfalls.
+**[Tideglass2](Tideglass2/README.md)** overlooks the coast from a sheltered couch beside a fire bowl. Warm windows follow the cliff down to the sea. Watch swells curl over the rocks and water trickle back off the ledges.
 
 **Xpedition** is a passenger lounge above the clouds. Sit by the reflecting pool, walk up to the bridge, or settle into the pilot’s seat and watch the cloud banks drift past.
 
@@ -39,7 +39,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | Environment | Unreal Engine | Project | Editor map |
 | --- | --- | --- | --- |
 | Rain City | 5.8 | `RainCity/AmbientRetreat.uproject` | `L_RainCity_V2` |
-| Tideglass | 5.8 | `Tideglass/Tideglass.uproject` | `L_Tideglass_V3` |
+| Tideglass2 | 5.9 | `Tideglass2/Tideglass2.uproject` | `L_Tideglass2` |
 | Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
 | Amayadori | 5.9 | `Amayadori/Amayadori.uproject` | `L_Amayadori` |
 | Verdant | 5.9 | `Verdant/Verdant.uproject` | `L_Verdant` |
@@ -50,7 +50,7 @@ Each world opens independently on Windows. Install the matching Unreal Engine ve
 
 ### Download one environment
 
-For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass`, `Amayadori`, or `Verdant`. Use the folder name exactly as shown.
+For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, or `Verdant`. Use the folder name exactly as shown.
 
 ```powershell
 git lfs install
@@ -63,11 +63,11 @@ git lfs pull
 
 Sparse checkout selects the folders on disk. The local LFS filter keeps future pulls scoped to the chosen world. If the map is missing or a texture file contains a few lines of text, check `git sparse-checkout list` and `git config --get lfs.fetchinclude`, then run `git lfs pull` again.
 
-To add Tideglass to the Xpedition checkout later, expand both selections.
+To add Tideglass2 to the Xpedition checkout later, expand both selections.
 
 ```powershell
-git config --local lfs.fetchinclude "Xpedition/**,Tideglass/**"
-git sparse-checkout add Tideglass
+git config --local lfs.fetchinclude "Xpedition/**,Tideglass2/**"
+git sparse-checkout add Tideglass2
 git lfs pull
 ```
 
@@ -85,7 +85,7 @@ git lfs pull
 ### Open the environment
 
 1. Open the project with the engine version in the table. Allow Unreal to build the native movement plugin (`VerdantRoom` in Verdant, `AmayaRoom` in Amayadori, `TerraceMotion` in the other worlds) and finish compiling shaders.
-2. Check the editor map. Tideglass opens on V3 but keeps an older fallback map in its game settings.
+2. Check that the editor opens the map listed for your environment.
 3. Choose **Play** for a desktop preview. For **VR Preview**, start SteamVR with the headset connected and SteamVR selected as the OpenXR runtime. Run one environment at a time.
 
 ## Controls
@@ -112,7 +112,7 @@ Opening the SteamVR dashboard cancels an active gesture. Release held controls b
 
 Each project keeps its own configuration, content, tools and copy of the movement plugin. The floor boundaries, seat locations and sound controls vary by environment. Test shared input changes in each affected world.
 
-Use `python VRWorkflow/inspect_project.py Tideglass` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity`, `Xpedition`, `Amayadori`, or `Verdant` to inspect another world. The inspection runs without opening Unreal.
+Use `python VRWorkflow/inspect_project.py Tideglass2` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity`, `Xpedition`, `Amayadori`, or `Verdant` to inspect another world. The inspection runs without opening Unreal.
 
 The [asset library](AssetLibrary/README.md) catalogs reusable materials and can restore verified source files for authoring. The existing environments include their imported Unreal assets and open without a separate library download.
 

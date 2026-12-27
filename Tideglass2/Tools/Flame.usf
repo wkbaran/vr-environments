@@ -1,0 +1,60 @@
+// Integrate the luminous front in deck metres, clipped per eye by the first solid.
+float3 entry=p-float3(.79,1.89,.412);
+float3 ray=-normalize(V);
+float aa=max(.00001,dot(ray.xy,ray.xy));
+float bb=dot(entry.xy,ray.xy);
+float side=(-bb+sqrt(max(0.,bb*bb-aa*(dot(entry.xy,entry.xy)-.473*.473))))/aa;
+float cap=min((.748-entry.z)/max(.00001,ray.z),
+              (entry.z+.009)/max(.00001,-ray.z));
+float stop=max(0.,SceneZ-SurfaceZ)*length(P-Eye)/max(.01,SurfaceZ)*.01;
+float travel=clamp(min(stop,min(side,cap)),0.,1.22);
+if(travel<.0001)return 0.;
+float3 sum=0.;
+float flick=.044*sin(T*4.13)+.026*sin(T*7.71)+.017*sin(T*11.36);
+float gust=.10+.15*sin(T*2.16)+.064*sin(T*5.72);
+float2 flow=float2(gust,.079*cos(T*3.35));
+float breath=c.n(float2(T*2.52,3.6));
+int steps=32;
+float dt=travel/steps;
+[loop] for(int j=0;j<steps;j++){
+ float3 pos=entry+ray*((j+.5)*dt);
+ float z=pos.z;
+ float h=saturate(z/.68);
+ float lift=z*5.3-T*4.54;
+ float2 u=pos.xy-flow*z;
+ float2 curl=float2(c.n(float2(u.x*4.7+u.y*2.,lift)),c.n(float2(u.y*5.-u.x*3.,lift+14.)))-.5;
+ u+=curl*(.063+.249*h);
+ float2 f=float2(u.x*10.4+u.y*6.4,u.y*9.7-u.x*5.3);
+ float roll=c.n(f+float2(.42*lift,lift));
+ float lace=c.n(float2(f.x*2.51-f.y*.65,lift*2.15+f.y*.78));
+ float2 q=u+float2(roll-.5,lace-.5)*(.029+.036*h);
+ // Individual roots rise between the billets and fold into a central plume.
+ float core=1.13-length(q)*6.3-h*(.93+.27*breath);
+ float left=1.-length((q-float2(-.152,.021)*(1.-.46*h))*float2(6.9,11.))-h*1.34;
+ float right=1.-length((q-float2(.187,-.029)*(1.-.48*h))*float2(8.4,10.))-h*1.38;
+ float front=.92-length((q-float2(-.04,-.159))*float2(8.,13.))-h*1.58;
+ float back=.93-length((q-float2(.036,.163))*float2(10.,13.))-h*1.49;
+ float field=max(max(left,right),max(max(front,back),core))-.105
+             +.86*(roll-.5)+.32*(lace-.5)+.31*curl.y+flick;
+ float sheet=smoothstep(-.034,.137,field)*(1.-.82*smoothstep(.138,.44,field));
+ float envelope=smoothstep(.005,.07,z)*(1.-smoothstep(.574,.732,z))*
+                (1.-smoothstep(.32,.443,length(pos.xy)));
+ float hot=saturate(.18+field*1.73+roll*.26-h*1.03);
+ float3 tint=lerp(float3(3.15,.225,.011),float3(7.2,1.8,.084),saturate(hot*1.75));
+ tint=lerp(tint,float3(9.46,5.3,1.66),smoothstep(.43,.96,hot));
+ sum+=dt*envelope*sheet*tint*8.48;
+}
+// Short-lived flecks advected with the plume. Integrate the closest point
+// analytically to keep sub-step sparks in the same place in both eyes.
+[unroll] for(int i=0;i<7;i++){
+ float clock=T*(.41+.023*i)+i*.714;
+ float age=frac(clock);
+ float seed=c.h(float2(i,floor(clock)));
+ float angle=seed*37.+age*2.;
+ float3 mote=float3(float2(cos(angle),sin(angle))*(.057+.193*seed)+flow*age*.5,.124+age*.57);
+ float3 d=entry+ray*clamp(dot(mote-entry,ray),0.,travel)-mote;
+ float radius=.00125+.001*seed;
+ float fade=smoothstep(0.,.11,age)*(1.-smoothstep(.43,.92,age));
+ sum+=float3(7.,1.79,.13)*fade*exp2(-dot(d,d*float3(1,1,.23))/(radius*radius));
+}
+return sum*(1.+flick);

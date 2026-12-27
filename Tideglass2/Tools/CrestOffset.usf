@@ -1,0 +1,8 @@
+// The old needle rises through the softer ridge at the inland shoulder.
+// Compress only the terrain above the saddle. The outcrop and coast stay fixed.
+float2 coastXY=original.xy;
+float inland=smoothstep(43.,66.,original.x)*(1.-smoothstep(97.,111.,original.x))*smoothstep(34.,46.,-original.y);
+float ceiling=64.+1.43*sin(original.x*.44)+.74*sin(original.y*.84);
+float riseAbove=max(0.,original.z-ceiling);
+float sink=inland*riseAbove*riseAbove/(riseAbove+6.);
+return float3(0.,0.,-100.*sink-3600.*smoothstep(204.,231.,length(coastXY)));

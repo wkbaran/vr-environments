@@ -1,0 +1,39 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(1.44,2.07,2.85);
+
+float3 ray=-normalize(V);
+float3 lightDir=normalize(float3(-.9205,.3907,.404));
+float az=dot(ray.xy,lightDir.xy);
+float shine=pow(saturate(dot(ray,lightDir)),26.);
+float z=max(0.,ray.z);
+float2 position=ray.xy/(.16+z)*float2(1.1,.84)+float2(T*.004,-T*.001);
+float upper=c.f(position*1.7+4.);
+float bank=c.f(position*2.6+upper*1.72);
+float detail=c.f(position*10.2+bank*2.+T*.004);
+float veil=c.f(float2(ray.x*6.+ray.y*2.+T*.007,ray.z*39.)+detail*.97);
+float cloud=smoothstep(.26,.74,.57*bank+.25*detail+.34*upper+.24*z-.26*shine+.22*veil-.17);
+float3 bright=lerp(float3(1.2,2.26,3.57),float3(4.9,3.22,1.86),shine);
+float3 storm=lerp(float3(.19,.35,.57),float3(1.08,1.58,1.87),saturate(1.17-1.45*bank+.4*detail));
+float3 sky=lerp(bright,storm,cloud);
+sky+=float3(2.2,1.12,.44)*shine*(1.1-cloud)*(.64+detail);
+sky+=float3(8.4,4.6,2.2)*exp(-length(ray-lightDir)*39.)*smoothstep(.2,.65,veil);
+float3 horizonColor=lerp(float3(.94,1.48,2.01),float3(3.12,2.29,1.61),pow(saturate(dot(ray.xy,float2(-.9205,.3907))),13.));
+return lerp(horizonColor,sky*(1.-.17*smoothstep(.5,.68,veil)),1.-exp(-max(0.,ray.z)*15.));

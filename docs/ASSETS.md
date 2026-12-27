@@ -11,6 +11,10 @@ Rain City's material inputs include the following [ambientCG](https://docs.ambie
 | Floor | [Terrazzo 003](https://ambientcg.com/a/Terrazzo003), 4K |
 | Wood | [Wood 067](https://ambientcg.com/a/Wood067), 4K |
 
+## Tideglass2
+
+The coastal perch reuses the original terrace materials. The cliffs use [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) by Kless Gyzen and [Mossy Rock](https://polyhaven.com/a/mossy_rock) by Rob Tuytel, both from Poly Haven under [CC0](https://polyhaven.com/license). The [scan preparation script](../Tideglass2/Tools/stage_scans.py) verifies the source archives for rebuilding. The imported assets are included in the project.
+
 ## Xpedition
 
 The cabin uses [Poly Haven](https://polyhaven.com/license) scans. The ship materials adjust tint, physical repeat and roughness for each surface.

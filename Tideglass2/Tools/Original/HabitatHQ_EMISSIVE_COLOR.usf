@@ -1,0 +1,124 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(1.44,2.07,2.85);
+
+float3 N=normalize(cross(ddy(p),ddx(p)));N*=sign(dot(N,V));
+int k=int(UV.x+.5);
+float w=UV.y;
+float3 col=float3(.057,.089,.093)*w;
+if(k==1){
+ float salt=c.f(float2(p.x+p.y,p.z)*5);
+ col=float3(.75,1.03,1.14)*w*(.75+.24*N.z+.18*N.y)*(.75+.31*salt);
+ col*=1-.18*step(.967,frac(p.z*2.4));
+}
+if(k==3)col=float3(.052,.165,.095)*w;
+if(k==4){
+ float2 a=float2(p.x*.93+p.y*.69,p.z);
+ float2 b=a+.56*float2(V.y+V.x*.36,V.z);
+ float seed=floor(b.x/2.9)+floor(b.y/3.8)*45;
+ float light=.79+.2*sin(seed*7+T*.035);
+ float blind=smoothstep(.13,.15,frac(b.y*4.9))*.18+.82;
+ float drape=smoothstep(.08,.18,frac(b.x*.34));
+ float lamp=exp(-11*length(float2(frac(b.x*.36)-.5,frac(b.y*.39)-.69)));
+ float prop=step(.72,c.n(float2(b.x*2.2,floor(b.y*.73))))*step(frac(b.y*.73),.52);
+ col=float3(6.5,1.27,.21)*light*blind*w*(.41+.62*drape)*(1-.81*prop);
+ col+=float3(14,4.5,.93)*lamp*w;
+ col+=float3(.24,.36,.46)*pow(1-saturate(dot(V,N)),3);
+}
+if(k==5)col=float3(10,3.94,1)*w;
+if(k==6)col=float3(.35,2.3,2.38)*w;
+if(k==9){
+ float2 wall=float2(p.x*.77+p.y*.87,p.z);
+ float slat=smoothstep(.01,.065,frac(wall.x*6.2));
+ float pool=.5+.5*cos(wall.x*2.7);
+ col=lerp(float3(.78,.23,.085),float3(5.95,2.32,.72),pool*pool)*w*(.63+.37*slat);
+}
+if(k==10)col=float3(.67,.213,.071)*(.65+.5*abs(N.z))*w;
+if(k==11)col=float3(20.,9.4,3.23)*w;
+if(k==12)col=lerp(float3(.045,.083,.097),float3(.89,.26,.064),saturate(w*.79))*(.55+.5*N.z);
+if(k==13)col=float3(1.43,.87,.42)*w;
+if(p.x>115 && k==4)col*=1.57;
+
+float skyOcclusion=saturate(Exposure.x);
+float sunVis=saturate(Exposure.y);
+float3 key=normalize(float3(-.9205,.3907,.404));
+float facing=saturate(dot(N,key));
+float3 baseLight=float3(.52,.74,1.)*(.084+skyOcclusion*skyOcclusion*.99)*(.52+.48*saturate(N.z+.68));
+float3 direct=float3(1.25,1.01,.79)*sunVis*facing;
+float age=c.f(float2(p.x-p.y*.42,p.z)*1.23);
+float2 uvWall=float2(abs(N.x)>.69?p.y:p.x,p.z);
+float2 roomUV=float2(p.x*.79+p.y*.58,p.z);
+float poolLight=pow(saturate(.5+.5*cos(roomUV.x*2.41+.55*sin(p.z*2.))),3.);
+if(k==1 || k==2 || k==3 || k==10 || k==6){
+ float salt=c.f(uvWall*float2(23.,2.7));
+ float seam=abs(frac(uvWall.x*.37)-.5);
+ float join=smoothstep(.002,.013+fwidth(seam),seam);
+ if(k==1)col=lerp(float3(.34,.401,.435),float3(.72,.76,.73),.55*age+.45*salt)*w;
+ if(k==2 || k==6)col=float3(.034,.044,.052)*w;
+ if(k==10)col=float3(.28,.119,.046)*w*(.52+.86*salt);
+ // Recessed panel returns, fasteners, vents and mineral runoff.
+ float2 shell=abs(N.z)>.68?p.xy:uvWall;
+ float farWing=step(58.,p.x);
+ float tier=floor((p.z+.16)/3.43);
+ float2 panelSize=float2(1.62+.67*farWing+.31*step(.5,frac(tier*.41)),.61+.18*farWing);
+ float2 plateUV=(shell+float2(.36*tier,.09))/panelSize;
+ float2 cell=floor(plateUV);
+ float2 local=frac(plateUV)*panelSize;
+ float2 rim=min(local,panelSize-local);
+ float gap=min(rim.x,rim.y);
+ float footprint=clamp(max(length(ddx(p)),length(ddy(p))),.002,.18);
+ float id=c.h(cell+31.2);
+ float recess=1.-smoothstep(.002,.012+.54*footprint,gap);
+ float reveal=1.-smoothstep(.004,.027+footprint,abs(gap-.021));
+ float pin=1.-smoothstep(.005,.011+footprint,length(rim-float2(.052,.049)));
+ float grime=c.f(float2(shell.x*9.,shell.y*.73)+id*.34);
+ float trail=smoothstep(.5,.78,grime)*exp(-2.9*(panelSize.y-local.y));
+ float patina=saturate(.11*age+.24*trail+.14*exp(-gap*17.)*salt);
+ float clarity=1.-smoothstep(.025,.128,footprint);
+ col*=lerp(.89,1.09,id)*lerp(float3(1,1,1),float3(.23,.41,.34),patina);
+ col*=1.+clarity*(.19*reveal-.76*recess-.64*pin);
+ col+=float3(.082,.063,.043)*trail*salt;
+ if(k==1 && abs(N.z)<.55 && id>.78){
+  float2 vent=abs(local-float2(.31,.18))-float2(.176,.058);
+  float mask=1.-smoothstep(.0,.009+footprint,length(max(vent,0.)));
+  float slat=.5+.5*cos(local.y*237.);
+  col*=1.-mask*clarity*(.87-.39*slat);
+ }
+ col*=.85+.15*join;
+ col*=baseLight+direct;
+ float edge=pow(saturate(1.-dot(N,V)),4.);
+ col+=float3(.18,.29,.38)*edge*skyOcclusion*skyOcclusion;
+ col+=float3(.37,.106,.025)*(.13+.87*poolLight)*saturate(-N.z)*(.84-.67*skyOcclusion);
+}
+if(k==5)col*=.36;
+if(k==4)col*=.32+.59*poolLight;
+if(k==9)col*=float3(1.,.74,.54)*(.34+1.04*poolLight);
+if(k==11)col*=float3(1.,.76,.47);
+if(k==12 || k==13)col*=.42+.69*poolLight;
+
+float3 dir=-normalize(V);
+float bloomPath=pow(saturate(dot(dir.xy,float2(-.9205,.3907))),13.);
+float bank=c.f(p.xy*.028+p.z*.016+float2(.008*T,0));
+float spume=(1.-smoothstep(-10.,2.,p.z))*(.24+.76*bank);
+float3 scatter=lerp(float3(.92,1.49,2.03),float3(3.68,2.54,1.54),bloomPath*.84);
+float islandAir=smoothstep(78.,103.,p.y)*(1.-smoothstep(34.,45.,length(p.xy-float2(39.,128.))));
+float airWeight=lerp(.32,1.,smoothstep(174.,310.,D));
+float depth=exp2(-max(D-3.,0.)*(.0046+.005*bank+.0073*spume)*lerp(airWeight,.39,islandAir));
+return lerp(scatter*(.72+.5*bank),col,depth);

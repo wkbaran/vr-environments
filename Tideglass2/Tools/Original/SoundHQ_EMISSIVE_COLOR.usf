@@ -1,0 +1,104 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(2.09,2.79,3.54);
+
+float2 q=(P.xy-float2(20000,0))*.01;
+float frequency=36.7/clamp(SwellSpacingMetres,12.,95.);
+float clockSea=T*clamp(SwellSpeed,.05,2.)*sqrt(frequency);
+float2 kA=float2(.042,.166)*frequency;
+float2 kB=float2(-.078,.257)*frequency;
+float a=dot(q,kA)+clockSea*1.296+.20*sin(q.x*.059+.11*T);
+float b=dot(q,kB)+clockSea*1.623+.16*sin(q.y*.08-.15*T);
+
+float shore=q.y+5-.173*q.x-1.6*sin(.19*q.x)+5.3*exp(-pow(abs((q.x-25)/16),2));
+float dist=min(shore,min(length(q-float2(10,6))-2.6,length(q-float2(25,1))-4.3));
+dist=min(dist,min(length(q-float2(43,16))-4.8,length(q-float2(70,11))-4.6));
+dist=min(dist,min(length(q-float2(-8,9))-3.3,length(q-float2(96,31))-6.2));
+dist=min(dist,min(length(q-float2(-24,22))-5.2,length(q-float2(12,8))-1.32));
+
+dist=min(dist,min(length((q-float2(39,128))*float2(.94,.82))-15.6,length(q-float2(29.4,148.8))-5.35));
+float impact=1-smoothstep(.1,7.,dist);
+float rebound=sin(dist*1.34-T*1.59+sin(q.x*.84)+sin(q.y*.72));
+
+// Fade the secondary trains in offshore, retaining the timed impact at the rocks.
+float openSea=smoothstep(1.5,19.,dist);
+float2 drift=q*frequency;
+float groupPhase=dot(drift,float2(.065,.049))+.223*clockSea;
+float crossPhase=dot(drift,float2(-.093,.028))+.164*clockSea;
+float bunch=.5+.27*sin(groupPhase)+.23*cos(crossPhase);
+float bend=sin(.104*drift.x-.038*drift.y+.314*clockSea);
+a+=openSea*(.83*bend+.48*sin(crossPhase));
+float2 kC=float2(.103,.096)*frequency;
+float2 kD=float2(-.164,.084)*frequency;
+float2 kE=float2(.018,.313)*frequency;
+float C1=dot(q,kC)+clockSea*1.176+.79;
+float D1=dot(q,kD)+clockSea*1.344+2.18;
+float E1=dot(q,kE)+clockSea*1.754+.36*bend;
+float amp=clamp(SwellHeight,0.,1.75)*lerp(.84+.11*sin(.051*q.x+.038*q.y+T*.21)+.09*sin(.042*q.y+T*.157),.54+.52*bunch,openSea);
+float mainHeight=lerp(.445,.19+.151*bunch,openSea);
+float sideHeight=lerp(.117,.072,openSea);
+float crossHeight=.14-.065*bunch;
+float h=amp*(mainHeight*sin(a)+.042*sin(2.*a-1.571)+sideHeight*sin(b)
+ +openSea*(.143*sin(C1)+crossHeight*sin(D1)+.048*sin(E1)+.024*sin(a+C1-1.57)));
+
+float2 path=q*float2(.36,.89)+float2(.045*T,.38*T);
+float swell=c.f(path*.61);
+float rip=c.f(path*3.32+float2(-.27*T,.09*T));
+float lace=c.f(path*1.53+swell*2.5+float2(.11*T,-.3*T));
+float fine=c.n(q*float2(24.,51.)+float2(-1.2*T,2.3*T));
+float aa=1-smoothstep(.016,.18,max(fwidth(q.x),fwidth(q.y)));
+float2 slope=(mainHeight*cos(a)+.084*cos(2.*a-1.571))*kA+sideHeight*cos(b)*kB;
+slope+=openSea*(.143*cos(C1)*kC+crossHeight*cos(D1)*kD+.048*cos(E1)*kE+.024*cos(a+C1-1.57)*(kA+kC));
+float3 N=normalize(float3(-slope*amp+float2(swell-.5,rip-.5)*(.135+.16*impact)+float2(rip-fine,fine-.5)*aa*.052,1.));
+float3 R=reflect(-V,N);
+float F=.036+.964*pow(1-saturate(dot(N,V)),4.2);
+float gloss=pow(saturate(dot(R.xy,float2(-.9205,.3907))),16.);
+float3 sky=lerp(float3(.24,.63,1.04),float3(.085,.29,.49),saturate(R.z*1.7));
+sky=lerp(sky,float3(4.35,2.85,1.55),gloss*exp(-abs(R.z-.1)*3.7));
+float shoreShadow=smoothstep(.4,15.,shore+2.2*swell);
+float cliff=(1.-smoothstep(-.08,.11,R.y+.11+.18*(rip-.5)))*(1.-shoreShadow*.94);
+sky=lerp(sky,float3(.036,.086,.093),cliff);
+float3 col=lerp(float3(.014,.066,.149),float3(.034,.34,.449),saturate(.27+.48*h+.54*impact+.27*(swell-.5)));
+col=lerp(col,sky,F)*(.55+.45*shoreShadow);
+float sun=pow(saturate(dot(R,normalize(float3(-.9205,.3907,.404)))),210.);
+col+=float3(2.27,1.48,.84)*sun*(.41+1.32*rip);
+// The cliff-side water reflects shaded stone and sky.
+// Residual bubbles and streaks spread back out as the swell drains.
+float pulse=smoothstep(-.28,.48,h+.14*rebound);
+float2 wash=q+float2(.34*sin(a+.42*q.y),.68*cos(a)+.22*sin(b));
+float2 eddy=float2(c.n(wash*.91+T*.13),c.n(wash*1.32-T*.16))-.5;
+wash+=.82*eddy;
+float froth=c.f(wash*2.37+float2(.21,-.31)*T);
+float strand=c.f(wash*float2(3.16,1.42)+eddy*2.1+float2(.12,.38)*T);
+float edge=max(0.,dist+.92*(swell-.5)+.49*(froth-.5)-.54*h);
+float churn=exp(-edge*(1.2-.67*pulse));
+float backwash=exp(-edge*.39)*(.68+.32*cos(1.82*edge+T*1.296+3.1*lace));
+float cellular=abs(strand-.5+.23*(froth-.5));
+float threads=1.-smoothstep(.009,.064+.04*(1.-aa),cellular);
+float broken=smoothstep(.29,.75,.64*froth+.36*lace+.26*(fine-.5)*aa+.22*(pulse-.5));
+float foam=saturate((churn*(.18+.65*broken+.19*pulse)+backwash*(.25*broken+.53*threads)*(.41+rip))*ShoreFoam);
+col=lerp(col,float3(.082,.32,.32)*(.73+.41*rip),.49*churn);
+float3 foamColor=lerp(float3(.39,.74,.83),float3(1.95,2.52,2.71),saturate(.17+.36*pulse+.52*froth+.21*(fine-.5)*aa));
+col=lerp(col,foamColor*(.52+.48*shoreShadow),foam);
+float3 dir=-normalize(V);
+float warm=pow(saturate(dot(dir.xy,float2(-.9205,.3907))),13.);
+float3 seaMist=lerp(float3(.94,1.48,2.01),float3(3.12,2.29,1.61),warm);
+float transmittance=exp2(-max(0.,D-5.)*(.004+.0018*swell))*(1.-smoothstep(140.,355.,D));
+return lerp(seaMist,col,transmittance);

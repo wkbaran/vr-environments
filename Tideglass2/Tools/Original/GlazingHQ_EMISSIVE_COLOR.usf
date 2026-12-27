@@ -1,0 +1,28 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(1.44,2.07,2.85);
+
+float3 N=normalize(cross(ddy(p),ddx(p)));
+float fres=pow(1.-saturate(abs(dot(N,V))),3.);
+float3 R=reflect(-V,N);
+float cloud=c.n(R.xy*8+R.z*4+.005*T);
+float edge=1-smoothstep(0.,.036,min(UV.x,1.-UV.x));
+float skyLight=smoothstep(-.21,.33,R.z+.18*cloud);
+return float3(.48,.78,1.02)*(.068+fres*.62+.076*edge)*(.25+skyLight)*(.53+.62*cloud);

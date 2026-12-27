@@ -1,0 +1,181 @@
+float3 N=normalize(cross(ddy(p),ddx(p))); N*=sign(dot(N,V));
+int k=int(UV.x+.5);
+float w=UV.y;
+float2 wall=float2(dot(p.xy,float2(.84,.91)),p.z);
+float2 sheet=abs(N.z)>.73?p.xy:wall;
+float rain=c.f(sheet*float2(5.2,.66)+.1*c.n(sheet*11.));
+float grain=c.n(sheet*float2(16.,2.3));
+float3 reflectSky=float3(.29,.49,.63)*(.65+.35*rain)*pow(1.-saturate(dot(N,V)),2.85);
+float sunlit=saturate(.43+.28*N.z+.23*N.y-.08*N.x);
+float3 col=float3(.014,.024,.026);
+if(k==1){
+ float2 seam=abs(frac(sheet*float2(.41,.78)+.13)-.5);
+ float2 filterWidth=max(.001,fwidth(sheet*float2(.41,.78)));
+ float2 joint=saturate((seam-.494)/filterWidth+.5)*saturate(.08/filterWidth);
+ col=float3(.53,.72,.78)*(.84+.27*rain+.042*grain)*sunlit*(1.-.32*max(joint.x,joint.y));
+ col+=reflectSky*.69;
+}
+if(k==2)col=float3(.013,.019,.022)+reflectSky*.13;
+if(k==3)col=float3(.082,.133,.152)*sunlit+reflectSky*.38;
+if(k==4)col=float3(.41,.167,.064)*(.26+.52*sunlit)+reflectSky*float3(.91,.57,.25);
+if(k==5)col=float3(.64,.194,.049)*(.36+.53*rain+.17*grain)*(.69+.4*abs(N.z));
+if(k==6){
+ float textile=c.f(wall*float2(4.,.66));
+ float lamp=pow(saturate(.49+.51*sin(wall.x*2.96+1.4*textile)*cos(wall.y*1.04)),4.);
+ col=lerp(float3(1.37,.29,.058),float3(5.36,1.52,.32),lamp)*(.49+.87*textile);
+ if(D>95. && w<.08)col=float3(.67,1.22,1.48)+reflectSky;
+}
+if(k==7)col=float3(10.1,3.66,1.01);
+if(k==8)col=lerp(float3(.009,.037,.026),float3(.088,.209,.072),rain)*(.3+.72*sunlit)+reflectSky*.084;
+if(k==9)col=float3(.016,.033,.025);
+if(k==10)col=float3(.49,.112,.036)*(.6+.44*sunlit);
+float pool=pow(saturate(.48+.52*cos(wall.x*2.16-.31*sin(wall.y*3.23))),3.);
+if(D<97.){
+ if(k==7)col*=2.67;
+ if(k==5 || k==10 || k==6 || k==4)col*=1.19+1.66*pool;
+ if(k==8)col+=float3(.17,.064,.013)*pool*rain;
+ if(k==1)col*=.88+.16*rain;
+ if(k==2 || k==3)col+=float3(.25,.079,.018)*pool*rain;
+}
+col*=w;
+if(D>97. && (k==7 || k==6 && w>.08))col*=2.04;
+if(D>97. && (k==1 || k==3))col*=.69;
+
+// Keep the warm interior visible through foliage without making a single
+// covered MSAA sample as bright as a whole lamp. The original FBX used the lamp
+// finish on three types of underfloor trim. Separate the six decks using
+// villa_layout.json, including the two raised annexes. Heights are metres.
+[branch] if (p.x<110. && (k==7 || k==6)) {
+ float deckZ = p.x < 41. ? (p.z > 5.7 ? 7.04 : -1.14) :
+               p.x < 65. ? (p.z > 18.48 ? 19.64 : 11.68) :
+               p.x < 84. ? -3.57 : -6.41;
+ float relativeZ = p.z-deckZ;
+ if (k==7 && relativeZ<-.12 && relativeZ>-1.12) {
+  col=float3(.014,.021,.025)*(.58+.42*sunlit)+reflectSky*.10;
+ } else {
+  // Preserve warm colour ratios, pendants and window gradients. A lower
+  // shoulder on linear light strips limits flashes between moving leaves.
+  // At a grazing angle a narrow ceiling slot reads through the lip of its
+  // timber recess. Retain the larger pendant shades and table lamps.
+  if (k==7 && w<1. && relativeZ>3.9) {
+   float diffuser=smoothstep(.03,.46,abs(V.z));
+   col*=lerp(.11,.35,diffuser);
+  }
+  float peak=max(col.r,max(col.g,col.b));
+  float knee=k==6?2.4:(w>1.25?4.1:1.95);
+  float rangeLight=k==6?3.3:(w>1.25?8.2:3.55);
+  float over=max(peak-knee,0.);
+  col*=1.-(over/max(peak,.001))*(over/(rangeLight+over));
+ }
+}
+
+// The lit wall sits 110 mm behind the front edge of the bronze battens.
+// At grazing incidence only hairline slits remain. Filter the two finishes
+// toward their projected mean as the gaps fall below a pixel (villas.py).
+float wallPixel=max(length(cross(ddx(p),V)),length(cross(ddy(p),V)));
+[branch] if(p.x>65. && p.x<102. && (k==4 || k==6)){
+ bool cove=p.x<84.;
+ float scaleHome=cove?.78:.70;
+ float2 sideHome=cove?float2(-.319309,.947651):float2(-.209438,.977822);
+ float3 siteHome=cove?float3(74.2,12.82,-3.57):float3(93.3,25.92,-6.41);
+ float backY=dot(p.xy-siteHome.xy,sideHome)/scaleHome+(cove?2.675:2.545);
+ float above=(p.z-siteHome.z)/scaleHome-(cove?3.135:3.125);
+ if(abs(backY+.53)<.108 && above>.075 && above<3. && abs(N.z)<.5){
+  float facing=dot(V.xy,sideHome);
+  float across=abs(dot(V.xy,float2(sideHome.y,-sideHome.x)));
+  float pitchHome=cove?.697:.754;
+  float gap=max(0.,(pitchHome-.082)*facing-.11*across);
+  float coverage=saturate(gap/max(.001,pitchHome*facing));
+  float filterHome=smoothstep(.0,.04,facing)*(1.-smoothstep(.35,2.25,gap*scaleHome/max(.0001,wallPixel)));
+  float3 finishHome=lerp(float3(.348,.129,.047),float3(1.19,.278,.052),coverage);
+  // Retain the broad rhythm of the slats on the front plane when a
+  // full repeat is still resolvable. The bright hairline itself is not.
+  float2 axisHome=float2(sideHome.y,-sideHome.x);
+  float backX=dot(p.xy-siteHome.xy,axisHome)/scaleHome+(cove?1.40656:1.50096);
+  float frontX=backX+(-.445-backY)*dot(V.xy,axisHome)/max(.04,facing);
+  float cycles=wallPixel/max(.001,pitchHome*facing*scaleHome);
+  float bands=cos(6.2831853*frontX/pitchHome)*(1.-smoothstep(.21,.50,cycles));
+  col=lerp(col,finishHome*(1.06+.37*pool-.21*bands),.92*filterHome);
+ }
+}
+
+// Cape drum facade, restricted to the remote complex.
+// The mesh carries a finish ID and a bay-specific light/finish value.
+[branch] if(p.x>139.){
+ float2 facade=p.xy-float2(201.,58.5);
+ float angleRun=atan2(facade.y,-facade.x)*30.;
+ // Offset the seam onto the landward side by using the projected tangent
+ // for the upper towers, whose individual centres are off the main axis.
+ float run=dot(facade,float2(.38,.925));
+ if(p.z<97.)run=atan2(facade.y,-facade.x)*30.;
+ float floorNo=floor((p.z-62.75)/4.76);
+ float2 panelID=float2(floor(run*.31),floorNo);
+ float district=c.h(float2(floor(run*.073),floorNo+11.));
+ float panel=c.h(panelID+6.21);
+ float2 finishUV=float2(run,p.z);
+ float salt=c.f(finishUV*float2(.272,.058));
+ float runoff=c.n(finishUV*float2(1.55,.19)+.13*salt);
+ float ridgeLight=saturate(.38+.48*N.y-.26*N.x+.33*N.z);
+ float undershade=saturate(-N.z);
+ float lipMask=smoothstep(.11,.68,N.z);
+ float wallMask=1.-smoothstep(.52,.91,abs(N.z));
+ float bayShadow=saturate(.5+.36*sin((p.z-62.75)*1.319)+.19*salt);
+ float3 darkSteel=float3(.026,.041,.051);
+ float3 blueSteel=float3(.15,.244,.29);
+ float3 finish=lerp(blueSteel,float3(.375,.309,.208),smoothstep(.54,.89,district)*.81);
+ float3 bankReflection=float3(.156,.276,.378)*(.22+.58*panel+.44*salt)*ridgeLight;
+ float3 warm=float3(1.,.39,.122);
+ if(k==1 || k==3){
+  // Matte cladding, ventilated shutters and a brighter runoff lip.
+  float weather=clamp(.73+.45*salt+.21*runoff-.33*smoothstep(.69,.9,runoff),.52,1.22);
+  float3 skin=lerp(finish*.45,finish,.28+.72*panel);
+  if(k==1)skin=lerp(float3(.31,.43,.48),float3(.73,.695,.59),.3*district+.48*panel);
+  float recess=smoothstep(.35,.79,salt+.32*(panel-.5));
+  float metalGain=clamp(w,.55,1.65);
+  float3 aged=skin*weather*(.29+.74*ridgeLight)*metalGain;
+  aged+=float3(.27,.32,.33)*lipMask*(.51+.53*rain);
+  aged+=bankReflection*(.1+.43*wallMask);
+  // Broad radial shadows under the discs, filtered at oblique angles.
+  float web=abs(frac(angleRun*.161+.29*floorNo)-.5);
+  float rib=smoothstep(.27,.49,web)*(1.-smoothstep(.12,.54,fwidth(angleRun*.161)));
+  float3 soffit=lerp(darkSteel,float3(.109,.147,.165),.27+.63*salt)*(.51+.64*rib+.25*district);
+  soffit+=warm*.073*pow(recess,3.)*bayShadow;
+  // Recessed expansion joints and small pools of service light under the ledges.
+  float radius=length(facade);
+  float ring=abs(frac(radius*.43)-.5);
+  float bevel=1.-smoothstep(.013,.069+fwidth(radius)*.19,ring);
+  float locker=c.h(float2(floor(angleRun*.21),floorNo+48.));
+  soffit*=1.-.39*bevel;
+  soffit+=warm*smoothstep(.75,.98,locker)*(.017+.092*bevel+.103*rib);
+  aged+=float3(.066,.029,.008)*smoothstep(.27,.88,district)*runoff*wallMask;
+  col=lerp(aged,soffit,undershade);
+  if(p.z<62.7)col*=.52+.26*bayShadow;
+ }
+ if(k==2){
+  col=darkSteel*(.36+.47*district)+bankReflection*(.2+.37*wallMask);
+  col*=.41+.67*bayShadow;
+ }
+ if(k==6 || k==7){
+  // A mixture of unlit blue glazing, partially lowered blinds, occupied
+  // rooms with warm pools of light and low-output service windows.
+  float room=c.h(float2(floor(run*.51),floorNo+31.));
+  float seed=frac(w*12.73+room*.44);
+  float temp=smoothstep(.47,.91,seed);
+  float3 lampColour=lerp(float3(1.,.329,.099),float3(1.,.726,.46),temp);
+  if(room>.91)lampColour=float3(.59,.84,1.);
+  float windowLevel=p.z>=97.38?frac((p.z-97.38)/4.36):frac((p.z-62.75)/4.75);
+  float blinds=step(.56,room)*smoothstep(.43+.33*seed,.58+.33*seed,windowLevel);
+  float furnishing=.42+.58*smoothstep(.12,.8,c.n(finishUV*float2(.88,.31)+w));
+  float3 glazing=bankReflection*(.67+.93*district)+float3(.012,.024,.039);
+  float energy=k==7?w*6.7:w*6.1;
+  if(k==6 && w<.08)energy=.046+.84*smoothstep(.54,.94,room)*(.24+.76*seed);
+  if(k==7 && w>1.)energy=3.3;
+  float div=abs(frac(run*.68+.11*floorNo)-.5);
+  float post=1.-smoothstep(.014,.062+.22*fwidth(run),div);
+  float obscured=1.-smoothstep(.17,.36,windowLevel+.16*runoff);
+  float interior=(1.-.52*post)*(1.-.63*obscured)*(1.-.69*blinds);
+  col=glazing+lampColour*energy*furnishing*interior*(.76+.46*district);
+  if(k==7 && w<.3)col+=warm*.13*smoothstep(.5,.85,room);
+  if(k==6 && w<.08)col+=bankReflection*(.4+.68*room);
+ }
+}

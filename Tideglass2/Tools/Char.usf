@@ -1,0 +1,18 @@
+float2 q=p.xy-float2(.79,1.89);
+if(dot(q,q)>.25)return Diffuse*float3(.19,.25,.32);
+float heat=1.-smoothstep(.11,.505,length(q));
+if(p.z<.405)return float3(1.36,.112,.005)*heat*heat*(.27+.73*c.f(q*53.));
+float2 wood=UV*float2(6.,16.);
+float splinters=c.f(wood*float2(.77,2.6));
+float a=c.n(wood+float2(.17,.25)*splinters);
+float gap=abs(a-.45+.072*splinters);
+if(UV.x>2.){
+ float2 end=UV-float2(3.,.5);
+ gap=.15*abs(sin(length(end)*53.+splinters*1.8));
+ gap=min(gap,.37*abs(sin(atan2(end.y,end.x)*3.+splinters*.71)));
+}
+float pulse=.77+.14*sin(T*4.13+q.x*17.)+.095*sin(T*7.71+q.y*16.);
+float crack=1.-smoothstep(.006,.058,gap);
+float patch=smoothstep(.36,.63,c.n(wood*.49));
+return (float3(.09,.066,.049)*splinters*splinters+Diffuse*.09)
+ +float3(4.9,.75,.024)*pulse*crack*(.16+.84*patch)*heat;

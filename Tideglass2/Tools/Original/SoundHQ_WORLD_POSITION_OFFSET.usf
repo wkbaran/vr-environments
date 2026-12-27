@@ -1,0 +1,43 @@
+
+float2 q=(P.xy-float2(20000,0))*.01;
+float frequency=36.7/clamp(SwellSpacingMetres,12.,95.);
+float clockSea=T*clamp(SwellSpeed,.05,2.)*sqrt(frequency);
+float2 kA=float2(.042,.166)*frequency;
+float2 kB=float2(-.078,.257)*frequency;
+float a=dot(q,kA)+clockSea*1.296+.20*sin(q.x*.059+.11*T);
+float b=dot(q,kB)+clockSea*1.623+.16*sin(q.y*.08-.15*T);
+
+float shore=q.y+5-.173*q.x-1.6*sin(.19*q.x)+5.3*exp(-pow(abs((q.x-25)/16),2));
+float dist=min(shore,min(length(q-float2(10,6))-2.6,length(q-float2(25,1))-4.3));
+dist=min(dist,min(length(q-float2(43,16))-4.8,length(q-float2(70,11))-4.6));
+dist=min(dist,min(length(q-float2(-8,9))-3.3,length(q-float2(96,31))-6.2));
+dist=min(dist,min(length(q-float2(-24,22))-5.2,length(q-float2(12,8))-1.32));
+
+dist=min(dist,min(length((q-float2(39,128))*float2(.94,.82))-15.6,length(q-float2(29.4,148.8))-5.35));
+float impact=1-smoothstep(.1,7.,dist);
+float rebound=sin(dist*1.34-T*1.59+sin(q.x*.84)+sin(q.y*.72));
+
+// Fade the secondary trains in offshore, retaining the timed impact at the rocks.
+float openSea=smoothstep(1.5,19.,dist);
+float2 drift=q*frequency;
+float groupPhase=dot(drift,float2(.065,.049))+.223*clockSea;
+float crossPhase=dot(drift,float2(-.093,.028))+.164*clockSea;
+float bunch=.5+.27*sin(groupPhase)+.23*cos(crossPhase);
+float bend=sin(.104*drift.x-.038*drift.y+.314*clockSea);
+a+=openSea*(.83*bend+.48*sin(crossPhase));
+float2 kC=float2(.103,.096)*frequency;
+float2 kD=float2(-.164,.084)*frequency;
+float2 kE=float2(.018,.313)*frequency;
+float C1=dot(q,kC)+clockSea*1.176+.79;
+float D1=dot(q,kD)+clockSea*1.344+2.18;
+float E1=dot(q,kE)+clockSea*1.754+.36*bend;
+float amp=clamp(SwellHeight,0.,1.75)*lerp(.84+.11*sin(.051*q.x+.038*q.y+T*.21)+.09*sin(.042*q.y+T*.157),.54+.52*bunch,openSea);
+float mainHeight=lerp(.445,.19+.151*bunch,openSea);
+float sideHeight=lerp(.117,.072,openSea);
+float crossHeight=.14-.065*bunch;
+float h=amp*(mainHeight*sin(a)+.042*sin(2.*a-1.571)+sideHeight*sin(b)
+ +openSea*(.143*sin(C1)+crossHeight*sin(D1)+.048*sin(E1)+.024*sin(a+C1-1.57)));
+float surge=impact*(.157*rebound+.14*max(0.,h));
+float2 orbit=float2(5.*cos(a)-2.*cos(b),21.*cos(a)+4.*cos(b));
+orbit+=openSea*(float2(7.,6.)*cos(C1)+float2(-4.,2.)*cos(D1)-float2(2.,9.)*cos(a));
+return float3(amp*orbit,100.*(h+surge));

@@ -1,0 +1,29 @@
+
+float3 original=(P-float3(20000,0,-15000))*.01;
+float2 baseXY=original.xy-float2(82.,141.);
+if(dot(baseXY,baseXY)<729.){
+ // Form a sloping, wave-cut shoulder and a lower crown from the original basalt rings.
+ float z=original.z+11.;
+ float rise=max(z,0.);
+ float shelf=1.-smoothstep(.4,3.8,abs(z-1.25));
+ float swell=1.+.07*shelf+.055*sin(.62*baseXY.y+.33*baseXY.x);
+ float2 rockXY=baseXY*float2(2.27,1.73)*swell;
+ rockXY.x-=.19*min(rise,16.)+.14*rockXY.y;
+ rockXY.y+=.43*sin(baseXY.x*.73+.11*rise);
+ float shoulder=smoothstep(1.,11.,rise);
+ float crown=smoothstep(10.,22.,rise);
+ float height=min(0.,z)*1.32+rise*1.18-5.3*crown-1.65*shoulder;
+ height+=shoulder*(.29*baseXY.x-.16*baseXY.y+.44*sin(.78*baseXY.x+.49*baseXY.y));
+ float u=rockXY.x*.956-rockXY.y*.293;
+ float cap=16.9-.036*(u-4.)*(u-4.)+.38*sin(.74*u)+.25*sin(rockXY.y);
+ cap=max(1.25,cap);
+ float blend=max(0.,3.-abs(height-cap));
+ height=min(height,cap)-blend*blend/12.+.13*rise;
+ float3 stackPos=float3(float2(39.,128.)+rockXY,height-11.);
+ return (stackPos-original)*100.;
+}
+
+float3 p=(P-float3(20000,0,-15000))*.01;
+float a=saturate(frac(UV.x)/.92);
+float w=sin(T*1.31+p.x*.74+p.y*.58)+.31*sin(T*3.41+p.z*1.54);
+return UV.x<4.0?float3(0,0,0):float3(1.75*w,.73*w,.31*sin(T*2.3+p.y))*a;

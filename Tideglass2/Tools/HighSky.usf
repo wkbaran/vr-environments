@@ -1,0 +1,45 @@
+// Direction-only sky. Evaluate two independent wind layers on curved decks.
+// Rotated quintic noise avoids hard grid transitions, even above the ridge.
+struct Stratus {
+ // sky_lattice.py stores the original signed integer hash at texel i+1024.
+ // Gather at the four texels' midpoint and retain the quintic interpolation.
+ float n(Texture2D cells, SamplerState grid, float2 p) {
+  float2 i=floor(p);
+  float2 f=frac(p);
+  f=f*f*f*(f*(6.*f-15.)+10.);
+  float4 taps=cells.GatherRed(grid,(i+1025.)*(1./2048.));
+  return lerp(lerp(taps.w,taps.z,f.x),lerp(taps.x,taps.y,f.x),f.y);
+ }
+ float mass(Texture2D cells, SamplerState grid, float2 p) {
+  float2x2 rotate=float2x2(1.743,1.215,-1.215,1.743);
+  float v=.47*n(cells,grid,p);
+  p=mul(rotate,p)+float2(6.9,3.2);v+=.272*n(cells,grid,p);
+  p=mul(rotate,p)+float2(.8,-4.7);v+=.153*n(cells,grid,p);
+  p=mul(rotate,p)+float2(-3.2,1.4);v+=.105*n(cells,grid,p);
+  return v;
+ }
+};
+Stratus air;
+float3 ray=-normalize(V);
+float z=max(0.,ray.z);
+float3 horizon=lerp(float3(.94,1.29,1.59),float3(2.78,2.13,1.6),pow(saturate(dot(ray.xy,float2(-.9205,.3907))),13.));
+[branch] if(z<=0.) return horizon;
+float2 basis=mul(float2x2(.848,.530,-.530,.848),ray.xy);
+float2 high=basis*2.08/(.12+sqrt(z*z+.042))+float2(.0042,.0012)*T;
+float2 low=basis*float2(1.61,1.46)/(.21+sqrt(z*z+.037))+float2(.0117,.0034)*T;
+float upper=air.mass(CloudCorners,CloudCornersSampler,high+float2(1.16,4.73));
+float2 warp=float2(air.n(CloudCorners,CloudCornersSampler,low*.81+5.2),air.n(CloudCorners,CloudCornersSampler,low*.98-2.7))-.5;
+float2 cloud=low+.31*warp;
+float base=air.mass(CloudCorners,CloudCornersSampler,cloud+float2(1.43,.36));
+float2 flow=mul(float2x2(.564,.826,-.826,.564),cloud);
+float lower=air.mass(CloudCorners,CloudCornersSampler,flow*3.12+float2(.0021,-.0051)*T+.35*warp);
+float vapour=air.mass(CloudCorners,CloudCornersSampler,cloud*9.8+float2(.31,.22)*lower+float2(.018,.009)*T);
+float cover=smoothstep(.235,.76,.415*base+.285*lower+.11*vapour+.26*upper);
+float edge=air.n(CloudCorners,CloudCornersSampler,cloud+float2(.33,-.16)+float2(1.43,.36));
+float backlight=smoothstep(.21,.80,base+.48*(base-edge));
+float3 openSky=lerp(float3(.7,1.12,1.55),float3(1.98,2.53,2.96),upper);
+float3 shade=lerp(float3(.157,.244,.351),float3(.86,1.11,1.39),saturate(.86-.59*lower-.28*base+.36*vapour));
+float3 sky=lerp(openSky,shade,cover)+float3(.23,.26,.29)*backlight;
+float sun=pow(saturate(dot(ray,normalize(float3(-.92,.39,.404)))),18.);
+sky+=float3(3.3,1.97,.99)*sun*(1.14-cover);
+return lerp(horizon,sky,1.-exp(-z*8.4));

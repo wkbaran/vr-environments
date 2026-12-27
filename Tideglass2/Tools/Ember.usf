@@ -1,0 +1,16 @@
+// Each coal has an independent thermal mass. Crust cools first on the high faces.
+float2 q=(p.xy-float2(.79,1.89));
+float seed=UV.y;
+float2 stone=q*63.+float2(11.,-14.)*p.z+seed*52.;
+float grain=c.n(stone*3.81);
+float ash=c.f(stone*.63+.29*grain);
+float fracture=1.-smoothstep(.014,.096,abs(ash-.46+grain*.039));
+float pulse=.13*sin(2.37*T+seed*28.)+.085*sin(T*5.07+q.y*23.+seed);
+float exposure=smoothstep(.411,.464,p.z);
+float heat=saturate(UV.x*.86+.46-.99*length(q)+pulse-.49*exposure+.42*(grain-.5));
+float crust=smoothstep(.29,.63,ash+.15*exposure);
+float cooling=1.-.85*smoothstep(.29,.502,length(q));
+float burn=(heat*(1.-.90*crust)+fracture*heat*.54)*cooling;
+burn+=.13*cooling*(1.-exposure);
+float3 coal=lerp(float3(.016,.006,.004),float3(.186,.141,.116),ash*ash)*(.53+.76*grain);
+return coal+float3(.12,.017,.003)*heat*cooling+float3(1.32,.073,.0025)*burn*burn+float3(3.39,.67,.028)*pow(saturate(burn),5.);

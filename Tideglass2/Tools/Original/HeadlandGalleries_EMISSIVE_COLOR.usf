@@ -1,0 +1,127 @@
+
+struct CoastNoise {
+ float h(float2 x) {
+  float3 a=frac(x.xyx*float3(.1031,.1030,.0973));
+  a+=dot(a,a.yzx+33.33); return frac((a.x+a.y)*a.z);
+ }
+ float n(float2 x) {
+  float2 i=floor(x),a=frac(x);a=a*a*(3-2*a);
+  return lerp(lerp(h(i),h(i+float2(1,0)),a.x),lerp(h(i+float2(0,1)),h(i+1),a.x),a.y);
+ }
+ float f(float2 x) {
+  float2x2 m=float2x2(1.7,1.17,-1.17,1.7);
+  float s=.52*n(x); x=mul(m,x)+4.9;s+=.265*n(x); x=mul(m,x)+3.7;
+  return s+.145*n(x)+.07*n(mul(m,x)+2.1);
+ }
+};
+CoastNoise c;
+float3 p=(P-float3(20000,0,-15000))*.01;
+float D=length(p);
+float3 fog=float3(2.09,2.79,3.54);
+
+float3 N=normalize(cross(ddy(p),ddx(p)));N*=sign(dot(N,V));
+int kind=int(UV.x+.5);
+float2 wall=float2(abs(N.x)>.72?p.y:p.x,p.z);
+float2 st=abs(N.z)>.65?p.xy:wall;
+float salt=c.f(st*float2(6.,.83));
+float2 panel=st*float2(.57,1.24);
+float2 edge=abs(frac(panel)-.5);
+float groove=smoothstep(.46,.495,max(edge.x,edge.y));
+float3 hull=lerp(float3(.42,.52,.56),float3(.71,.77,.75),salt);
+hull*=.94+.06*c.h(floor(panel))-.14*groove;
+float3 col=hull;
+float sunlight=saturate(dot(N,normalize(float3(-.92,.39,.41))));
+float3 lit=float3(.32,.54,.72)*(.45+.48*N.z)+float3(.53,.41,.28)*sunlight;
+if(kind==2)col*=.13;
+if(kind==6)col=float3(.032,.095,.048)*(.65+.55*salt);
+if(kind==7)col=float3(.38,.18,.068);
+col*=lit;
+if(kind==5)col=float3(5.,1.92,.52);
+if(kind==8)col=float3(1.65,.68,.21);
+if(p.x>100.){
+ // Large salt streaks, oxide at panel joints and soft occlusion under the lips.
+ float zRel=p.z-25.8;
+ float height=p.z>=48.9?3.24:3.85;
+ float level=floor((p.z>=48.9?p.z-48.9:zRel)/height+.0001);
+ float zLocal=(p.z>=48.9?p.z-48.9:zRel)-level*height;
+ float2 radial=p.xy-float2(150.,22.);
+ float run=atan2(radial.y,-radial.x)*length(radial);
+ float rain=c.f(float2(run*1.9,p.z*.24));
+ float plate=c.h(floor(float2(run/3.1,p.z*1.2)));
+ float seamDist=abs(frac(run/3.1+.5)-.5)*3.1;
+ float joint=1.-smoothstep(.035,.085+.44*fwidth(run),seamDist);
+ float recess=1.-smoothstep(.03,.22,seamDist);
+ if(kind==1||kind==2||kind==7){
+    col*=lerp(float3(.75,.84,.89),float3(1.28,1.08,.91),plate);
+    col*=.79+.39*rain;
+    col*=1.-.46*joint-.19*recess;
+    col*=.58+.42*saturate(.65+.42*N.z);
+    if(p.z<25.8){
+       float vents=1.-smoothstep(.235,.31,abs(p.z-24.93));
+       float slot=smoothstep(.21,.28,abs(frac(run*.144)-.5));
+       col*=1.-.78*vents*slot;
+       col+=float3(.036,.056,.075)*saturate(-N.z);
+    }
+ }
+ if(kind==5&&p.z<26.)col*=.035+.59*smoothstep(.32,.77,c.h(float2(floor(run*.31),7.)));
+ if((kind==3||kind==4)&&abs(N.z)<.62){
+    float bay=UV.y;
+    float2 id=float2(floor(bay),level+(p.z>=48.9?9.:0.));
+    float occupied=c.h(id+8.2);
+    float temp=c.h(id+17.1);
+    float decor=c.h(id+23.8);
+    float group=c.h(float2(floor(bay*.34),id.y+37.));
+    float active=smoothstep(.38,.55,occupied*.69+group*.31+(level==0.?.09:0.));
+    float u=frac(bay);
+    float v=saturate((zLocal-.36)/(height-.93));
+    float panes=kind==3?4.:3.;
+    float pane=frac(u*panes);
+    float aa=clamp(fwidth(bay),.002,.06);
+    float edgeX=min(u,1.-u);
+    float jamb=smoothstep(.012,.032+aa,edgeX);
+    float bars=smoothstep(.018,.065+aa*panes,min(pane,1.-pane));
+    float glassMask=jamb*(.27+.73*bars);
+    float3 R=reflect(-V,N);
+    float3 skyReflect=lerp(float3(.011,.026,.046),float3(.22,.39,.52),
+        saturate(.29+R.z*.65+.19*c.n(R.xy*6.)+.19*temp));
+    float3 tint=lerp(float3(1.32,.33,.09),float3(1.17,.87,.49),smoothstep(.12,.86,temp));
+    if(temp>.86)tint=float3(.54,.82,.98);
+    // Recessed back wall, asymmetric pools of light and a hanging fixture.
+    float x=u+.115*dot(normalize(V.xy),float2(-N.y,N.x));
+    float offset=.2+.6*decor;
+    float dx=x-offset;
+    float cone=exp2(-dx*dx*(8.+23.*v)-2.3*abs(v-.49));
+    float pendant=(1.-smoothstep(.023,.075+aa,abs(dx)))*(1.-smoothstep(.024,.088,abs(v-.72)));
+    float cabinets=1.-smoothstep(.17,.23,x);
+    float shelf=1.-smoothstep(.07,.17,abs(frac(4.1*v)-.5));
+    float silhouette=smoothstep(.39,.52,x)*(1.-smoothstep(.3,.36,v))*
+        (1.-smoothstep(.12,.18,abs(x-.68)));
+    float blind=c.h(id+floor(u*panes)*float2(0.,.31)+31.);
+    float shade=smoothstep(.0,.07,v-(1.12-.89*blind))*step(.54,blind);
+    float folds=.77+.23*cos(46.*u)*(1.-smoothstep(.018,.055,aa));
+    float radiance=(.12+.29*v+2.35*cone+6.*pendant)*(.39+1.63*decor);
+    radiance*=1.-cabinets*(.41+.45*shelf);
+    radiance*=1.-.89*silhouette;
+    radiance=lerp(radiance,(.23+.39*temp)*folds,shade);
+    float3 glass=skyReflect*(.38+.62*v)+tint*radiance*(.012+active);
+    glass*=.55+.45*smoothstep(.0,.15,min(v,1.-v));
+    float aperture=1.;
+    if(kind==4){
+       float2 d=abs(float2((u-.5)*5.45,zLocal-height*.48))-float2(1.57,.23+.14*decor);
+       float sdf=length(max(d,0.))-.32;
+       aperture=1.-smoothstep(-.052,.04,sdf);
+       col*=.17+.83*smoothstep(.05,.21,sdf);
+       col*=.69+.5*rain;
+    }
+    col=lerp(col,lerp(float3(.015,.026,.032),glass,glassMask),aperture);
+ }
+}
+float3 dir=-normalize(V);
+float bloomPath=pow(saturate(dot(dir.xy,float2(-.9205,.3907))),13.);
+float bank=c.f(p.xy*.028+p.z*.016+float2(.008*T,0));
+float spume=(1.-smoothstep(-10.,2.,p.z))*(.24+.76*bank);
+float3 scatter=lerp(float3(.92,1.49,2.03),float3(3.68,2.54,1.54),bloomPath*.84);
+float islandAir=smoothstep(78.,103.,p.y)*(1.-smoothstep(34.,45.,length(p.xy-float2(39.,128.))));
+float airWeight=lerp(.32,1.,smoothstep(174.,310.,D));
+float depth=exp2(-max(D-3.,0.)*(.0046+.005*bank+.0073*spume)*lerp(airWeight,.39,islandAir));
+return lerp(scatter*(.72+.5*bank),col,depth);

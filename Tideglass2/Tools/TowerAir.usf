@@ -1,0 +1,5 @@
+// Preserve fog in front of the building but let the shaded galleries resolve.
+float galleries=smoothstep(133.,165.,p.x);
+depth=lerp(depth,pow(max(.001,depth),.72),galleries);
+float underDeck=saturate(-N.z);
+airColor*=1.-galleries*(.064+.09*underDeck+.018*(1.-rain));
