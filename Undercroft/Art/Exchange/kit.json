@@ -1,0 +1,3727 @@
+{
+ "assets": {
+  "Spire0": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Rose",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 776,
+   "size": [
+    15.289999961853027,
+    20.25,
+    223.18475341796875
+   ]
+  },
+  "Spire1": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Cyan",
+    "Rose",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 788,
+   "size": [
+    20.290000915527344,
+    25.25,
+    255.89300537109375
+   ]
+  },
+  "Spire2": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Rose",
+    "Blue",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 872,
+   "size": [
+    26.290000915527344,
+    15.25,
+    294.4233093261719
+   ]
+  },
+  "Spire3": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 872,
+   "size": [
+    17.290000915527344,
+    16.25,
+    323.482421875
+   ]
+  },
+  "Spire4": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Rose",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 728,
+   "size": [
+    30.290000915527344,
+    24.25,
+    265.89825439453125
+   ]
+  },
+  "Spire5": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Cyan",
+    "Rose",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 992,
+   "size": [
+    24.290000915527344,
+    32.25,
+    360.0
+   ]
+  },
+  "Gallery0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Dark",
+    "Cyan",
+    "Dim"
+   ],
+   "tris": 768,
+   "size": [
+    3.0399999618530273,
+    10.005000114440918,
+    4.0
+   ]
+  },
+  "Gallery1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Dark",
+    "Rose",
+    "Lit",
+    "Dim"
+   ],
+   "tris": 756,
+   "size": [
+    3.0399999618530273,
+    10.005000114440918,
+    4.0
+   ]
+  },
+  "Gallery2": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Gold",
+    "Warm",
+    "Dim"
+   ],
+   "tris": 732,
+   "size": [
+    3.0399999618530273,
+    10.005000114440918,
+    4.0
+   ]
+  },
+  "Viaduct": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Ice"
+   ],
+   "tris": 204,
+   "size": [
+    4.0,
+    24.0,
+    1.0199999809265137
+   ]
+  },
+  "Carriage": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit"
+   ],
+   "tris": 7848,
+   "size": [
+    3.3399999141693115,
+    17.15999984741211,
+    3.049999952316284
+   ]
+  },
+  "SignRose": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rose"
+   ],
+   "tris": 944,
+   "size": [
+    3.431999921798706,
+    3.680000066757202,
+    9.600000381469727
+   ]
+  },
+  "SignCyan": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Cyan"
+   ],
+   "tris": 804,
+   "size": [
+    3.431999921798706,
+    3.680000066757202,
+    9.600000381469727
+   ]
+  },
+  "SunGold": {
+   "slots": [
+    "Seal",
+    "Gold",
+    "Ice"
+   ],
+   "tris": 276,
+   "size": [
+    0.6949999928474426,
+    6.199999809265137,
+    12.0
+   ]
+  },
+  "SunBlue": {
+   "slots": [
+    "Seal",
+    "Blue",
+    "Ice"
+   ],
+   "tris": 276,
+   "size": [
+    0.6949999928474426,
+    6.199999809265137,
+    12.0
+   ]
+  },
+  "SunRose": {
+   "slots": [
+    "Seal",
+    "Rose",
+    "Ice"
+   ],
+   "tris": 276,
+   "size": [
+    0.6949999928474426,
+    6.199999809265137,
+    12.0
+   ]
+  },
+  "Celadon": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Timber",
+    "Pot",
+    "Tea"
+   ],
+   "tris": 11652,
+   "size": [
+    0.38999998569488525,
+    0.38999995589256287,
+    0.15083259344100952
+   ]
+  },
+  "Daybed": {
+   "slots": [
+    "Twill",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Linen",
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 42764,
+   "size": [
+    0.8206000328063965,
+    1.9323999881744385,
+    0.9159040451049805
+   ]
+  },
+  "WindowSeat": {
+   "slots": [
+    "Twill",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Linen",
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 42208,
+   "size": [
+    0.8910000324249268,
+    1.812000036239624,
+    0.9159040451049805
+   ]
+  },
+  "Chair": {
+   "slots": [
+    "Twill",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Linen",
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 35804,
+   "size": [
+    1.0509999990463257,
+    1.2519999742507935,
+    0.9159040451049805
+   ]
+  },
+  "Pillow": {
+   "slots": [
+    "Pillow"
+   ],
+   "tris": 1516,
+   "size": [
+    0.36633551120758057,
+    0.5246418714523315,
+    0.1938953399658203
+   ]
+  },
+  "Table": {
+   "slots": [
+    "Metal",
+    "Stone",
+    "Timber"
+   ],
+   "tris": 1316,
+   "size": [
+    0.5600000023841858,
+    1.0800000429153442,
+    0.44449999928474426
+   ]
+  },
+  "Library": {
+   "slots": [
+    "Metal",
+    "Stone",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 14496,
+   "size": [
+    0.179749995470047,
+    0.3402000069618225,
+    0.2700898349285126
+   ]
+  },
+  "Notebook": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 1528,
+   "size": [
+    0.1599999964237213,
+    0.210999995470047,
+    0.12742090225219727
+   ]
+  },
+  "Lantern": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Glow"
+   ],
+   "tris": 10588,
+   "size": [
+    0.26678332686424255,
+    0.26280346512794495,
+    0.36399999260902405
+   ]
+  },
+  "BirdsNest": {
+   "slots": [
+    "Seal",
+    "Pot",
+    "Leaf",
+    "Tip"
+   ],
+   "tris": 14584,
+   "size": [
+    0.9079291820526123,
+    0.8688766360282898,
+    0.8994073271751404
+   ]
+  },
+  "Console": {
+   "slots": [
+    "Steel",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Lit",
+    "Panel"
+   ],
+   "tris": 1176,
+   "size": [
+    0.05900000035762787,
+    0.6620000004768372,
+    0.41200000047683716
+   ]
+  },
+  "Keys": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust"
+   ],
+   "tris": 22892,
+   "size": [
+    0.1599999964237213,
+    0.4300000071525574,
+    0.02800000086426735
+   ]
+  },
+  "Fan": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin"
+   ],
+   "tris": 5184,
+   "size": [
+    0.26500001549720764,
+    0.6200000047683716,
+    0.6399999856948853
+   ]
+  },
+  "PipeRack": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 3132,
+   "size": [
+    0.1550000011920929,
+    0.3305000066757202,
+    2.9600000381469727
+   ]
+  },
+  "Loom": {
+   "slots": [
+    "Seal",
+    "Rust"
+   ],
+   "tris": 3696,
+   "size": [
+    0.2649123966693878,
+    3.0085058212280273,
+    0.5879844427108765
+   ]
+  },
+  "Servers": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Gold",
+    "Cyan"
+   ],
+   "tris": 1740,
+   "size": [
+    0.39249998331069946,
+    0.5600000023841858,
+    0.27799999713897705
+   ]
+  },
+  "Suite": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Stone",
+    "Timber",
+    "Thread",
+    "Rug",
+    "Glow"
+   ],
+   "tris": 24228,
+   "size": [
+    4.784999847412109,
+    5.206999778747559,
+    3.2220001220703125
+   ]
+  },
+  "Reveal": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Cyan"
+   ],
+   "tris": 4780,
+   "size": [
+    1.587499976158142,
+    5.034999847412109,
+    3.061000108718872
+   ]
+  },
+  "Pane": {
+   "slots": [
+    "Glass"
+   ],
+   "tris": 24,
+   "size": [
+    1.4465000629425049,
+    4.913000106811523,
+    2.6019999980926514
+   ]
+  },
+  "Squall": {
+   "slots": [
+    "Rain"
+   ],
+   "tris": 11600,
+   "size": [
+    16.727270126342773,
+    29.005266189575195,
+    16.135536193847656
+   ]
+  },
+  "Pier": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Gold"
+   ],
+   "tris": 144,
+   "size": [
+    4.0,
+    2.4000000953674316,
+    74.0999984741211
+   ]
+  },
+  "Balcony": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Skin",
+    "Cyan",
+    "Wet"
+   ],
+   "tris": 676,
+   "size": [
+    2.319999933242798,
+    4.949999809265137,
+    1.307671070098877
+   ]
+  },
+  "CapLamp": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Glow"
+   ],
+   "tris": 3424,
+   "size": [
+    0.36799997091293335,
+    0.36799997091293335,
+    0.4429999887943268
+   ]
+  },
+  "Shutter": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin"
+   ],
+   "tris": 3072,
+   "size": [
+    0.09000000357627869,
+    3.3980000019073486,
+    0.5490000247955322
+   ]
+  },
+  "Backdrop": {
+   "slots": [
+    "Sky"
+   ],
+   "tris": 12,
+   "size": [
+    1550.0,
+    1550.0,
+    1100.0
+   ]
+  },
+  "Street": {
+   "slots": [
+    "Gold",
+    "Wet"
+   ],
+   "tris": 1932,
+   "size": [
+    300.0,
+    420.0,
+    0.16599999368190765
+   ]
+  },
+  "Deck": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Gold"
+   ],
+   "tris": 20796,
+   "size": [
+    0.367000013589859,
+    0.49000000953674316,
+    0.1299162060022354
+   ]
+  },
+  "Festoon": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Glow"
+   ],
+   "tris": 22296,
+   "size": [
+    0.09782761335372925,
+    2.6659979820251465,
+    0.19994664192199707
+   ]
+  },
+  "CeilingPlant": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 2036,
+   "size": [
+    4.414999961853027,
+    4.531000137329102,
+    0.22899985313415527
+   ]
+  },
+  "Cups": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 600,
+   "size": [
+    0.19699999690055847,
+    0.26899999380111694,
+    0.23422691226005554
+   ]
+  },
+  "Stack": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 1524,
+   "size": [
+    0.4455000162124634,
+    0.5680000185966492,
+    0.8600000143051147
+   ]
+  },
+  "Stair": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 1064,
+   "size": [
+    2.186522960662842,
+    1.237894058227539,
+    4.006091117858887
+   ]
+  },
+  "Exchange": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Skin",
+    "Dark",
+    "Cyan",
+    "Rose",
+    "Blue",
+    "Warm",
+    "Lit",
+    "Dim"
+   ],
+   "tris": 41864,
+   "size": [
+    20.436279296875,
+    20.614089965820312,
+    96.89458465576172
+   ]
+  },
+  "Sill": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Blue",
+    "Ice"
+   ],
+   "tris": 2604,
+   "size": [
+    0.16700001060962677,
+    1.9609999656677246,
+    0.24500003457069397
+   ]
+  },
+  "Door": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Dark",
+    "Cyan"
+   ],
+   "tris": 932,
+   "size": [
+    0.19049999117851257,
+    1.0019999742507935,
+    2.315999984741211
+   ]
+  },
+  "Landing": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin",
+    "Gold",
+    "Wet"
+   ],
+   "tris": 1008,
+   "size": [
+    2.4200000762939453,
+    2.2799999713897705,
+    5.864999771118164
+   ]
+  },
+  "Awning": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Gold",
+    "Ice"
+   ],
+   "tris": 3492,
+   "size": [
+    2.30400013923645,
+    4.98199987411499,
+    3.2139999866485596
+   ]
+  },
+  "Receiver": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Warm"
+   ],
+   "tris": 1624,
+   "size": [
+    0.14149999618530273,
+    0.3926311731338501,
+    0.39141976833343506
+   ]
+  },
+  "Breakers": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Gold",
+    "Dim"
+   ],
+   "tris": 4512,
+   "size": [
+    0.19441699981689453,
+    0.5839999914169312,
+    1.410375952720642
+   ]
+  },
+  "Coach": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Dim"
+   ],
+   "tris": 21640,
+   "size": [
+    3.2960000038146973,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "LockerBench": {
+   "slots": [
+    "Twill",
+    "Steel",
+    "Seal",
+    "Metal",
+    "Linen",
+    "Thread",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 39656,
+   "size": [
+    0.7219652533531189,
+    1.809930443763733,
+    0.4952999949455261
+   ]
+  },
+  "Portal": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 5456,
+   "size": [
+    1.9325000047683716,
+    5.026000022888184,
+    3.0250000953674316
+   ]
+  },
+  "Workshop": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Paper",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 21356,
+   "size": [
+    4.784999847412109,
+    5.206999778747559,
+    3.2220001220703125
+   ]
+  },
+  "Parcels": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Timber",
+    "Paper"
+   ],
+   "tris": 1112,
+   "size": [
+    0.31049999594688416,
+    0.3869999945163727,
+    0.46650001406669617
+   ]
+  },
+  "Tins": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 3808,
+   "size": [
+    0.21281971037387848,
+    0.6627146005630493,
+    0.2407621145248413
+   ]
+  },
+  "Dispatch": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Dark"
+   ],
+   "tris": 11300,
+   "size": [
+    0.23199999332427979,
+    1.0820000171661377,
+    1.3730707168579102
+   ]
+  },
+  "StairJoints": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Rust"
+   ],
+   "tris": 8488,
+   "size": [
+    2.1182162761688232,
+    1.1619999408721924,
+    3.4069743156433105
+   ]
+  },
+  "CageLight": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Glow"
+   ],
+   "tris": 652,
+   "size": [
+    0.29579344391822815,
+    0.19358690083026886,
+    0.2630000114440918
+   ]
+  },
+  "Repair": {
+   "slots": [
+    "Thread",
+    "Rust"
+   ],
+   "tris": 860,
+   "size": [
+    0.16099999845027924,
+    0.1720000058412552,
+    0.004299999680370092
+   ]
+  },
+  "Drain": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 5860,
+   "size": [
+    1.7020000219345093,
+    4.860000133514404,
+    0.01600000075995922
+   ]
+  },
+  "Aloe": {
+   "slots": [
+    "Aloe"
+   ],
+   "tris": 8929,
+   "size": [
+    0.16788631677627563,
+    0.18475142121315002,
+    0.26745766401290894
+   ],
+   "source": "Botanic.blend",
+   "fbx": "Botanic/SM_Aloe.fbx"
+  },
+  "Fig": {
+   "slots": [
+    "Clay",
+    "Foliage"
+   ],
+   "tris": 176226,
+   "size": [
+    0.5873871445655823,
+    0.633564829826355,
+    1.3501639366149902
+   ],
+   "source": "Botanic.blend",
+   "fbx": "Botanic/SM_Fig.fbx"
+  },
+  "SilkLamp": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Stone",
+    "Thread",
+    "Glow",
+    "Warm"
+   ],
+   "tris": 10428,
+   "size": [
+    0.3259923756122589,
+    0.3259923756122589,
+    0.4180000126361847
+   ],
+   "source": "District68.blend",
+   "fbx": "District68/SM_SilkLamp.fbx"
+  },
+  "CrossRain": {
+   "slots": [
+    "Rain"
+   ],
+   "tris": 12288,
+   "size": [
+    20.013269424438477,
+    29.978179931640625,
+    14.440027236938477
+   ],
+   "source": "Drift.blend",
+   "fbx": "Drift/SM_CrossRain.fbx"
+  },
+  "Crown0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Skin",
+    "Dark",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 6116,
+   "size": [
+    25.56100082397461,
+    29.489999771118164,
+    375.5162658691406
+   ],
+   "source": "Highrise.blend",
+   "fbx": "Highrise/SM_Crown0.fbx"
+  },
+  "Crown1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Rose",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 6788,
+   "size": [
+    34.56100082397461,
+    23.489999771118164,
+    376.9851989746094
+   ],
+   "source": "Highrise.blend",
+   "fbx": "Highrise/SM_Crown1.fbx"
+  },
+  "Crown2": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Skin",
+    "Dark",
+    "Rose",
+    "Blue",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 6788,
+   "size": [
+    27.56100082397461,
+    27.489999771118164,
+    384.58270263671875
+   ],
+   "source": "Highrise.blend",
+   "fbx": "Highrise/SM_Crown2.fbx"
+  },
+  "Kyusu": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Timber",
+    "Pot",
+    "Tea"
+   ],
+   "tris": 27114,
+   "size": [
+    0.38999998569488525,
+    0.38999995589256287,
+    0.15150535106658936
+   ],
+   "source": "Couture.blend",
+   "fbx": "Couture/SM_Kyusu.fbx"
+  },
+  "Vellum": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 7252,
+   "size": [
+    0.17730000615119934,
+    0.21698999404907227,
+    0.09914600104093552
+   ],
+   "source": "Drift.blend",
+   "fbx": "Drift/SM_Vellum.fbx"
+  },
+  "Readers": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Thread",
+    "Lens"
+   ],
+   "tris": 8256,
+   "size": [
+    0.1343165934085846,
+    0.03984762728214264,
+    0.016820551827549934
+   ],
+   "source": "Dusk.blend",
+   "fbx": "Dusk/SM_Readers.fbx"
+  },
+  "Gather": {
+   "slots": [
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 33368,
+   "size": [
+    0.6812433004379272,
+    0.7934426069259644,
+    0.500639796257019
+   ],
+   "source": "Dusk.blend",
+   "fbx": "Dusk/SM_Gather.fbx"
+  },
+  "Drape": {
+   "slots": [
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 33368,
+   "size": [
+    0.639029860496521,
+    0.4746309816837311,
+    0.41420987248420715
+   ],
+   "source": "Atelier.blend",
+   "fbx": "Atelier/SM_Drape.fbx"
+  },
+  "Votive": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Glow"
+   ],
+   "tris": 1212,
+   "size": [
+    0.10772483050823212,
+    0.10772483050823212,
+    0.13099999725818634
+   ],
+   "source": "Loft.blend",
+   "fbx": "Loft/SM_Votive.fbx"
+  },
+  "Folio": {
+   "slots": [
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 7020,
+   "size": [
+    0.19081774353981018,
+    0.36650002002716064,
+    0.2981206178665161
+   ],
+   "source": "Salon.blend",
+   "fbx": "Salon/SM_Folio.fbx"
+  },
+  "Editions": {
+   "slots": [
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Paper"
+   ],
+   "tris": 8220,
+   "size": [
+    0.1854403018951416,
+    0.3757072985172272,
+    0.31177765130996704
+   ],
+   "source": "Salon.blend",
+   "fbx": "Salon/SM_Editions.fbx"
+  },
+  "Monographs": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust"
+   ],
+   "tris": 5856,
+   "size": [
+    0.18819838762283325,
+    0.2860628366470337,
+    0.28908801078796387
+   ],
+   "source": "Salon.blend",
+   "fbx": "Salon/SM_Monographs.fbx"
+  },
+  "Chiller": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin",
+    "Warm"
+   ],
+   "tris": 4864,
+   "size": [
+    8.13800048828125,
+    3.1700000762939453,
+    3.1018145084381104
+   ],
+   "source": "District68.blend",
+   "fbx": "District68/SM_Chiller.fbx"
+  },
+  "Loggia": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Leaf",
+    "Skin",
+    "Warm"
+   ],
+   "tris": 4356,
+   "size": [
+    3.5260000228881836,
+    13.553000450134277,
+    4.251999855041504
+   ],
+   "source": "District68.blend",
+   "fbx": "District68/SM_Loggia.fbx"
+  },
+  "Crossing": {
+   "slots": [
+    "Steel",
+    "Glaze",
+    "Metal",
+    "Skin",
+    "Gold",
+    "Warm",
+    "Panel"
+   ],
+   "tris": 1160,
+   "size": [
+    7.079999923706055,
+    40.19499969482422,
+    5.661999702453613
+   ],
+   "source": "Highrise.blend",
+   "fbx": "Highrise/SM_Crossing.fbx"
+  },
+  "TerraceTower": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel"
+   ],
+   "tris": 6276,
+   "size": [
+    34.56100082397461,
+    23.489999771118164,
+    358.4200134277344
+   ],
+   "source": "District68.blend",
+   "fbx": "District68/SM_TerraceTower.fbx"
+  },
+  "Relay": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Skin",
+    "Rose"
+   ],
+   "tris": 1668,
+   "size": [
+    2.5481109619140625,
+    2.525714874267578,
+    24.343000411987305
+   ],
+   "source": "District68.blend",
+   "fbx": "District68/SM_Relay.fbx"
+  },
+  "PlantRoom": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin",
+    "Warm"
+   ],
+   "tris": 1652,
+   "size": [
+    1.7964999675750732,
+    7.570000171661377,
+    6.933161735534668
+   ],
+   "source": "Signal.blend",
+   "fbx": "Signal/SM_PlantRoom.fbx"
+  },
+  "Nearfields": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Timber",
+    "Lit",
+    "AlloyFace",
+    "Carbon",
+    "Porous"
+   ],
+   "tris": 10832,
+   "size": [
+    0.8600001335144043,
+    0.281499981880188,
+    0.36100006103515625
+   ],
+   "source": "Signal.blend",
+   "fbx": "Signal/SM_Nearfields.fbx"
+  },
+  "Airband": {
+   "slots": [
+    "Metal",
+    "Timber",
+    "Warm",
+    "Station",
+    "AlloyFace",
+    "Carbon"
+   ],
+   "tris": 5326,
+   "size": [
+    0.2859973907470703,
+    0.8240000009536743,
+    0.1743999719619751
+   ],
+   "source": "Signal.blend",
+   "fbx": "Signal/SM_Airband.fbx"
+  },
+  "LineStage": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Warm",
+    "Lit",
+    "Station",
+    "AlloyFace",
+    "Carbon"
+   ],
+   "tris": 3710,
+   "size": [
+    0.43899989128112793,
+    0.3234976530075073,
+    0.16860002279281616
+   ],
+   "source": "Signal.blend",
+   "fbx": "Signal/SM_LineStage.fbx"
+  },
+  "Divan": {
+   "slots": [
+    "Twill",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Linen",
+    "Thread"
+   ],
+   "tris": 39176,
+   "size": [
+    0.6800000071525574,
+    1.809999942779541,
+    0.48030000925064087
+   ],
+   "source": "Couture.blend",
+   "fbx": "Couture/SM_Divan.fbx"
+  },
+  "BedRail": {
+   "slots": [
+    "Thread",
+    "Petrol"
+   ],
+   "tris": 344,
+   "size": [
+    0.15070000290870667,
+    1.9249999523162842,
+    0.13899999856948853
+   ],
+   "source": "Arcade.blend",
+   "fbx": "Arcade/SM_BedRail.fbx"
+  },
+  "RelayShell": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Rug",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Concrete"
+   ],
+   "tris": 27764,
+   "size": [
+    8.583499908447266,
+    8.54699993133545,
+    4.479999542236328
+   ]
+  },
+  "StormGlass": {
+   "slots": [
+    "Glass"
+   ],
+   "tris": 36,
+   "size": [
+    0.01599999889731407,
+    7.944999694824219,
+    2.630000114440918
+   ]
+  },
+  "Trestle": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber",
+    "Petrol",
+    "Glow"
+   ],
+   "tris": 5160,
+   "size": [
+    0.7380000352859497,
+    3.059999942779541,
+    2.3469998836517334
+   ]
+  },
+  "ScopeBox": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel",
+    "Scope"
+   ],
+   "tris": 2569,
+   "size": [
+    0.47111693024635315,
+    0.47213250398635864,
+    0.23149991035461426
+   ]
+  },
+  "SortBins": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 6565,
+   "size": [
+    0.2409999966621399,
+    0.6269999742507935,
+    0.38499999046325684
+   ]
+  },
+  "Interlock": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Thread",
+    "Leaf",
+    "Rust",
+    "Skin",
+    "Enamel"
+   ],
+   "tris": 4100,
+   "size": [
+    0.24150043725967407,
+    0.35969704389572144,
+    0.09362800419330597
+   ]
+  },
+  "Meter": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Pot",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 4136,
+   "size": [
+    0.23605877161026,
+    0.2805582582950592,
+    0.06599999964237213
+   ]
+  },
+  "Iron": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Skin",
+    "Dark",
+    "Warm"
+   ],
+   "tris": 1816,
+   "size": [
+    0.25860729813575745,
+    0.218756765127182,
+    0.19217167794704437
+   ]
+  },
+  "Galley": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Pot",
+    "Tea",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Glow",
+    "Enamel",
+    "Muslin"
+   ],
+   "tris": 20604,
+   "size": [
+    0.7979912757873535,
+    3.5799999237060547,
+    2.1110000610351562
+   ]
+  },
+  "ColdStore": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Enamel"
+   ],
+   "tris": 1892,
+   "size": [
+    0.6929999589920044,
+    0.7269999980926514,
+    1.7009999752044678
+   ]
+  },
+  "StockRack": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber"
+   ],
+   "tris": 1488,
+   "size": [
+    0.5379999876022339,
+    1.9600000381469727,
+    2.619999885559082
+   ]
+  },
+  "RouteMap": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Warm",
+    "Lit"
+   ],
+   "tris": 3277,
+   "size": [
+    0.05049999803304672,
+    1.5399999618530273,
+    0.9399999976158142
+   ]
+  },
+  "BayTag": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Warm"
+   ],
+   "tris": 737,
+   "size": [
+    0.04699999839067459,
+    0.5839999914169312,
+    0.42499998211860657
+   ]
+  },
+  "Badges": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Rust"
+   ],
+   "tris": 1236,
+   "size": [
+    0.4129999876022339,
+    0.18700000643730164,
+    0.028999999165534973
+   ]
+  },
+  "Hooks": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Rust",
+    "Muslin"
+   ],
+   "tris": 24844,
+   "size": [
+    0.3597502112388611,
+    1.5720000267028809,
+    1.8589999675750732
+   ]
+  },
+  "Canopy": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Glow",
+    "Concrete"
+   ],
+   "tris": 4556,
+   "size": [
+    2.5829999446868896,
+    9.774999618530273,
+    24.68000030517578
+   ]
+  },
+  "Impeller": {
+   "slots": [
+    "Steel",
+    "Skin"
+   ],
+   "tris": 292,
+   "size": [
+    0.11493861675262451,
+    0.4689585566520691,
+    0.4643420875072479
+   ]
+  },
+  "Exhaust": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin"
+   ],
+   "tris": 6032,
+   "size": [
+    0.38449999690055847,
+    0.8209999799728394,
+    0.7200000286102295
+   ]
+  },
+  "Noodle": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Glow",
+    "Warm",
+    "Concrete",
+    "Brick"
+   ],
+   "tris": 27414,
+   "size": [
+    3.6419999599456787,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "Laundry": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Concrete",
+    "Muslin"
+   ],
+   "tris": 5296,
+   "size": [
+    2.4200000762939453,
+    6.0,
+    3.97655987739563
+   ]
+  },
+  "Cistern": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin"
+   ],
+   "tris": 588,
+   "size": [
+    2.6432745456695557,
+    2.6432745456695557,
+    2.7799999713897705
+   ]
+  },
+  "Lightbox": {
+   "slots": [
+    "Steel",
+    "Ice",
+    "Ad"
+   ],
+   "tris": 91,
+   "size": [
+    1.472999930381775,
+    2.819999933242798,
+    6.170000076293945
+   ]
+  },
+  "Vapour": {
+   "slots": [
+    "Steam"
+   ],
+   "tris": 72,
+   "size": [
+    0.004000000189989805,
+    0.6840000152587891,
+    1.7200000286102295
+   ]
+  },
+  "Oriel": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Skin",
+    "Gold",
+    "Rose",
+    "Warm",
+    "Panel"
+   ],
+   "tris": 38700,
+   "size": [
+    33.829376220703125,
+    33.7497444152832,
+    142.68495178222656
+   ],
+   "source": "Terrace.blend",
+   "fbx": "Terrace/SM_Oriel.fbx"
+  },
+  "PegTools": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Carbon"
+   ],
+   "tris": 14068,
+   "size": [
+    0.07092198729515076,
+    2.231987237930298,
+    0.28483909368515015
+   ]
+  },
+  "Waybill": {
+   "slots": [
+    "Seal",
+    "Paper",
+    "Brick"
+   ],
+   "tris": 1432,
+   "size": [
+    0.17490461468696594,
+    0.13403765857219696,
+    0.007280000019818544
+   ]
+  },
+  "Catch": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Wet"
+   ],
+   "tris": 2444,
+   "size": [
+    0.5154595375061035,
+    0.4154594838619232,
+    3.640000104904175
+   ]
+  },
+  "Charger": {
+   "slots": [
+    "Seal",
+    "Thread",
+    "Skin",
+    "Enamel"
+   ],
+   "tris": 1644,
+   "size": [
+    0.25398483872413635,
+    1.0675686597824097,
+    0.5334299206733704
+   ]
+  },
+  "LateDinner": {
+   "slots": [
+    "Timber",
+    "Thread",
+    "Pot",
+    "Tea",
+    "Rust",
+    "Enamel"
+   ],
+   "tris": 8832,
+   "size": [
+    0.22393041849136353,
+    0.3101380169391632,
+    0.0864950492978096
+   ]
+  },
+  "Pendant": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Petrol",
+    "Glow"
+   ],
+   "tris": 2088,
+   "size": [
+    0.39947229623794556,
+    0.39947229623794556,
+    1.4759501218795776
+   ]
+  },
+  "Cutout": {
+   "slots": [
+    "Seal",
+    "Paper",
+    "Rust",
+    "Dark",
+    "Enamel"
+   ],
+   "tris": 1041,
+   "size": [
+    0.16949999332427979,
+    0.7299911379814148,
+    2.299452066421509
+   ]
+  },
+  "Quay": {
+   "slots": [
+    "Steel",
+    "Petrol",
+    "Paper",
+    "Warm"
+   ],
+   "tris": 210,
+   "size": [
+    1.3940000534057617,
+    4.46999979019165,
+    1.4600000381469727
+   ]
+  },
+  "Transit": {
+   "slots": [
+    "Steel",
+    "Paper",
+    "Ice",
+    "Brick"
+   ],
+   "tris": 229,
+   "size": [
+    1.3940000534057617,
+    4.46999979019165,
+    1.4600000381469727
+   ]
+  },
+  "Walkup0": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Skin",
+    "Warm",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 1004,
+   "size": [
+    4.510000228881836,
+    6.440000057220459,
+    5.410459995269775
+   ]
+  },
+  "Walkup1": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Skin",
+    "Warm",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 1004,
+   "size": [
+    4.510000228881836,
+    8.34000015258789,
+    5.74045991897583
+   ]
+  },
+  "Walkup2": {
+   "slots": [
+    "Steel",
+    "Rust",
+    "Skin",
+    "Warm",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 1004,
+   "size": [
+    4.510000228881836,
+    5.940000057220459,
+    5.570459842681885
+   ]
+  },
+  "Corbel": {
+   "slots": [
+    "Steel",
+    "Concrete"
+   ],
+   "tris": 124,
+   "size": [
+    4.210000038146973,
+    9.829999923706055,
+    16.102001190185547
+   ]
+  },
+  "Canal": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Rose",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 11260,
+   "size": [
+    9.249290466308594,
+    190.89999389648438,
+    51.757999420166016
+   ]
+  },
+  "Mezzanine": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Skin"
+   ],
+   "tris": 2268,
+   "size": [
+    2.3374996185302734,
+    3.0360000133514404,
+    4.070000171661377
+   ]
+  },
+  "Hangers": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber"
+   ],
+   "tris": 756,
+   "size": [
+    0.27392101287841797,
+    1.2053062915802002,
+    1.082104206085205
+   ]
+  },
+  "Sinkrail": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Petrol",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 676,
+   "size": [
+    0.5774999856948853,
+    1.5580229759216309,
+    0.5845229029655457
+   ]
+  },
+  "NightCar0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Dim"
+   ],
+   "tris": 22528,
+   "size": [
+    3.2960000038146973,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "NightCar1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Dim"
+   ],
+   "tris": 22528,
+   "size": [
+    3.2960000038146973,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "Gutter": {
+   "slots": [
+    "Rain"
+   ],
+   "tris": 360,
+   "size": [
+    0.0067615509033203125,
+    6.127962112426758,
+    0.06699991226196289
+   ]
+  },
+  "Scullery": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Pot",
+    "Tea",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Glow",
+    "Enamel",
+    "Muslin"
+   ],
+   "tris": 20216,
+   "size": [
+    0.7979912757873535,
+    3.5799999237060547,
+    2.1110000610351562
+   ]
+  },
+  "Seams": {
+   "slots": [
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Rust",
+    "Muslin"
+   ],
+   "tris": 3408,
+   "size": [
+    0.2803092896938324,
+    1.287535309791565,
+    0.7851072549819946
+   ]
+  },
+  "TestKit": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Brick"
+   ],
+   "tris": 5768,
+   "size": [
+    0.29434606432914734,
+    0.7693670392036438,
+    0.0223521888256073
+   ]
+  },
+  "Understairs": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Glow",
+    "Warm"
+   ],
+   "tris": 3620,
+   "size": [
+    1.9350000619888306,
+    4.429737567901611,
+    3.139324426651001
+   ]
+  },
+  "LineCar0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Enamel"
+   ],
+   "tris": 35412,
+   "size": [
+    3.310999870300293,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "LineCar1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Enamel",
+    "Brick"
+   ],
+   "tris": 35020,
+   "size": [
+    3.310999870300293,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "LineCar2": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Enamel",
+    "Brick"
+   ],
+   "tris": 35166,
+   "size": [
+    3.310999870300293,
+    17.31399917602539,
+    3.1399998664855957
+   ]
+  },
+  "ModelSix": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel"
+   ],
+   "tris": 3059,
+   "size": [
+    0.20899999141693115,
+    0.5149999856948853,
+    0.2680000066757202
+   ]
+  },
+  "Stores": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber",
+    "Pot",
+    "Tea",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Enamel",
+    "Brick",
+    "Muslin"
+   ],
+   "tris": 4496,
+   "size": [
+    0.3496060371398926,
+    0.460999995470047,
+    0.36092978715896606
+   ]
+  },
+  "Handrail": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Muslin"
+   ],
+   "tris": 1800,
+   "size": [
+    0.2667693495750427,
+    0.788803219795227,
+    0.5177481174468994
+   ]
+  },
+  "NightSignal": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Timber",
+    "Rust",
+    "Skin",
+    "Warm"
+   ],
+   "tris": 2112,
+   "size": [
+    2.427999973297119,
+    7.735000133514404,
+    2.8630001544952393
+   ]
+  },
+  "Collars": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Rust",
+    "Muslin"
+   ],
+   "tris": 6648,
+   "size": [
+    0.2803092896938324,
+    1.2867786884307861,
+    0.8086800575256348
+   ]
+  },
+  "PartsCart": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Tea",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel"
+   ],
+   "tris": 6252,
+   "size": [
+    0.3656478822231293,
+    0.6537184119224548,
+    0.7718592286109924
+   ]
+  },
+  "GalleyHandle": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Muslin"
+   ],
+   "tris": 1800,
+   "size": [
+    0.2667693495750427,
+    1.0708032846450806,
+    0.5177481174468994
+   ]
+  },
+  "TrackWeb": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dim"
+   ],
+   "tris": 4692,
+   "size": [
+    0.19249987602233887,
+    24.0,
+    0.7424964308738708
+   ]
+  },
+  "TraceBench": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel",
+    "Scope"
+   ],
+   "tris": 4801,
+   "size": [
+    0.47111696004867554,
+    0.47213250398635864,
+    0.23124989867210388
+   ]
+  },
+  "HandMeter": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Pot",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 6096,
+   "size": [
+    0.2343103289604187,
+    0.2805582582950592,
+    0.06599999964237213
+   ]
+  },
+  "ReturnDuct": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Skin",
+    "Enamel"
+   ],
+   "tris": 11628,
+   "size": [
+    5.941499710083008,
+    0.7120000123977661,
+    0.8159999847412109
+   ]
+  },
+  "BenchExtract": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin",
+    "Enamel"
+   ],
+   "tris": 8192,
+   "size": [
+    1.4035000801086426,
+    4.152500152587891,
+    1.085829734802246
+   ]
+  },
+  "FeedLines": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Thread",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 15900,
+   "size": [
+    5.903499603271484,
+    1.1839998960494995,
+    0.5109999179840088
+   ]
+  },
+  "Dogleg": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Petrol",
+    "Skin"
+   ],
+   "tris": 8492,
+   "size": [
+    8.176499366760254,
+    0.5479999780654907,
+    1.0949997901916504
+   ]
+  },
+  "HighBay": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Rug",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Concrete"
+   ],
+   "tris": 19856,
+   "size": [
+    8.583499908447266,
+    8.54699993133545,
+    4.799999713897705
+   ]
+  },
+  "SalvagedLights": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin",
+    "Ice"
+   ],
+   "tris": 17916,
+   "size": [
+    4.347012996673584,
+    5.7781195640563965,
+    0.9250001907348633
+   ]
+  },
+  "CableSwags": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 38468,
+   "size": [
+    5.146000385284424,
+    5.709175109863281,
+    1.219742774963379
+   ]
+  },
+  "RiserCaps": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 3144,
+   "size": [
+    4.898500442504883,
+    8.15250015258789,
+    1.6089999675750732
+   ]
+  },
+  "BayGuard": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Wet",
+    "Enamel"
+   ],
+   "tris": 30764,
+   "size": [
+    2.319999933242798,
+    4.979000091552734,
+    1.3147001266479492
+   ]
+  },
+  "LowerWard": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Thread",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Panel",
+    "Concrete",
+    "Enamel"
+   ],
+   "tris": 14560,
+   "size": [
+    18.031999588012695,
+    55.0,
+    18.82584571838379
+   ]
+  },
+  "Arcade": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 15128,
+   "size": [
+    21.415000915527344,
+    38.220001220703125,
+    22.367332458496094
+   ]
+  },
+  "Apron": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 11416,
+   "size": [
+    2.574432611465454,
+    12.17300033569336,
+    35.68000030517578
+   ]
+  },
+  "NightNetwork": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Skin",
+    "Dark",
+    "Warm"
+   ],
+   "tris": 1620,
+   "size": [
+    0.11499999463558197,
+    1.569000005722046,
+    0.9760000109672546
+   ]
+  },
+  "DispatchSlips": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 10912,
+   "size": [
+    0.2290000021457672,
+    1.0829999446868896,
+    1.2767674922943115
+   ]
+  },
+  "QuayReturns": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Warm",
+    "Lit",
+    "Dim",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 10697,
+   "size": [
+    21.63249969482422,
+    33.667999267578125,
+    21.309999465942383
+   ]
+  },
+  "TerminatedBank": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel"
+   ],
+   "tris": 13242,
+   "size": [
+    0.18577969074249268,
+    0.453000009059906,
+    1.0920000076293945
+   ]
+  },
+  "ColdRack0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 8664,
+   "size": [
+    0.39089030027389526,
+    0.5550000071525574,
+    0.27900001406669617
+   ]
+  },
+  "ColdRack1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 9325,
+   "size": [
+    0.39089030027389526,
+    0.5550000071525574,
+    0.27900001406669617
+   ]
+  },
+  "Portable": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 2100,
+   "size": [
+    0.14300000667572021,
+    0.3926311731338501,
+    0.39141976833343506
+   ]
+  },
+  "FlightCases": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 22107,
+   "size": [
+    0.4515911042690277,
+    0.5669999718666077,
+    0.8579999804496765
+   ]
+  },
+  "Freight0": {
+   "slots": [
+    "Seal",
+    "Timber",
+    "Thread",
+    "Paper"
+   ],
+   "tris": 2372,
+   "size": [
+    0.28871798515319824,
+    0.36136582493782043,
+    0.4636000096797943
+   ]
+  },
+  "Freight1": {
+   "slots": [
+    "Seal",
+    "Timber",
+    "Thread",
+    "Paper"
+   ],
+   "tris": 2372,
+   "size": [
+    0.28785860538482666,
+    0.36089324951171875,
+    0.4636000096797943
+   ]
+  },
+  "PullBins": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 11521,
+   "size": [
+    0.21649999916553497,
+    0.6259999871253967,
+    0.3840000033378601
+   ]
+  },
+  "Sprays": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin"
+   ],
+   "tris": 8453,
+   "size": [
+    0.1527462899684906,
+    0.6635221242904663,
+    0.21684807538986206
+   ]
+  },
+  "ThroughWay": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 420,
+   "size": [
+    3.799999952316284,
+    24.0,
+    1.0199999809265137
+   ]
+  },
+  "LocalWay": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 3924,
+   "size": [
+    3.799999952316284,
+    24.0,
+    1.0199999809265137
+   ]
+  },
+  "LineFascia": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold"
+   ],
+   "tris": 3195,
+   "size": [
+    0.33199989795684814,
+    24.0,
+    0.777999997138977
+   ]
+  },
+  "ShopWalk": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Skin",
+    "Gold",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 9920,
+   "size": [
+    21.415000915527344,
+    38.220001220703125,
+    22.367332458496094
+   ]
+  },
+  "SignalPier": {
+   "slots": [
+    "Steel",
+    "Skin",
+    "Dark",
+    "Gold"
+   ],
+   "tris": 1064,
+   "size": [
+    4.0,
+    2.4000000953674316,
+    74.0999984741211
+   ]
+  },
+  "OrielPlinth": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Skin",
+    "Warm",
+    "Panel"
+   ],
+   "tris": 19032,
+   "size": [
+    38.02841567993164,
+    38.02841567993164,
+    175.0
+   ]
+  },
+  "WardServices": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Dim"
+   ],
+   "tris": 34836,
+   "size": [
+    18.8828125,
+    102.00499725341797,
+    44.79100036621094
+   ]
+  },
+  "CanalDetails": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Warm"
+   ],
+   "tris": 3076,
+   "size": [
+    13.635000228881836,
+    44.39799880981445,
+    16.380001068115234
+   ]
+  },
+  "ExpressCab0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Brick"
+   ],
+   "tris": 39844,
+   "size": [
+    3.4670000076293945,
+    17.357999801635742,
+    3.2019999027252197
+   ]
+  },
+  "ExpressCab1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Enamel",
+    "Brick"
+   ],
+   "tris": 39452,
+   "size": [
+    3.4670000076293945,
+    17.357999801635742,
+    3.2019999027252197
+   ]
+  },
+  "ExpressCab2": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Glaze",
+    "Metal",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Cyan",
+    "Rose",
+    "Warm",
+    "Ice",
+    "Lit",
+    "Brick"
+   ],
+   "tris": 39598,
+   "size": [
+    3.4670000076293945,
+    17.357999801635742,
+    3.2019999027252197
+   ]
+  },
+  "LateCounter": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Concrete",
+    "Enamel",
+    "Brick"
+   ],
+   "tris": 18112,
+   "size": [
+    3.694999933242798,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "EastKitchen": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Concrete",
+    "Enamel"
+   ],
+   "tris": 17278,
+   "size": [
+    3.694999933242798,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "ShutterBay": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Concrete"
+   ],
+   "tris": 712,
+   "size": [
+    3.634999990463257,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "MarketDeck": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Gold",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Concrete"
+   ],
+   "tris": 10160,
+   "size": [
+    21.415000915527344,
+    38.220001220703125,
+    22.367332458496094
+   ]
+  },
+  "NightSupper": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Concrete",
+    "Enamel",
+    "Brick"
+   ],
+   "tris": 19444,
+   "size": [
+    3.692500114440918,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "QuaySupper": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Thread",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Gold",
+    "Warm",
+    "Concrete",
+    "Enamel"
+   ],
+   "tris": 18370,
+   "size": [
+    3.692500114440918,
+    5.559999942779541,
+    3.5199999809265137
+   ]
+  },
+  "WashLine0": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Concrete",
+    "Muslin"
+   ],
+   "tris": 2712,
+   "size": [
+    2.4200000762939453,
+    6.004000186920166,
+    4.301448822021484
+   ]
+  },
+  "WashLine1": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Concrete",
+    "Muslin"
+   ],
+   "tris": 2264,
+   "size": [
+    2.4200000762939453,
+    6.004000186920166,
+    4.301448822021484
+   ]
+  },
+  "WashLine2": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Rust",
+    "Skin",
+    "Concrete"
+   ],
+   "tris": 1592,
+   "size": [
+    2.4200000762939453,
+    6.004000186920166,
+    4.301448822021484
+   ]
+  },
+  "UsedScullery": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Pot",
+    "Tea",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Glow",
+    "Enamel",
+    "Muslin"
+   ],
+   "tris": 29816,
+   "size": [
+    0.8123670816421509,
+    3.5799999237060547,
+    2.1110000610351562
+   ]
+  },
+  "HobKnobs": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal"
+   ],
+   "tris": 684,
+   "size": [
+    0.04173591732978821,
+    0.33973586559295654,
+    0.022000014781951904
+   ]
+  },
+  "Mends": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Thread",
+    "Rug",
+    "Petrol",
+    "Rust",
+    "Skin",
+    "Dark"
+   ],
+   "tris": 7180,
+   "size": [
+    5.10699987411499,
+    6.307499885559082,
+    0.8508700728416443
+   ]
+  },
+  "ServiceBoard": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Thread",
+    "Leaf",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Dark",
+    "Enamel"
+   ],
+   "tris": 12250,
+   "size": [
+    0.23509883880615234,
+    0.3920000195503235,
+    0.05700000002980232
+   ]
+  },
+  "PlyLoft": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Timber",
+    "Skin"
+   ],
+   "tris": 11324,
+   "size": [
+    2.506999969482422,
+    3.0339999198913574,
+    4.070000171661377
+   ]
+  },
+  "BenchPC": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Skin",
+    "Dark",
+    "Cyan",
+    "Warm",
+    "Lit",
+    "Panel",
+    "Carbon"
+   ],
+   "tris": 9067,
+   "size": [
+    0.4927997589111328,
+    0.48164987564086914,
+    0.9764000177383423
+   ]
+  },
+  "Peripherals": {
+   "slots": [
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Skin",
+    "Carbon",
+    "Enamel"
+   ],
+   "tris": 15025,
+   "size": [
+    0.4843099117279053,
+    0.4852259159088135,
+    0.04397106170654297
+   ]
+  },
+  "TradingPC": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Skin",
+    "Dark",
+    "Cyan",
+    "Lit",
+    "Panel",
+    "Carbon"
+   ],
+   "tris": 7445,
+   "size": [
+    0.4927997589111328,
+    0.48164987564086914,
+    0.9764000177383423
+   ]
+  },
+  "ColdLetters": {
+   "slots": [
+    "Steel",
+    "Seal",
+    "Metal",
+    "Petrol",
+    "Paper",
+    "Rust",
+    "Enamel"
+   ],
+   "tris": 2368,
+   "size": [
+    0.6929999589920044,
+    0.7269999980926514,
+    1.7009999752044678
+   ]
+  },
+  "PorchLamp": {
+   "slots": [
+    "Steel",
+    "Metal",
+    "Warm"
+   ],
+   "tris": 1660,
+   "size": [
+    0.34506940841674805,
+    0.2941388189792633,
+    0.4009999930858612
+   ]
+  },
+  "Down": {
+   "slots": [
+    "Metal",
+    "Timber",
+    "Thread",
+    "Pillow",
+    "Petrol",
+    "Cove"
+   ],
+   "tris": 55340,
+   "size": [
+    0.23400002717971802,
+    2.0269999504089355,
+    0.8989999890327454
+   ]
+  }
+ },
+ "palette": {
+  "Twill": [
+   0.4761772653974402,
+   0.39929329990267437,
+   0.29321614913237454
+  ],
+  "Steel": [
+   0.03287591694838383,
+   0.04943345755590796,
+   0.07805658995810189
+  ],
+  "Seal": [
+   0.002262953160706434,
+   0.005028203456855535,
+   0.014310519374884064
+  ],
+  "Glass": [
+   0.05818717747368544,
+   0.12198571316961948,
+   0.2195197180748679
+  ],
+  "Glaze": [
+   0.012663720031582098,
+   0.03423020656508195,
+   0.07805658995810189
+  ],
+  "Metal": [
+   0.5113978188848795,
+   0.25084023643640047,
+   0.08919350686224782
+  ],
+  "Stone": [
+   0.09151835299891949,
+   0.08919350686224782,
+   0.13035227805624436
+  ],
+  "Timber": [
+   0.1904628788224093,
+   0.05818717747368544,
+   0.026548682828472916
+  ],
+  "Linen": [
+   0.7299188933520705,
+   0.6455552724449345,
+   0.49361620131107364
+  ],
+  "Thread": [
+   0.5113978188848795,
+   0.2976526404492112,
+   0.11926401300504741
+  ],
+  "Rug": [
+   0.1668722718907655,
+   0.04777575355617064,
+   0.04777575355617064
+  ],
+  "Pot": [
+   0.2631747163984916,
+   0.4704402453042184,
+   0.37867625092984036
+  ],
+  "Tea": [
+   0.37867625092984036,
+   0.37361502464620194,
+   0.05637409755197975
+  ],
+  "Pillow": [
+   0.39408312608282897,
+   0.0697270844425988,
+   0.051122050056493396
+  ],
+  "Petrol": [
+   0.016988052089250045,
+   0.1247409453870513,
+   0.1332085131842997
+  ],
+  "Leaf": [
+   0.03561436968491877,
+   0.1247409453870513,
+   0.06190747560545576
+  ],
+  "Tip": [
+   0.08919350686224782,
+   0.24680041960155044,
+   0.09151835299891949
+  ],
+  "Paper": [
+   0.8199637053235279,
+   0.5859729839496614,
+   0.31118049905798434
+  ],
+  "Rust": [
+   0.25084023643640047,
+   0.05637409755197975,
+   0.025371276904734584
+  ],
+  "Skin": [
+   0.06381487094867724,
+   0.09868919754109445,
+   0.11926401300504741
+  ],
+  "Dark": [
+   0.004116177093282753,
+   0.00775102739766061,
+   0.01991783843878572
+  ],
+  "Glow": [
+   1.0,
+   0.49361620131107364,
+   0.12198571316961948
+  ],
+  "Gold": [
+   1.0,
+   0.30212549635885283,
+   0.07805658995810189
+  ],
+  "Cyan": [
+   0.016988052089250045,
+   0.744530171266715,
+   0.9573695761995268
+  ],
+  "Rose": [
+   1.0,
+   0.03561436968491877,
+   0.20835965596076741
+  ],
+  "Blue": [
+   0.04777575355617064,
+   0.19751643144034023,
+   1.0
+  ],
+  "Warm": [
+   1.0,
+   0.598941789493296,
+   0.28445206156002445
+  ],
+  "Ice": [
+   0.5113978188848795,
+   0.8045591138945669,
+   1.0
+  ],
+  "Lit": [
+   0.173439036332135,
+   0.3157627437363971,
+   0.5731588750675233
+  ],
+  "Dim": [
+   0.017936433339950233,
+   0.03423020656508195,
+   0.08464151072542946
+  ],
+  "Panel": [
+   0.0055217448502396585,
+   0.026548682828472916,
+   0.06381487094867724
+  ],
+  "Rain": [
+   0.2801243652610849,
+   0.5924380303208466,
+   0.8671355375209048
+  ],
+  "Wet": [
+   0.028991186547107816,
+   0.05459227728176034,
+   0.08919350686224782
+  ],
+  "Sky": [
+   0.002585825596234168,
+   0.010397802292555288,
+   0.04145189161146246
+  ],
+  "Aloe": [
+   0.08919350686224782,
+   0.20471011883667684,
+   0.026548682828472916
+  ],
+  "Foliage": [
+   0.03287591694838383,
+   0.13609854973720245,
+   0.030256518852388652
+  ],
+  "Clay": [
+   0.3157627437363971,
+   0.13035227805624436,
+   0.05818717747368544
+  ],
+  "Lens": [
+   0.17677432164090326,
+   0.24680041960155044,
+   0.3157627437363971
+  ],
+  "AlloyFace": [
+   0.25084023643640047,
+   0.24279635325400195,
+   0.20835965596076741
+  ],
+  "Carbon": [
+   0.02422294206753424,
+   0.025371276904734584,
+   0.02422294206753424
+  ],
+  "Porous": [
+   0.00455975492252602,
+   0.006040593654849813,
+   0.005028203456855535
+  ],
+  "Station": [
+   0.0016869153167892836,
+   0.016988052089250045,
+   0.02422294206753424
+  ],
+  "Concrete": [
+   0.19397216704809314,
+   0.1904628788224093,
+   0.18014428915439032
+  ],
+  "Enamel": [
+   0.38891025653905886,
+   0.4368127538003594,
+   0.35374090009662945
+  ],
+  "Brick": [
+   0.18698850875884424,
+   0.04145189161146246,
+   0.023103556157921437
+  ],
+  "Scope": [
+   0.011126082368383245,
+   0.28445206156002445,
+   0.3066347662031576
+  ],
+  "Steam": [
+   0.29321614913237454,
+   0.3157627437363971,
+   0.3250369625210763
+  ],
+  "Ad": [
+   0.40982573843632336,
+   0.40982573843632336,
+   0.505432468828216
+  ],
+  "Muslin": [
+   0.3250369625210763,
+   0.22331040834112742,
+   0.10871114997903854
+  ]
+ }
+}

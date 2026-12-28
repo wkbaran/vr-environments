@@ -63,3 +63,9 @@ Desktop.ini
 /Solenne/Content/PrivateLinen/
 /Solenne/Content/CitySampleBuildings/
 /Solenne/Content/CyberpunkUrbanEssentials/
+
+# Optional licensed extras in the local Undercroft edition
+/Undercroft/Content/PrivateLinen/
+/Undercroft/Content/BenchTableProps/
+/Undercroft/Content/CyberpunkUrbanEssentials/
+/Undercroft/Content/CitySampleBuildings/
