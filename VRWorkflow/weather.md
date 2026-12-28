@@ -48,3 +48,7 @@ Use one clock and several response times. Compare two fixed views a few seconds 
 - Review a quiet interval, a strong gust, a transition and a full loop. Look for recurring streaks, identical panes, abrupt fog edges and motion synchronized across unrelated layers. Check the same views at the target headset rate with rain on and off.
 
 See also [water](water.md), [interior lighting](interiors.md) and [performance checks](performance.md).
+
+## Rain on thick glass
+
+Apply water to the exposed face only. On a two-sided pane, two overlapping droplet masks can turn the center of a drop opaque. Leave a transparent core, concentrate the highlight on one rim and limit distortion to the wet profile. Fade detail smaller than a pixel. Check a bright sign and open sky up close, then return to the seated view. Compare dry, partial and full rain from the same camera. Check both eyes and frame time before increasing refraction.

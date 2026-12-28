@@ -1,0 +1,359 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "sources": [
+    {
+      "id": "brass_vase_02",
+      "name": "Brass Vase 02",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "url": "https://polyhaven.com/a/brass_vase_02",
+      "files": [
+        {
+          "file": "brass_vase_02_Diffuse.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/brass_vase_02/brass_vase_02_diff_4k.jpg",
+          "sha256": "d3c954026e676c95f5de77a340846cf61b84f9feae7c321780621442e887a856",
+          "bytes": 7797973,
+          "destination": "Art/Maps/T_Bronze_C.jpg"
+        },
+        {
+          "file": "brass_vase_02_Rough.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_vase_02/brass_vase_02_rough_2k.jpg",
+          "sha256": "df28445bf5f2592f5b24c8881480f539b02e03c623153d609a9cf2bc299ad1dc",
+          "bytes": 1635758,
+          "destination": "Art/Maps/T_Bronze_R.jpg"
+        },
+        {
+          "file": "brass_vase_02_nor_gl.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_vase_02/brass_vase_02_nor_gl_2k.jpg",
+          "sha256": "ec870392e17851903c9a8f13845df884f5b1902e033ce5d26c7922be3d981dec",
+          "bytes": 1565094
+        },
+        {
+          "file": "brass_vase_02.gltf",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/brass_vase_02/brass_vase_02_2k.gltf",
+          "sha256": "89396aa8442dbc809d36e179c1492e7529f9c41fa0f175fc70c7d206bc2ebd86",
+          "bytes": 2672
+        },
+        {
+          "file": "brass_vase_02.bin",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_vase_02/brass_vase_02.bin",
+          "sha256": "9b922c73a5bc3012f904f6236fecf99ac5e9c71e0645dab0fdad5943cdf2ae35",
+          "bytes": 164508
+        },
+        {
+          "file": "textures/brass_vase_02_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_vase_02/brass_vase_02_diff_2k.jpg",
+          "sha256": "3d0795cad3223f7e4a00dd4f564ff78eb24f90e292a9c8657ac0e09e9014e410",
+          "bytes": 2252897
+        },
+        {
+          "file": "textures/brass_vase_02_arm_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_vase_02/brass_vase_02_arm_2k.jpg",
+          "sha256": "868976c805a76126ccd0ab3a3a11eb32dd0fcbfab685b690f142ed834fa846cc",
+          "bytes": 1920125
+        },
+        {
+          "file": "textures/brass_vase_02_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_vase_02/brass_vase_02_nor_gl_2k.jpg",
+          "sha256": "ec870392e17851903c9a8f13845df884f5b1902e033ce5d26c7922be3d981dec",
+          "bytes": 1565094,
+          "destination": "Art/Maps/T_Bronze_N.jpg"
+        }
+      ]
+    },
+    {
+      "id": "ceramic_vase_02",
+      "name": "Ceramic Vase 02",
+      "authors": {
+        "James Ray Cock": "All"
+      },
+      "url": "https://polyhaven.com/a/ceramic_vase_02",
+      "files": [
+        {
+          "file": "ceramic_vase_02_Diffuse.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/ceramic_vase_02/ceramic_vase_02_diff_4k.jpg",
+          "sha256": "5c22bd45cf7302cc148ecb3f2097882d4e9c7a427da7687c0525b8af5bdf35af",
+          "bytes": 1305070,
+          "destination": "Art/Maps/T_Porcelain_C.jpg"
+        },
+        {
+          "file": "ceramic_vase_02_Rough.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_vase_02/ceramic_vase_02_rough_2k.jpg",
+          "sha256": "f20dbcf1d1958b65ce4a969e07208ec0cf022fa9a7b5ac2e64830323b32fb558",
+          "bytes": 666816
+        },
+        {
+          "file": "ceramic_vase_02_nor_gl.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_vase_02/ceramic_vase_02_nor_gl_2k.jpg",
+          "sha256": "5a47333a3141f292d5d0847bb59b6144cb02a6abe6ccaeee381e483616acbc6a",
+          "bytes": 798697
+        },
+        {
+          "file": "ceramic_vase_02.gltf",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/ceramic_vase_02/ceramic_vase_02_2k.gltf",
+          "sha256": "a9ceea3a2fd13b35919c9e7854ac1d71704734741fdf83a4bd846b33a13ea959",
+          "bytes": 2716
+        },
+        {
+          "file": "textures/ceramic_vase_02_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_vase_02/ceramic_vase_02_nor_gl_2k.jpg",
+          "sha256": "5a47333a3141f292d5d0847bb59b6144cb02a6abe6ccaeee381e483616acbc6a",
+          "bytes": 798697,
+          "destination": "Art/Maps/T_Porcelain_N.jpg"
+        },
+        {
+          "file": "textures/ceramic_vase_02_rough_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_vase_02/ceramic_vase_02_rough_2k.jpg",
+          "sha256": "f20dbcf1d1958b65ce4a969e07208ec0cf022fa9a7b5ac2e64830323b32fb558",
+          "bytes": 666816,
+          "destination": "Art/Maps/T_Porcelain_R.jpg"
+        },
+        {
+          "file": "textures/ceramic_vase_02_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_vase_02/ceramic_vase_02_diff_2k.jpg",
+          "sha256": "ae92b846c8ecf1933f55068920ed1f35930f075191ec33eab19068cd92e2c2cb",
+          "bytes": 364783
+        },
+        {
+          "file": "ceramic_vase_02.bin",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/ceramic_vase_02/ceramic_vase_02.bin",
+          "sha256": "b8e13a9fc140b563526afd11bb233d3a838f03abc779824504d89186dfaacd3a",
+          "bytes": 293776
+        }
+      ]
+    },
+    {
+      "id": "throw_pillows_01",
+      "name": "Throw Pillows 01",
+      "authors": {
+        "Serhii Khromov": "All"
+      },
+      "url": "https://polyhaven.com/a/throw_pillows_01",
+      "files": [
+        {
+          "file": "throw_pillows_01_Diffuse.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/throw_pillows_01/throw_pillows_01_diff_4k.jpg",
+          "sha256": "1a434ff45c70c8759361ff50dbe65acb95d141219c6005017ab9822ce16ec28b",
+          "bytes": 3039759,
+          "destination": "Art/Maps/T_Kilim_C.jpg"
+        },
+        {
+          "file": "throw_pillows_01_Rough.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/throw_pillows_01/throw_pillows_01_rough_2k.jpg",
+          "sha256": "d3e1956bfedf62d50b527bdfcfd053aabf674f4d6df931a2d8b87e554fe8b24f",
+          "bytes": 1275948
+        },
+        {
+          "file": "throw_pillows_01_nor_gl.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/throw_pillows_01/throw_pillows_01_nor_gl_2k.jpg",
+          "sha256": "970d77b8ff6bca0d9482cd10d36d942ca1a26a61768103b6379986e66071902a",
+          "bytes": 2134240
+        },
+        {
+          "file": "throw_pillows_01.gltf",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/throw_pillows_01/throw_pillows_01_2k.gltf",
+          "sha256": "3869830ba5fb524efc0d2dbc6fb3d01162fa06fc70c367b50594ccf8b15a61f1",
+          "bytes": 4548
+        },
+        {
+          "file": "textures/throw_pillows_01_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/throw_pillows_01/throw_pillows_01_nor_gl_2k.jpg",
+          "sha256": "970d77b8ff6bca0d9482cd10d36d942ca1a26a61768103b6379986e66071902a",
+          "bytes": 2134240,
+          "destination": "Art/Maps/T_Kilim_N.jpg"
+        },
+        {
+          "file": "textures/throw_pillows_01_rough_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/throw_pillows_01/throw_pillows_01_rough_2k.jpg",
+          "sha256": "d3e1956bfedf62d50b527bdfcfd053aabf674f4d6df931a2d8b87e554fe8b24f",
+          "bytes": 1275948,
+          "destination": "Art/Maps/T_Kilim_R.jpg"
+        },
+        {
+          "file": "throw_pillows_01.bin",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/throw_pillows_01/throw_pillows_01.bin",
+          "sha256": "cac134c38612894a301d265a0b2ad4ddbe57d15d7473d57592c397d445366476",
+          "bytes": 146012
+        },
+        {
+          "file": "textures/throw_pillows_01_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/throw_pillows_01/throw_pillows_01_diff_2k.jpg",
+          "sha256": "119dc2fa364113e862fd09805bf70fc24e96119f0cefd8ecf32d18ac3dbfb831",
+          "bytes": 898774
+        }
+      ]
+    },
+    {
+      "id": "potted_plant_01",
+      "name": "Potted Plant 01",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "url": "https://polyhaven.com/a/potted_plant_01",
+      "files": [
+        {
+          "file": "potted_plant_01.gltf",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_01/potted_plant_01_2k.gltf",
+          "sha256": "41357028b8a7861c596cadc51c8793448c18c42e8d84d834ebe7993b5b30c924",
+          "bytes": 7969
+        },
+        {
+          "file": "textures/potted_plant_01_pot_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_pot_diff_2k.jpg",
+          "sha256": "5c85fa6020e1b5a84ea1e6da84261e4fb6f0a94bf48cd6d56fa603de234336fa",
+          "bytes": 745276,
+          "destination": "Art/Maps/T_Clay_C.jpg"
+        },
+        {
+          "file": "textures/potted_plant_01_leaves_rough_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_leaves_rough_2k.jpg",
+          "sha256": "77c990375720dcdfd801592c9f0546bc5a2ec99a825879945225080ba291d694",
+          "bytes": 348164,
+          "destination": "Art/Maps/T_Foliage_R.jpg"
+        },
+        {
+          "file": "potted_plant_01.bin",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_01/potted_plant_01.bin",
+          "sha256": "a8dd1f7ce75f50dc25bbedc20809da02ee4193815c155b883a329925fa5548f7",
+          "bytes": 5345188
+        },
+        {
+          "file": "textures/potted_plant_01_leaves_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_leaves_diff_2k.jpg",
+          "sha256": "6ff5a44117b77a0ad570a333aea71f04ee735ed9cab9668936f8775da1614c6b",
+          "bytes": 400273,
+          "destination": "Art/Maps/T_Foliage_C.jpg"
+        },
+        {
+          "file": "textures/potted_plant_01_pot_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_pot_nor_gl_2k.jpg",
+          "sha256": "22792283d310a057553e7428739be073720a492c2a288440ab690124462de1e3",
+          "bytes": 827724,
+          "destination": "Art/Maps/T_Clay_N.jpg"
+        },
+        {
+          "file": "textures/potted_plant_01_leaves_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_leaves_nor_gl_2k.jpg",
+          "sha256": "8cde55f644e9092bcaa7976b005c6df1b452714f1e1c57ede8abb8b7c8bb4a1a",
+          "bytes": 764246,
+          "destination": "Art/Maps/T_Foliage_N.jpg"
+        },
+        {
+          "file": "textures/potted_plant_01_pot_rough_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_pot_rough_2k.jpg",
+          "sha256": "95154a5693f70802d36691cc284e378e173c56d416506c187725c08a96260503",
+          "bytes": 610864,
+          "destination": "Art/Maps/T_Clay_R.jpg"
+        },
+        {
+          "file": "textures/leaves_alpha.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_01/potted_plant_01_leaves_alpha_2k.jpg",
+          "sha256": "9da11c2ddcee52d397f68968d0b66ea13d60bdff3fdf9bb8d96cf6c309c47933",
+          "bytes": 181388,
+          "destination": "Art/Maps/T_Foliage_A.jpg"
+        }
+      ]
+    },
+    {
+      "id": "potted_plant_04",
+      "name": "Potted Plant 04",
+      "authors": {
+        "James Ray Cock": "All"
+      },
+      "url": "https://polyhaven.com/a/potted_plant_04",
+      "files": [
+        {
+          "file": "potted_plant_04.gltf",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_04/potted_plant_04_2k.gltf",
+          "sha256": "3f9502718be285a6614622774a6b19fd9014e2d5e05e6a08f822321dd157e6d5",
+          "bytes": 7081
+        },
+        {
+          "file": "textures/potted_plant_04_diff_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_04/potted_plant_04_diff_2k.jpg",
+          "sha256": "088004de42f405aaa5e14b22f9376e066d3b1ba58e957ad7a67a14697f086bcf",
+          "bytes": 1804144,
+          "destination": "Art/Maps/T_Aloe_C.jpg"
+        },
+        {
+          "file": "potted_plant_04.bin",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin",
+          "sha256": "158c1d27503d4845eb3573f00c01ae3f4f77f1d6ca8754c67bf1762745946f7f",
+          "bytes": 241800
+        },
+        {
+          "file": "textures/potted_plant_04_nor_gl_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_04/potted_plant_04_nor_gl_2k.jpg",
+          "sha256": "d4ba8dce3a46ab10bf95cf643838222f50778c718fe16acf0f95cba9b599b8a7",
+          "bytes": 2723926,
+          "destination": "Art/Maps/T_Aloe_N.jpg"
+        },
+        {
+          "file": "textures/potted_plant_04_arm_2k.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_04/potted_plant_04_arm_2k.jpg",
+          "sha256": "95fed5f61ce04485b9233f81459fa4f2c7e51ed93a96f8e4470a0db75ce16288",
+          "bytes": 1480527,
+          "destination": "Art/Maps/T_Aloe_R.jpg"
+        }
+      ]
+    },
+    {
+      "id": "white_marble",
+      "name": "White Marble",
+      "authors": {
+        "Dario Barresi": "All"
+      },
+      "url": "https://polyhaven.com/a/white_marble",
+      "files": [
+        {
+          "file": "white_marble_Diffuse.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/white_marble/white_marble_diff_4k.jpg",
+          "sha256": "74a9b3bf071c45169ef4a176d682cb41fc7074fbcaa188c92e336a8d1340719b",
+          "bytes": 6466055,
+          "destination": "Art/Maps/T_Calacatta_C.jpg"
+        },
+        {
+          "file": "white_marble_Rough.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_marble/white_marble_rough_2k.jpg",
+          "sha256": "5cbe900a2269921d8f7cdee135a66090d09ab789ed7bb25c987654981e3b2dbd",
+          "bytes": 906472,
+          "destination": "Art/Maps/T_Calacatta_R.jpg"
+        }
+      ]
+    },
+    {
+      "id": "wool_boucle",
+      "name": "Wool Boucle",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "url": "https://polyhaven.com/a/wool_boucle",
+      "files": [
+        {
+          "file": "wool_boucle_Diffuse.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/wool_boucle/wool_boucle_diff_4k.jpg",
+          "sha256": "ca604f99e27916d6789ef8a22112cdc636d9026fa330833489e26ab31924b688",
+          "bytes": 16779865,
+          "destination": "Art/Maps/T_Boucle_C.jpg"
+        },
+        {
+          "file": "wool_boucle_Rough.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wool_boucle/wool_boucle_rough_2k.jpg",
+          "sha256": "3b7e40007d85d78b3ad572708388bd7cbd9e7b07f5f91bdac85654614d4aa7ee",
+          "bytes": 5122703,
+          "destination": "Art/Maps/T_Boucle_R.jpg"
+        },
+        {
+          "file": "wool_boucle_nor_gl.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wool_boucle/wool_boucle_nor_gl_2k.jpg",
+          "sha256": "ec411e071e64cc84f83f51e12a74922c4a3429d07f4cad7387141a05fcc4a9e7",
+          "bytes": 4679310,
+          "destination": "Art/Maps/T_Boucle_N.jpg"
+        }
+      ]
+    }
+  ]
+}

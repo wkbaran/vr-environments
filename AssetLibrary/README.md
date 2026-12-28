@@ -1,6 +1,8 @@
 # Shared source assets
 
-The [catalog](catalog.json) identifies the source files behind the five worlds. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
+[Meridian](Meridian/README.md) contains the reusable Solenne mesh library. Its Blender file and manifest can be checked independently of the texture catalog below.
+
+The [catalog](catalog.json) identifies the source files used across the environments. It pins each set to a version, records its license and import settings, and maps it to the worlds that use it. Each Unreal project still owns its imported packages. You can [open a world](../README.md#download-one-environment) without building the cache.
 
 | Set | Used by | Source size | Key |
 | --- | --- | --- | --- |

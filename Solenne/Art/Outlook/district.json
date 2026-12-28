@@ -1,0 +1,50 @@
+{
+ "Boulevard": {
+  "slots": [
+   "Cyan",
+   "Rose",
+   "Bays",
+   "Edge",
+   "Violet",
+   "Jade",
+   "Dawn",
+   "Orchid",
+   "Azure",
+   "Amethyst",
+   "Ribbon"
+  ],
+  "tris": 89452,
+  "size": [
+   1326.600341796875,
+   3778.7744140625,
+   553.9775390625
+  ]
+ },
+ "Marquee": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Warm",
+   "Lit",
+   "Dim",
+   "LED",
+   "Edge",
+   "HazeA",
+   "HazeB",
+   "HazeC",
+   "HazeD",
+   "Violet",
+   "Jade",
+   "Snow",
+   "Dawn",
+   "Azure",
+   "Ribbon"
+  ],
+  "tris": 27459,
+  "size": [
+   689.3646850585938,
+   2049.99169921875,
+   449.62249755859375
+  ]
+ }
+}

@@ -14,11 +14,15 @@ Keep the last working release until its replacement passes review. Use a separat
 - Inspect both pak and IoStore inventories, for example with `UnrealPak.exe "<container>.utoc" -List` on UE 5.9. Check the startup map and walk its dependencies. Explicitly check assets loaded by name such as input actions, controllers, menu materials, sounds and effect data. Test local runtime paths without access to donor projects.
 - Verify executable, libraries, Engine/Config staging marker, internationalization data and content containers as a set. Compare installed files with the archive by relative path, size and hash. Check for stale files mixed into the destination.
 
+## Projects with restricted sources
+
+Build the licensed local edition from a saved snapshot first. For Git, generate a second map in an independent copy with the restricted imports absent. Rebuild materials that refer to pack textures, including room captures and grunge masks. Replace missing furnishings and rebuild map-bound sequences together. Removing the asset folders alone leaves broken references. Open the export from a fresh checkout and compare a seated view. Label screenshots by edition.
+
 ## Test the installed build
 
 1. Launch the installed bootstrap executable from the intended working directory with the project's VR and RHI arguments, e.g. `-vr -dx12` for a DX12 VR build. Avoid competing SteamVR clients. Check the actual map, seat, sound, controls and preset. Preserve global runtime settings.
 2. Report separately whether the process started, rendered a frame and delivered a stable stereo session. A headless smoke test, timed wait or editor-only camera tour cannot prove Shipping rendered. Check the target's build guards. Repeat the [headset review](performance.md#what-to-look-for-through-the-lenses) and settings persistence in the package when available. Document any pending physical checks.
-3. For the requested desktop launcher, use a distinct name, stable icon, absolute installed target, working directory and verified arguments. Resolve the actual Desktop and inspect the saved shortcut. If it is OneDrive-managed, create the shortcut beside the release instead and report its location. Preserve the prior launcher until the replacement is verified.
+3. For the requested desktop launcher, use a distinct name, stable icon, absolute installed target, working directory and verified arguments. Resolve the actual Desktop and inspect the saved shortcut. If it is OneDrive-managed, keep the launcher beside the release. Where the local shared Desktop is writable and appropriate, a copy there also appears on the Windows desktop. Never write to the synced folder. Preserve the prior launcher until the replacement is verified.
 
 ## Troubleshoot only the failing stage
 
@@ -29,6 +33,10 @@ Keep the last working release until its replacement passes review. Use a separat
 | Zen is unavailable | For an intentional file-based cook, test `-SkipZenStore` in additional cooker options and `-NoZenAutoLaunch` on BuildCookRun with a writable local cache. Verify the actual cook output. |
 | Access denied writing `StagedBuild_<Project>.ini` | Check Engine/Intermediate/Build/BuildCookRun. Use writable matching staging tools. Preserve the completed cook and any Zen data. Reuse `-skipbuild` or `-skipcook` only after checking revision, platform, configuration and outputs match. |
 | Package exits on startup | Check dependencies and the selected ICU preset. A writable engine copy must retain the preset directory. An English source tree may use `Internationalization/English/icudt78l` and stage `Internationalization/icudt78l`. Verify the actual engine version and pak. |
+
+### Check for false passes in automated captures
+
+A fast frame-count test can finish with a working menu over a black world. Save a known camera view, check scene pixels outside the menu and exercise a visible control at several values. For a repeat, isolate the user settings and cap the desktop test frame rate to allow time for startup. Keep that limit out of the VR preset. Prefer a scene-ready condition with a timeout for new tests. Record startup flags and distinguish a capped review from a headset performance measurement.
 
 ## Document and publish within scope
 

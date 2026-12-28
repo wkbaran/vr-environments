@@ -2,7 +2,7 @@
 
 # VR Environments
 
-**A rainy rooftop, a perch above the surf, a lounge above the clouds, a forest retreat and a ravine apartment.**
+**A rainy rooftop, a perch above the surf, a lounge above the clouds, a forest retreat, a ravine apartment and a city suite on floor 68.**
 
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.8_%C2%B7_5.9-31333B?logo=unrealengine&logoColor=white)
 ![OpenXR](https://img.shields.io/badge/VR-OpenXR-137D85)
@@ -25,6 +25,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | [<img src="docs/images/Xpedition.png" alt="Xpedition’s ivory cabin, sofas and reflecting pool overlooking the clouds" width="480">](docs/images/Xpedition.png)<br>**Xpedition** | [<img src="https://i.ytimg.com/vi/WjY0s0ALnRU/maxres2.jpg" alt="A spacecraft lounge and reflecting pool above the clouds" width="480">](https://www.youtube.com/watch?v=WjY0s0ALnRU)<br>[▶ Stasis](https://www.youtube.com/watch?v=WjY0s0ALnRU) |
 | [<img src="docs/images/Amayadori.png" alt="A quilted daybed and celadon tea set facing a window seat and rain in the cedars" width="480">](docs/images/Amayadori.png)<br>**Amayadori** | [<img src="https://i.ytimg.com/vi/PxA1NnGunMY/maxresdefault.jpg" alt="A lamp beside a forest window in the original video" width="480">](https://www.youtube.com/watch?v=PxA1NnGunMY)<br>[Cozy Bedroom Ambience for Night time Relaxation](https://www.youtube.com/watch?v=PxA1NnGunMY) |
 | [<img src="docs/images/Verdant.png" alt="A passenger airship crossing the ravine between garden towers and a waterfall, seen from the daybed" width="480">](docs/images/Verdant.png)<br>**Verdant** · [Airship detail](docs/images/VerdantFerry.png) | [<img src="https://i.ytimg.com/vi/wBDbar0uGXY/hqdefault.jpg" alt="VantaBliss’s rainy solarpunk bedroom overlooking a tropical city" width="480">](https://www.youtube.com/watch?v=wBDbar0uGXY)<br>[Cozy Solarpunk Bedroom Ambience by VantaBliss](https://www.youtube.com/watch?v=wBDbar0uGXY) |
+| [<img src="docs/images/Solenne.png" alt="Solenne with the illuminated pine, tea table and wet skyline" width="480">](docs/images/Solenne.png)<br>**Solenne** · [Daybed](docs/images/SolenneDaybed.png) | [<img src="https://i.ytimg.com/vi/v2NjCGVxA8I/hqdefault.jpg" alt="One of the four city apartment references" width="480">](https://www.youtube.com/watch?v=v2NjCGVxA8I)<br>[All four references](Solenne/README.md) |
 
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
@@ -36,6 +37,8 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 
 **[Verdant](Verdant/README.md)** overlooks a tropical ravine from a glass corner. From the daybed, watch a three-deck airship pass between garden towers as waterfalls descend into the mist.
 
+**[Solenne](Solenne/README.md)** looks across a residential district toward the city center. Watch aircraft pass below the glass, follow the rain on the weather console or settle in beside the listening shelf. The gallery shows the enhanced local edition. The public project uses the included pillows and procedural room interiors.
+
 | Environment | Unreal Engine | Project | Editor map |
 | --- | --- | --- | --- |
 | Rain City | 5.8 | `RainCity/AmbientRetreat.uproject` | `L_RainCity_V2` |
@@ -43,6 +46,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
 | Amayadori | 5.9 | `Amayadori/Amayadori.uproject` | `L_Amayadori` |
 | Verdant | 5.9 | `Verdant/Verdant.uproject` | `L_Verdant` |
+| Solenne | 5.9 | `Solenne/Solenne.uproject` | `L_Solenne` |
 
 ## Getting started
 
@@ -50,7 +54,7 @@ Each world opens independently on Windows. Install the matching Unreal Engine ve
 
 ### Download one environment
 
-For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, or `Verdant`. Use the folder name exactly as shown.
+For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, `Verdant` or `Solenne`. Use the folder name exactly as shown.
 
 ```powershell
 git lfs install
@@ -84,7 +88,7 @@ git lfs pull
 
 ### Open the environment
 
-1. Open the project with the engine version in the table. Allow Unreal to build the native movement plugin (`VerdantRoom` in Verdant, `AmayaRoom` in Amayadori, `TerraceMotion` in the other worlds) and finish compiling shaders.
+1. Open the project with the engine version in the table. Allow Unreal to build the native movement plugin (`SolenneRoom` in Solenne, `VerdantRoom` in Verdant, `AmayaRoom` in Amayadori, `TerraceMotion` in the other worlds) and finish compiling shaders.
 2. Check that the editor opens the map listed for your environment.
 3. Choose **Play** for a desktop preview. For **VR Preview**, start SteamVR with the headset connected and SteamVR selected as the OpenXR runtime. Run one environment at a time.
 
@@ -103,6 +107,8 @@ The controller layout uses the original Vive wands. Close the settings panel bef
 | Adjust settings | Point and squeeze the trigger | Arrows and Enter |
 
 In Amayadori, drag **Rain intensity** from 0% to 100% in 5% steps. **R** pauses the rain and restores the last nonzero intensity. The sound sliders keep their own levels. With the menu closed, squeeze a Vive trigger to pick up a pillow.
+
+In Solenne, use **1** through **4** to change seats, **F** to recenter, **P** to reset the loose pillows and **M** for weather and sound. VR starts in teleport mode.
 
 In Verdant, use either Vive menu button or **M**. Drag the rain slider, use **R** to pause or resume, and use **1** through **4** to switch seats. VR starts in teleport mode.
 

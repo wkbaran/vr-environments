@@ -1,0 +1,8 @@
+{
+  "FileVersion": 3, "Version": 1, "VersionName": "1.0",
+  "FriendlyName": "Solenne Room",
+  "Description": "Settings, player controls and grounded movement for the Meridian apartment.",
+  "Category": "VR", "EnabledByDefault": true,
+  "Modules": [{"Name":"SolenneRoom","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"EnhancedInput","Enabled":true}]
+}

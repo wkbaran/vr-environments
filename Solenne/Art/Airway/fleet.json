@@ -1,0 +1,40 @@
+{
+  "meshes": {
+    "Cab": [
+      7060,
+      3.4384125603632314
+    ],
+    "Pearl": [
+      7060,
+      3.4384125603632314
+    ],
+    "Liner": [
+      4512,
+      5.617399548598856
+    ],
+    "Swift": [
+      2740,
+      2.9436536007787266
+    ]
+  },
+  "slots": [
+    "Hull",
+    "Coach",
+    "Glass",
+    "Cabin",
+    "Ice",
+    "Amber",
+    "Stop",
+    "Metal",
+    "Trim",
+    "Sign",
+    "Fan",
+    "Beacon",
+    "Wine",
+    "Jade",
+    "Pearl",
+    "Port",
+    "Starboard",
+    "Copper"
+  ]
+}

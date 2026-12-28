@@ -1,0 +1,2599 @@
+{
+ "Spire0": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 776,
+  "size": [
+   15.289999961853027,
+   20.25,
+   223.18475341796875
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire0.fbx"
+ },
+ "Spire1": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Cyan",
+   "Rose",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 788,
+  "size": [
+   20.290000915527344,
+   25.25,
+   255.89300537109375
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire1.fbx"
+ },
+ "Spire2": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Rose",
+   "Blue",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 872,
+  "size": [
+   26.290000915527344,
+   15.25,
+   294.4233093261719
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire2.fbx"
+ },
+ "Spire3": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Gold",
+   "Cyan",
+   "Rose",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 872,
+  "size": [
+   17.290000915527344,
+   16.25,
+   323.482421875
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire3.fbx"
+ },
+ "Spire4": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 728,
+  "size": [
+   30.290000915527344,
+   24.25,
+   265.89825439453125
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire4.fbx"
+ },
+ "Spire5": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Cyan",
+   "Rose",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 992,
+  "size": [
+   24.290000915527344,
+   32.25,
+   360.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Spire5.fbx"
+ },
+ "Gallery0": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Dark",
+   "Cyan",
+   "Dim"
+  ],
+  "tris": 768,
+  "size": [
+   3.0399999618530273,
+   10.005000114440918,
+   4.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Gallery0.fbx"
+ },
+ "Gallery1": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Dark",
+   "Rose",
+   "Lit",
+   "Dim"
+  ],
+  "tris": 756,
+  "size": [
+   3.0399999618530273,
+   10.005000114440918,
+   4.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Gallery1.fbx"
+ },
+ "Gallery2": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Gold",
+   "Warm",
+   "Dim"
+  ],
+  "tris": 732,
+  "size": [
+   3.0399999618530273,
+   10.005000114440918,
+   4.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Gallery2.fbx"
+ },
+ "Viaduct": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Ice"
+  ],
+  "tris": 204,
+  "size": [
+   4.0,
+   24.0,
+   1.0199999809265137
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Viaduct.fbx"
+ },
+ "Carriage": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Cyan",
+   "Rose",
+   "Warm",
+   "Ice",
+   "Lit"
+  ],
+  "tris": 7848,
+  "size": [
+   3.3399999141693115,
+   17.15999984741211,
+   3.049999952316284
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Carriage.fbx"
+ },
+ "SignRose": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Rose"
+  ],
+  "tris": 944,
+  "size": [
+   3.431999921798706,
+   3.680000066757202,
+   9.600000381469727
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_SignRose.fbx"
+ },
+ "SignCyan": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Cyan"
+  ],
+  "tris": 804,
+  "size": [
+   3.431999921798706,
+   3.680000066757202,
+   9.600000381469727
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_SignCyan.fbx"
+ },
+ "SunGold": {
+  "slots": [
+   "Seal",
+   "Gold",
+   "Ice"
+  ],
+  "tris": 276,
+  "size": [
+   0.6949999928474426,
+   6.199999809265137,
+   12.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_SunGold.fbx"
+ },
+ "SunBlue": {
+  "slots": [
+   "Seal",
+   "Blue",
+   "Ice"
+  ],
+  "tris": 276,
+  "size": [
+   0.6949999928474426,
+   6.199999809265137,
+   12.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_SunBlue.fbx"
+ },
+ "SunRose": {
+  "slots": [
+   "Seal",
+   "Rose",
+   "Ice"
+  ],
+  "tris": 276,
+  "size": [
+   0.6949999928474426,
+   6.199999809265137,
+   12.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_SunRose.fbx"
+ },
+ "Celadon": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Pot",
+   "Tea"
+  ],
+  "tris": 11652,
+  "size": [
+   0.38999998569488525,
+   0.38999995589256287,
+   0.15083259344100952
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Celadon.fbx"
+ },
+ "Daybed": {
+  "slots": [
+   "Twill",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Linen",
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 42764,
+  "size": [
+   0.8206000328063965,
+   1.9323999881744385,
+   0.9159040451049805
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Daybed.fbx"
+ },
+ "WindowSeat": {
+  "slots": [
+   "Twill",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Linen",
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 42208,
+  "size": [
+   0.8910000324249268,
+   1.812000036239624,
+   0.9159040451049805
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_WindowSeat.fbx"
+ },
+ "Chair": {
+  "slots": [
+   "Twill",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Linen",
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 35804,
+  "size": [
+   1.0509999990463257,
+   1.2519999742507935,
+   0.9159040451049805
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Chair.fbx"
+ },
+ "Pillow": {
+  "slots": [
+   "Pillow"
+  ],
+  "tris": 1516,
+  "size": [
+   0.36633551120758057,
+   0.5246418714523315,
+   0.1938953399658203
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Pillow.fbx"
+ },
+ "Table": {
+  "slots": [
+   "Metal",
+   "Stone",
+   "Timber"
+  ],
+  "tris": 1316,
+  "size": [
+   0.5600000023841858,
+   1.0800000429153442,
+   0.44449999928474426
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Table.fbx"
+ },
+ "Library": {
+  "slots": [
+   "Metal",
+   "Stone",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 14496,
+  "size": [
+   0.179749995470047,
+   0.3402000069618225,
+   0.2700898349285126
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Library.fbx"
+ },
+ "Notebook": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 1528,
+  "size": [
+   0.1599999964237213,
+   0.210999995470047,
+   0.12742090225219727
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Notebook.fbx"
+ },
+ "Lantern": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Glow"
+  ],
+  "tris": 10588,
+  "size": [
+   0.26678332686424255,
+   0.26280346512794495,
+   0.36399999260902405
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Lantern.fbx"
+ },
+ "BirdsNest": {
+  "slots": [
+   "Seal",
+   "Pot",
+   "Leaf",
+   "Tip"
+  ],
+  "tris": 14584,
+  "size": [
+   0.9079291820526123,
+   0.8688766360282898,
+   0.8994073271751404
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_BirdsNest.fbx"
+ },
+ "Console": {
+  "slots": [
+   "Steel",
+   "Gold",
+   "Cyan",
+   "Rose",
+   "Lit",
+   "Panel"
+  ],
+  "tris": 1176,
+  "size": [
+   0.05900000035762787,
+   0.6620000004768372,
+   0.41200000047683716
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Console.fbx"
+ },
+ "Keys": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Rust"
+  ],
+  "tris": 22892,
+  "size": [
+   0.1599999964237213,
+   0.4300000071525574,
+   0.02800000086426735
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Keys.fbx"
+ },
+ "Fan": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Skin"
+  ],
+  "tris": 5184,
+  "size": [
+   0.26500001549720764,
+   0.6200000047683716,
+   0.6399999856948853
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Fan.fbx"
+ },
+ "PipeRack": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 3132,
+  "size": [
+   0.1550000011920929,
+   0.3305000066757202,
+   2.9600000381469727
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_PipeRack.fbx"
+ },
+ "Loom": {
+  "slots": [
+   "Seal",
+   "Rust"
+  ],
+  "tris": 3696,
+  "size": [
+   0.2649123966693878,
+   3.0085058212280273,
+   0.5879844427108765
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Loom.fbx"
+ },
+ "Servers": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Gold",
+   "Cyan"
+  ],
+  "tris": 1740,
+  "size": [
+   0.39249998331069946,
+   0.5600000023841858,
+   0.27799999713897705
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Servers.fbx"
+ },
+ "Suite": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Stone",
+   "Timber",
+   "Thread",
+   "Rug",
+   "Glow"
+  ],
+  "tris": 24228,
+  "size": [
+   4.784999847412109,
+   5.206999778747559,
+   3.2220001220703125
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Suite.fbx"
+ },
+ "Reveal": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Cyan"
+  ],
+  "tris": 4780,
+  "size": [
+   1.587499976158142,
+   5.034999847412109,
+   3.061000108718872
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Reveal.fbx"
+ },
+ "Pane": {
+  "slots": [
+   "Glass"
+  ],
+  "tris": 24,
+  "size": [
+   1.4465000629425049,
+   4.913000106811523,
+   2.6019999980926514
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Pane.fbx"
+ },
+ "Squall": {
+  "slots": [
+   "Rain"
+  ],
+  "tris": 11600,
+  "size": [
+   16.727270126342773,
+   29.005266189575195,
+   16.135536193847656
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Squall.fbx"
+ },
+ "Pier": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Gold"
+  ],
+  "tris": 144,
+  "size": [
+   4.0,
+   2.4000000953674316,
+   74.0999984741211
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Pier.fbx"
+ },
+ "Balcony": {
+  "slots": [
+   "Steel",
+   "Rust",
+   "Skin",
+   "Cyan",
+   "Wet"
+  ],
+  "tris": 676,
+  "size": [
+   2.319999933242798,
+   4.949999809265137,
+   1.307671070098877
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Balcony.fbx"
+ },
+ "CapLamp": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Glow"
+  ],
+  "tris": 3424,
+  "size": [
+   0.36799997091293335,
+   0.36799997091293335,
+   0.4429999887943268
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_CapLamp.fbx"
+ },
+ "Shutter": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin"
+  ],
+  "tris": 3072,
+  "size": [
+   0.09000000357627869,
+   3.3980000019073486,
+   0.5490000247955322
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Shutter.fbx"
+ },
+ "Backdrop": {
+  "slots": [
+   "Sky"
+  ],
+  "tris": 12,
+  "size": [
+   1550.0,
+   1550.0,
+   1100.0
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Backdrop.fbx"
+ },
+ "Street": {
+  "slots": [
+   "Gold",
+   "Wet"
+  ],
+  "tris": 1932,
+  "size": [
+   300.0,
+   420.0,
+   0.16599999368190765
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Street.fbx"
+ },
+ "Deck": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Rust",
+   "Gold"
+  ],
+  "tris": 20796,
+  "size": [
+   0.367000013589859,
+   0.49000000953674316,
+   0.1299162060022354
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Deck.fbx"
+ },
+ "Festoon": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Glow"
+  ],
+  "tris": 22296,
+  "size": [
+   0.09782761335372925,
+   2.6659979820251465,
+   0.19994664192199707
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Festoon.fbx"
+ },
+ "CeilingPlant": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 2036,
+  "size": [
+   4.414999961853027,
+   4.531000137329102,
+   0.22899985313415527
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_CeilingPlant.fbx"
+ },
+ "Cups": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 600,
+  "size": [
+   0.19699999690055847,
+   0.26899999380111694,
+   0.23422691226005554
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Cups.fbx"
+ },
+ "Stack": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Dark"
+  ],
+  "tris": 1524,
+  "size": [
+   0.4455000162124634,
+   0.5680000185966492,
+   0.8600000143051147
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Stack.fbx"
+ },
+ "Stair": {
+  "slots": [
+   "Steel",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 1064,
+  "size": [
+   2.186522960662842,
+   1.237894058227539,
+   4.006091117858887
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Stair.fbx"
+ },
+ "Exchange": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Glaze",
+   "Metal",
+   "Skin",
+   "Dark",
+   "Cyan",
+   "Rose",
+   "Blue",
+   "Warm",
+   "Lit",
+   "Dim"
+  ],
+  "tris": 41864,
+  "size": [
+   20.436279296875,
+   20.614089965820312,
+   96.89458465576172
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Exchange.fbx"
+ },
+ "Sill": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Dark",
+   "Gold",
+   "Cyan",
+   "Blue",
+   "Ice"
+  ],
+  "tris": 2604,
+  "size": [
+   0.16700001060962677,
+   1.9609999656677246,
+   0.24500003457069397
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Sill.fbx"
+ },
+ "Door": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Dark",
+   "Cyan"
+  ],
+  "tris": 932,
+  "size": [
+   0.19049999117851257,
+   1.0019999742507935,
+   2.315999984741211
+  ],
+  "source": "Meridian.blend",
+  "fbx": "Exchange/SM_Door.fbx"
+ },
+ "Landing": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Rust",
+   "Skin",
+   "Gold",
+   "Wet"
+  ],
+  "tris": 1008,
+  "size": [
+   2.4200000762939453,
+   2.2799999713897705,
+   5.864999771118164
+  ],
+  "source": "Service.blend",
+  "fbx": "Service/SM_Landing.fbx"
+ },
+ "Awning": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Rust",
+   "Skin",
+   "Gold",
+   "Ice"
+  ],
+  "tris": 3492,
+  "size": [
+   2.30400013923645,
+   4.98199987411499,
+   3.2139999866485596
+  ],
+  "source": "Service.blend",
+  "fbx": "Service/SM_Awning.fbx"
+ },
+ "Receiver": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Rust",
+   "Skin",
+   "Dark",
+   "Warm"
+  ],
+  "tris": 1624,
+  "size": [
+   0.14149999618530273,
+   0.3926311731338501,
+   0.39141976833343506
+  ],
+  "source": "Service.blend",
+  "fbx": "Service/SM_Receiver.fbx"
+ },
+ "Breakers": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Gold",
+   "Dim"
+  ],
+  "tris": 4512,
+  "size": [
+   0.19441699981689453,
+   0.5839999914169312,
+   1.410375952720642
+  ],
+  "source": "Service.blend",
+  "fbx": "Service/SM_Breakers.fbx"
+ },
+ "Tuner": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Dark",
+   "Gold",
+   "Cyan",
+   "Warm",
+   "Ice",
+   "Lit",
+   "Dim"
+  ],
+  "tris": 14252,
+  "size": [
+   0.18450000882148743,
+   1.6700000762939453,
+   0.2640000283718109
+  ],
+  "source": "Atelier.blend",
+  "fbx": "Atelier/SM_Tuner.fbx"
+ },
+ "Relief": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Warm"
+  ],
+  "tris": 29964,
+  "size": [
+   0.11956549435853958,
+   1.0820000171661377,
+   1.557840347290039
+  ],
+  "source": "Atelier.blend",
+  "fbx": "Atelier/SM_Relief.fbx"
+ },
+ "Drape": {
+  "slots": [
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 33368,
+  "size": [
+   0.639029860496521,
+   0.4746309816837311,
+   0.41420987248420715
+  ],
+  "source": "Atelier.blend",
+  "fbx": "Atelier/SM_Drape.fbx"
+ },
+ "Coach": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Skin",
+   "Dark",
+   "Gold",
+   "Cyan",
+   "Rose",
+   "Warm",
+   "Ice",
+   "Lit",
+   "Dim"
+  ],
+  "tris": 21640,
+  "size": [
+   3.2960000038146973,
+   17.31399917602539,
+   3.1399998664855957
+  ],
+  "source": "Coach.blend",
+  "fbx": "Coach/SM_Coach.fbx"
+ },
+ "LockerBench": {
+  "slots": [
+   "Twill",
+   "Steel",
+   "Seal",
+   "Metal",
+   "Linen",
+   "Thread",
+   "Rust",
+   "Skin",
+   "Dark"
+  ],
+  "tris": 39656,
+  "size": [
+   0.7219652533531189,
+   1.809930443763733,
+   0.4952999949455261
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_LockerBench.fbx"
+ },
+ "Portal": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Timber",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 5456,
+  "size": [
+   1.9325000047683716,
+   5.026000022888184,
+   3.0250000953674316
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_Portal.fbx"
+ },
+ "Workshop": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Paper",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 21356,
+  "size": [
+   4.784999847412109,
+   5.206999778747559,
+   3.2220001220703125
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_Workshop.fbx"
+ },
+ "Parcels": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Paper"
+  ],
+  "tris": 1112,
+  "size": [
+   0.31049999594688416,
+   0.3869999945163727,
+   0.46650001406669617
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_Parcels.fbx"
+ },
+ "Tins": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 3808,
+  "size": [
+   0.21281971037387848,
+   0.6627146005630493,
+   0.2407621145248413
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_Tins.fbx"
+ },
+ "Dispatch": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Paper",
+   "Rust",
+   "Dark"
+  ],
+  "tris": 11300,
+  "size": [
+   0.23199999332427979,
+   1.0820000171661377,
+   1.3730707168579102
+  ],
+  "source": "Depot.blend",
+  "fbx": "Depot/SM_Dispatch.fbx"
+ },
+ "StairJoints": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Rust"
+  ],
+  "tris": 8488,
+  "size": [
+   2.1182162761688232,
+   1.1619999408721924,
+   3.4069743156433105
+  ],
+  "source": "Repair.blend",
+  "fbx": "Repair/SM_StairJoints.fbx"
+ },
+ "CageLight": {
+  "slots": [
+   "Steel",
+   "Rust",
+   "Glow"
+  ],
+  "tris": 652,
+  "size": [
+   0.29579344391822815,
+   0.19358690083026886,
+   0.2630000114440918
+  ],
+  "source": "Repair.blend",
+  "fbx": "Repair/SM_CageLight.fbx"
+ },
+ "Repair": {
+  "slots": [
+   "Thread",
+   "Rust"
+  ],
+  "tris": 860,
+  "size": [
+   0.16099999845027924,
+   0.1720000058412552,
+   0.004299999680370092
+  ],
+  "source": "Repair.blend",
+  "fbx": "Repair/SM_Repair.fbx"
+ },
+ "Drain": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Rust",
+   "Skin"
+  ],
+  "tris": 5860,
+  "size": [
+   1.7020000219345093,
+   4.860000133514404,
+   0.01600000075995922
+  ],
+  "source": "Repair.blend",
+  "fbx": "Repair/SM_Drain.fbx"
+ },
+ "Crown0": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Glaze",
+   "Skin",
+   "Dark",
+   "Cyan",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 6116,
+  "size": [
+   25.56100082397461,
+   29.489999771118164,
+   375.5162658691406
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Crown0.fbx"
+ },
+ "Crown1": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Glaze",
+   "Metal",
+   "Skin",
+   "Dark",
+   "Gold",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 6788,
+  "size": [
+   34.56100082397461,
+   23.489999771118164,
+   376.9851989746094
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Crown1.fbx"
+ },
+ "Crown2": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Glaze",
+   "Skin",
+   "Dark",
+   "Rose",
+   "Blue",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 6788,
+  "size": [
+   27.56100082397461,
+   27.489999771118164,
+   384.58270263671875
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Crown2.fbx"
+ },
+ "Crossing": {
+  "slots": [
+   "Steel",
+   "Glaze",
+   "Metal",
+   "Skin",
+   "Gold",
+   "Warm",
+   "Panel"
+  ],
+  "tris": 1160,
+  "size": [
+   7.079999923706055,
+   40.19499969482422,
+   5.661999702453613
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Crossing.fbx"
+ },
+ "Inlay": {
+  "slots": [
+   "Metal",
+   "Timber"
+  ],
+  "tris": 324,
+  "size": [
+   4.373000144958496,
+   4.839000225067139,
+   2.995999813079834
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Inlay.fbx"
+ },
+ "Trio": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Glow",
+   "Warm"
+  ],
+  "tris": 7836,
+  "size": [
+   0.7419999241828918,
+   0.7419999241828918,
+   1.4149808883666992
+  ],
+  "source": "Highrise.blend",
+  "fbx": "Highrise/SM_Trio.fbx"
+ },
+ "Porcelain": {
+  "slots": [
+   "Porcelain"
+  ],
+  "tris": 11128,
+  "size": [
+   0.21837973594665527,
+   0.21838171780109406,
+   0.30918481945991516
+  ],
+  "source": "AtHome.blend",
+  "fbx": "AtHome/SM_Porcelain.fbx"
+ },
+ "Bronze": {
+  "slots": [
+   "Bronze"
+  ],
+  "tris": 6890,
+  "size": [
+   0.21023856103420258,
+   0.2102375626564026,
+   0.5286411046981812
+  ],
+  "source": "AtHome.blend",
+  "fbx": "AtHome/SM_Bronze.fbx"
+ },
+ "Kilim1": {
+  "slots": [
+   "Kilim"
+  ],
+  "tris": 3238,
+  "size": [
+   0.3930000066757202,
+   0.47599995136260986,
+   0.18200001120567322
+  ],
+  "source": "AtHome.blend",
+  "fbx": "AtHome/SM_Kilim1.fbx"
+ },
+ "Kilim2": {
+  "slots": [
+   "Kilim"
+  ],
+  "tris": 3124,
+  "size": [
+   0.3929999768733978,
+   0.47599995136260986,
+   0.18200001120567322
+  ],
+  "source": "AtHome.blend",
+  "fbx": "AtHome/SM_Kilim2.fbx"
+ },
+ "Aloe": {
+  "slots": [
+   "Aloe"
+  ],
+  "tris": 8929,
+  "size": [
+   0.16788631677627563,
+   0.18475142121315002,
+   0.26745766401290894
+  ],
+  "source": "Botanic.blend",
+  "fbx": "Botanic/SM_Aloe.fbx"
+ },
+ "Fig": {
+  "slots": [
+   "Clay",
+   "Foliage"
+  ],
+  "tris": 176226,
+  "size": [
+   0.5873871445655823,
+   0.633564829826355,
+   1.3501639366149902
+  ],
+  "source": "Botanic.blend",
+  "fbx": "Botanic/SM_Fig.fbx"
+ },
+ "Oriel": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Gold",
+   "Rose",
+   "Warm",
+   "Panel"
+  ],
+  "tris": 38700,
+  "size": [
+   33.829376220703125,
+   33.7497444152832,
+   142.68495178222656
+  ],
+  "source": "Terrace.blend",
+  "fbx": "Terrace/SM_Oriel.fbx"
+ },
+ "SkyDeck": {
+  "slots": [
+   "Steel",
+   "Glaze",
+   "Metal",
+   "Timber",
+   "Skin",
+   "Gold",
+   "Warm"
+  ],
+  "tris": 3688,
+  "size": [
+   11.727999687194824,
+   11.727999687194824,
+   1.6649999618530273
+  ],
+  "source": "Terrace.blend",
+  "fbx": "Terrace/SM_SkyDeck.fbx"
+ },
+ "Moulding": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Glow",
+   "Warm"
+  ],
+  "tris": 732,
+  "size": [
+   4.510000228881836,
+   4.960000038146973,
+   3.13100004196167
+  ],
+  "source": "Terrace.blend",
+  "fbx": "Terrace/SM_Moulding.fbx"
+ },
+ "Kyusu": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Pot",
+   "Tea"
+  ],
+  "tris": 27114,
+  "size": [
+   0.38999998569488525,
+   0.38999995589256287,
+   0.15150535106658936
+  ],
+  "source": "Couture.blend",
+  "fbx": "Couture/SM_Kyusu.fbx"
+ },
+ "Journal": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Thread",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 11992,
+  "size": [
+   0.17730000615119934,
+   0.21400000154972076,
+   0.09914600104093552
+  ],
+  "source": "Couture.blend",
+  "fbx": "Couture/SM_Journal.fbx"
+ },
+ "Chaise": {
+  "slots": [
+   "Twill",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Linen",
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 61060,
+  "size": [
+   0.7443580627441406,
+   1.944334864616394,
+   0.9547356963157654
+  ],
+  "source": "Couture.blend",
+  "fbx": "Couture/SM_Chaise.fbx"
+ },
+ "Divan": {
+  "slots": [
+   "Twill",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Linen",
+   "Thread"
+  ],
+  "tris": 39176,
+  "size": [
+   0.6800000071525574,
+   1.809999942779541,
+   0.48030000925064087
+  ],
+  "source": "Couture.blend",
+  "fbx": "Couture/SM_Divan.fbx"
+ },
+ "Tartan": {
+  "slots": [
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 33368,
+  "size": [
+   0.6187192797660828,
+   0.5337398648262024,
+   0.4383506774902344
+  ],
+  "source": "Residence.blend",
+  "fbx": "Residence/SM_Tartan.fbx"
+ },
+ "FloorNumber": {
+  "slots": [
+   "Seal",
+   "Warm"
+  ],
+  "tris": 680,
+  "size": [
+   0.164000004529953,
+   0.018399998545646667,
+   0.13699999451637268
+  ],
+  "source": "Residence.blend",
+  "fbx": "Residence/SM_FloorNumber.fbx"
+ },
+ "Avenue": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Gold",
+   "Ice",
+   "Wet"
+  ],
+  "tris": 2960,
+  "size": [
+   17.149999618530273,
+   410.0,
+   5.559999942779541
+  ],
+  "source": "Residence.blend",
+  "fbx": "Residence/SM_Avenue.fbx"
+ },
+ "Crescent": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Pillow",
+   "Petrol"
+  ],
+  "tris": 3980,
+  "size": [
+   0.23249998688697815,
+   2.0269999504089355,
+   0.9380000233650208
+  ],
+  "source": "Tailored.blend",
+  "fbx": "Tailored/SM_Crescent.fbx"
+ },
+ "Loggia": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Thread",
+   "Leaf",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 4356,
+  "size": [
+   3.5260000228881836,
+   13.553000450134277,
+   4.251999855041504
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_Loggia.fbx"
+ },
+ "Chiller": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 4864,
+  "size": [
+   8.13800048828125,
+   3.1700000762939453,
+   3.1018145084381104
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_Chiller.fbx"
+ },
+ "Relay": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Rose"
+  ],
+  "tris": 1668,
+  "size": [
+   2.5481109619140625,
+   2.525714874267578,
+   24.343000411987305
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_Relay.fbx"
+ },
+ "Atrium": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Skin",
+   "Gold",
+   "Warm",
+   "Panel"
+  ],
+  "tris": 7128,
+  "size": [
+   12.043998718261719,
+   12.043998718261719,
+   9.087520599365234
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_Atrium.fbx"
+ },
+ "SilkLamp": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Stone",
+   "Thread",
+   "Glow",
+   "Warm"
+  ],
+  "tris": 10428,
+  "size": [
+   0.3259923756122589,
+   0.3259923756122589,
+   0.4180000126361847
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_SilkLamp.fbx"
+ },
+ "Blossom": {
+  "slots": [
+   "Timber",
+   "Thread",
+   "Paper"
+  ],
+  "tris": 5340,
+  "size": [
+   0.48346951603889465,
+   0.1465551257133484,
+   0.3091859221458435
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_Blossom.fbx"
+ },
+ "TerraceTower": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Glaze",
+   "Metal",
+   "Skin",
+   "Dark",
+   "Gold",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel"
+  ],
+  "tris": 6276,
+  "size": [
+   34.56100082397461,
+   23.489999771118164,
+   358.4200134277344
+  ],
+  "source": "District68.blend",
+  "fbx": "District68/SM_TerraceTower.fbx"
+ },
+ "Bolsters": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Pillow",
+   "Petrol"
+  ],
+  "tris": 3980,
+  "size": [
+   0.22593089938163757,
+   2.0269999504089355,
+   0.8989999890327454
+  ],
+  "source": "Salon.blend",
+  "fbx": "Salon/SM_Bolsters.fbx"
+ },
+ "Folio": {
+  "slots": [
+   "Metal",
+   "Thread",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 7020,
+  "size": [
+   0.19081774353981018,
+   0.36650002002716064,
+   0.2981206178665161
+  ],
+  "source": "Salon.blend",
+  "fbx": "Salon/SM_Folio.fbx"
+ },
+ "Editions": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Thread",
+   "Petrol",
+   "Paper"
+  ],
+  "tris": 8220,
+  "size": [
+   0.1854403018951416,
+   0.3757072985172272,
+   0.31177765130996704
+  ],
+  "source": "Salon.blend",
+  "fbx": "Salon/SM_Editions.fbx"
+ },
+ "Monographs": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Thread",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 5856,
+  "size": [
+   0.18819838762283325,
+   0.2860628366470337,
+   0.28908801078796387
+  ],
+  "source": "Salon.blend",
+  "fbx": "Salon/SM_Monographs.fbx"
+ },
+ "TideStudy": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Warm"
+  ],
+  "tris": 29964,
+  "size": [
+   0.09784548729658127,
+   1.0820000171661377,
+   1.5099999904632568
+  ],
+  "source": "Salon.blend",
+  "fbx": "Salon/SM_TideStudy.fbx"
+ },
+ "ResidenceShell": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Stone",
+   "Timber",
+   "Thread",
+   "Rug",
+   "Petrol",
+   "Glow"
+  ],
+  "tris": 25796,
+  "size": [
+   4.784999847412109,
+   5.206999778747559,
+   3.2220001220703125
+  ],
+  "source": "Shell.blend",
+  "fbx": "Shell/SM_ResidenceShell.fbx"
+ },
+ "Sora": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Lit",
+   "HazeA",
+   "Snow",
+   "Azure"
+  ],
+  "tris": 1003,
+  "size": [
+   4.336999893188477,
+   31.0,
+   54.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Sora.fbx"
+ },
+ "Kurenai": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Lit",
+   "HazeB",
+   "Snow",
+   "Orchid"
+  ],
+  "tris": 973,
+  "size": [
+   4.336999893188477,
+   31.0,
+   54.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Kurenai.fbx"
+ },
+ "Kasumi": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Lit",
+   "HazeD",
+   "Jade",
+   "Snow",
+   "Amethyst"
+  ],
+  "tris": 865,
+  "size": [
+   4.336999893188477,
+   31.0,
+   54.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Kasumi.fbx"
+ },
+ "Vesper": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Lit",
+   "HazeC",
+   "Snow"
+  ],
+  "tris": 622,
+  "size": [
+   4.336999893188477,
+   36.0,
+   15.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Vesper.fbx"
+ },
+ "Prism": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Cyan",
+   "Lit",
+   "HazeA"
+  ],
+  "tris": 621,
+  "size": [
+   4.336999893188477,
+   36.0,
+   15.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Prism.fbx"
+ },
+ "Nox": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Rose",
+   "Lit",
+   "HazeB"
+  ],
+  "tris": 482,
+  "size": [
+   4.336999893188477,
+   36.0,
+   15.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Nox.fbx"
+ },
+ "Mira": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Cyan",
+   "Lit",
+   "HazeB",
+   "HazeD",
+   "Violet",
+   "Snow",
+   "Dawn",
+   "Amethyst"
+  ],
+  "tris": 10766,
+  "size": [
+   4.336999893188477,
+   41.0,
+   62.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Mira.fbx"
+ },
+ "Triptych": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Skin",
+   "Rose",
+   "Lit",
+   "Panel",
+   "Jade"
+  ],
+  "tris": 1392,
+  "size": [
+   25.991500854492188,
+   27.6299991607666,
+   340.5
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Triptych.fbx"
+ },
+ "Rotunda": {
+  "slots": [
+   "Steel",
+   "Glaze",
+   "Skin",
+   "Cyan",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Panel",
+   "HazeA",
+   "Azure"
+  ],
+  "tris": 12538,
+  "size": [
+   29.39215087890625,
+   58.0,
+   345.5299987792969
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Rotunda.fbx"
+ },
+ "Twins": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Warm",
+   "Panel",
+   "HazeB",
+   "Orchid"
+  ],
+  "tris": 946,
+  "size": [
+   21.30500030517578,
+   43.0,
+   350.0
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Twins.fbx"
+ },
+ "Rialto": {
+  "slots": [
+   "Steel",
+   "Glaze",
+   "Rose",
+   "Warm",
+   "Lit",
+   "Dim",
+   "Panel",
+   "Ribbon"
+  ],
+  "tris": 1444,
+  "size": [
+   26.149999618530273,
+   22.84000015258789,
+   381.30523681640625
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_Rialto.fbx"
+ },
+ "WinterFin": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Warm",
+   "Lit",
+   "Dim",
+   "HazeA",
+   "Azure"
+  ],
+  "tris": 3442,
+  "size": [
+   30.415000915527344,
+   50.0,
+   74.42732238769531
+  ],
+  "source": "Lantern.blend",
+  "fbx": "Lantern/SM_WinterFin.fbx"
+ },
+ "CloudPine": {
+  "slots": [
+   "PineBark",
+   "PineGlazedpot",
+   "PineMoss",
+   "PinePineneedles",
+   "PinePineneedlesDark",
+   "PineSoil",
+   "PineStones"
+  ],
+  "tris": 5824,
+  "size": [
+   0.46374571323394775,
+   0.38858717679977417,
+   0.5419232845306396
+  ],
+  "source": "Pine.blend",
+  "fbx": "Pine/SM_CloudPine.fbx"
+ },
+ "GalleryShell": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Stone",
+   "Timber",
+   "Thread",
+   "Rug",
+   "Petrol",
+   "Glow",
+   "Midnight"
+  ],
+  "tris": 32504,
+  "size": [
+   4.784999847412109,
+   5.206999778747559,
+   3.2220001220703125
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_GalleryShell.fbx"
+ },
+ "Soffit": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Glow",
+   "Midnight"
+  ],
+  "tris": 15316,
+  "size": [
+   4.278870105743408,
+   4.950527667999268,
+   2.8970000743865967
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_Soffit.fbx"
+ },
+ "WeatherDesk": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Warm",
+   "Readout",
+   "Midnight"
+  ],
+  "tris": 3740,
+  "size": [
+   0.24550001323223114,
+   1.9590001106262207,
+   0.29899996519088745
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_WeatherDesk.fbx"
+ },
+ "Monitors": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Midnight"
+  ],
+  "tris": 3960,
+  "size": [
+   0.878000020980835,
+   0.29050004482269287,
+   0.38600003719329834
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_Monitors.fbx"
+ },
+ "Knot": {
+  "slots": [
+   "Metal",
+   "Stone",
+   "Bronze"
+  ],
+  "tris": 12912,
+  "size": [
+   0.3952261209487915,
+   0.21199998259544373,
+   0.3697660565376282
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_Knot.fbx"
+ },
+ "Votive": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Glow"
+  ],
+  "tris": 1212,
+  "size": [
+   0.10772483050823212,
+   0.10772483050823212,
+   0.13099999725818634
+  ],
+  "source": "Loft.blend",
+  "fbx": "Loft/SM_Votive.fbx"
+ },
+ "Welt": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Thread",
+   "Pillow",
+   "Petrol"
+  ],
+  "tris": 39764,
+  "size": [
+   0.223667711019516,
+   2.0269999504089355,
+   0.8989999890327454
+  ],
+  "source": "Weave.blend",
+  "fbx": "Weave/SM_Welt.fbx"
+ },
+ "Damask": {
+  "slots": [
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 33368,
+  "size": [
+   0.6307600140571594,
+   0.5765960812568665,
+   0.46844708919525146
+  ],
+  "source": "Weave.blend",
+  "fbx": "Weave/SM_Damask.fbx"
+ },
+ "PineSprays": {
+  "slots": [
+   "Leaf",
+   "Tip"
+  ],
+  "tris": 24000,
+  "size": [
+   0.48727720975875854,
+   0.26975390315055847,
+   0.42982906103134155
+  ],
+  "source": "Weave.blend",
+  "fbx": "Weave/SM_PineSprays.fbx"
+ },
+ "BedRail": {
+  "slots": [
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 344,
+  "size": [
+   0.15070000290870667,
+   1.9249999523162842,
+   0.13899999856948853
+  ],
+  "source": "Arcade.blend",
+  "fbx": "Arcade/SM_BedRail.fbx"
+ },
+ "Arcade": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Leaf",
+   "Skin",
+   "Warm",
+   "Lit",
+   "Ribbon"
+  ],
+  "tris": 19568,
+  "size": [
+   16.25835609436035,
+   25.325965881347656,
+   76.93849182128906
+  ],
+  "source": "Arcade.blend",
+  "fbx": "Arcade/SM_Arcade.fbx"
+ },
+ "Rig": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Lit"
+  ],
+  "tris": 1872,
+  "size": [
+   8.37600040435791,
+   16.5,
+   25.260000228881836
+  ],
+  "source": "Arcade.blend",
+  "fbx": "Arcade/SM_Rig.fbx"
+ },
+ "ServiceBay": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 1116,
+  "size": [
+   2.546999931335449,
+   13.890000343322754,
+   20.125
+  ],
+  "source": "Arcade.blend",
+  "fbx": "Arcade/SM_ServiceBay.fbx"
+ },
+ "ForecastFrame": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Warm",
+   "AlloyFace",
+   "Carbon",
+   "Midnight"
+  ],
+  "tris": 9272,
+  "size": [
+   0.2540000081062317,
+   1.9590001106262207,
+   0.32899999618530273
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_ForecastFrame.fbx"
+ },
+ "ForecastGlass": {
+  "slots": [
+   "Cascade"
+  ],
+  "tris": 4,
+  "size": [
+   0.0,
+   1.5019999742507935,
+   0.15900000929832458
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_ForecastGlass.fbx"
+ },
+ "Nearfields": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Lit",
+   "AlloyFace",
+   "Carbon",
+   "Porous"
+  ],
+  "tris": 10832,
+  "size": [
+   0.8600001335144043,
+   0.281499981880188,
+   0.36100006103515625
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_Nearfields.fbx"
+ },
+ "LineStage": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Warm",
+   "Lit",
+   "Station",
+   "AlloyFace",
+   "Carbon"
+  ],
+  "tris": 3710,
+  "size": [
+   0.43899989128112793,
+   0.3234976530075073,
+   0.16860002279281616
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_LineStage.fbx"
+ },
+ "Airband": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Warm",
+   "Station",
+   "AlloyFace",
+   "Carbon"
+  ],
+  "tris": 5326,
+  "size": [
+   0.2859973907470703,
+   0.8240000009536743,
+   0.1743999719619751
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_Airband.fbx"
+ },
+ "AccessPad": {
+  "slots": [
+   "Lit",
+   "Station",
+   "AlloyFace",
+   "Carbon"
+  ],
+  "tris": 342,
+  "size": [
+   0.19200003147125244,
+   0.030499935150146484,
+   0.3179999589920044
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_AccessPad.fbx"
+ },
+ "SkyLounge": {
+  "slots": [
+   "Steel",
+   "Skin",
+   "Warm",
+   "Lit",
+   "Panel"
+  ],
+  "tris": 2772,
+  "size": [
+   28.617000579833984,
+   19.41899871826172,
+   13.510000228881836
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_SkyLounge.fbx"
+ },
+ "PlantRoom": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 1652,
+  "size": [
+   1.7964999675750732,
+   7.570000171661377,
+   6.933161735534668
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_PlantRoom.fbx"
+ },
+ "Cradle": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 344,
+  "size": [
+   2.180000066757202,
+   6.986999988555908,
+   4.269999980926514
+  ],
+  "source": "Signal.blend",
+  "fbx": "Signal/SM_Cradle.fbx"
+ },
+ "Selectors": {
+  "slots": [
+   "Seal",
+   "Thread",
+   "Lit",
+   "AlloyFace",
+   "Carbon"
+  ],
+  "tris": 4572,
+  "size": [
+   0.13950000703334808,
+   1.8270001411437988,
+   0.2324148416519165
+  ],
+  "source": "Fittings.blend",
+  "fbx": "Fittings/SM_Selectors.fbx"
+ },
+ "ExchangeRim": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Skin",
+   "Warm"
+  ],
+  "tris": 11688,
+  "size": [
+   10.209823608398438,
+   20.308216094970703,
+   50.089996337890625
+  ],
+  "source": "Fittings.blend",
+  "fbx": "Fittings/SM_ExchangeRim.fbx"
+ },
+ "GalleryLiner": {
+  "slots": [
+   "Stone"
+  ],
+  "tris": 12,
+  "size": [
+   3.130000114440918,
+   0.019999980926513672,
+   1.565999984741211
+  ],
+  "source": "Liner.blend",
+  "fbx": "Liner/SM_GalleryLiner.fbx"
+ },
+ "Settled": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Thread",
+   "Pillow",
+   "Petrol"
+  ],
+  "tris": 41392,
+  "size": [
+   0.23400002717971802,
+   2.0269999504089355,
+   0.8989999890327454
+  ],
+  "source": "Drift.blend",
+  "fbx": "Drift/SM_Settled.fbx"
+ },
+ "Vellum": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Thread",
+   "Petrol",
+   "Paper",
+   "Rust"
+  ],
+  "tris": 7252,
+  "size": [
+   0.17730000615119934,
+   0.21698999404907227,
+   0.09914600104093552
+  ],
+  "source": "Drift.blend",
+  "fbx": "Drift/SM_Vellum.fbx"
+ },
+ "CrossRain": {
+  "slots": [
+   "Rain"
+  ],
+  "tris": 12288,
+  "size": [
+   20.013269424438477,
+   29.978179931640625,
+   14.440027236938477
+  ],
+  "source": "Drift.blend",
+  "fbx": "Drift/SM_CrossRain.fbx"
+ },
+ "Down": {
+  "slots": [
+   "Metal",
+   "Timber",
+   "Thread",
+   "Pillow",
+   "Petrol",
+   "Cove"
+  ],
+  "tris": 55340,
+  "size": [
+   0.23400002717971802,
+   2.0269999504089355,
+   0.8989999890327454
+  ],
+  "source": "Dusk.blend",
+  "fbx": "Dusk/SM_Down.fbx"
+ },
+ "Gather": {
+  "slots": [
+   "Thread",
+   "Petrol"
+  ],
+  "tris": 33368,
+  "size": [
+   0.6812433004379272,
+   0.7934426069259644,
+   0.500639796257019
+  ],
+  "source": "Dusk.blend",
+  "fbx": "Dusk/SM_Gather.fbx"
+ },
+ "Lanai": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Cove",
+   "Verdigris"
+  ],
+  "tris": 19584,
+  "size": [
+   8.623845100402832,
+   19.748279571533203,
+   36.838356018066406
+  ],
+  "source": "Dusk.blend",
+  "fbx": "Dusk/SM_Lanai.fbx"
+ },
+ "LiftBank": {
+  "slots": [
+   "Steel",
+   "Metal",
+   "Skin",
+   "Lift",
+   "Cove"
+  ],
+  "tris": 1176,
+  "size": [
+   4.504000186920166,
+   5.869999885559082,
+   59.04999923706055
+  ],
+  "source": "Dusk.blend",
+  "fbx": "Dusk/SM_LiftBank.fbx"
+ },
+ "Readers": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Thread",
+   "Lens"
+  ],
+  "tris": 8256,
+  "size": [
+   0.1343165934085846,
+   0.03984762728214264,
+   0.016820551827549934
+  ],
+  "source": "Dusk.blend",
+  "fbx": "Dusk/SM_Readers.fbx"
+ }
+}

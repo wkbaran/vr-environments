@@ -1,5 +1,9 @@
 # Asset sources
 
+## Solenne
+
+See [Solenne sources](../Solenne/SOURCES.md) for the furniture, textiles, plants and city details. The public map uses the Meridian kit, CC0 furnishings and locally generated room shading. The enhanced local build also uses private linen and two Fab packs. Their source packages are excluded. The [gallery](images/Solenne.png) shows the enhanced version.
+
 ## Rain City and Tideglass
 
 Rain City's material inputs include the following [ambientCG](https://docs.ambientcg.com/license/) sets. Tideglass also uses material assets from the terrace project.

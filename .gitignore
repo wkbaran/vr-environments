@@ -58,3 +58,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local licensed enhancements for Solenne
+/Solenne/Content/PrivateLinen/
+/Solenne/Content/CitySampleBuildings/
+/Solenne/Content/CyberpunkUrbanEssentials/
