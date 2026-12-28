@@ -1,0 +1,8 @@
+{
+  "FileVersion": 3, "Version": 1, "VersionName": "1.0",
+  "FriendlyName": "Sidereal Room",
+  "Description": "Settings, player controls and grounded movement for the deep space observatory.",
+  "Category": "VR", "EnabledByDefault": true,
+  "Modules": [{"Name":"SiderealRoom","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"EnhancedInput","Enabled":true}]
+}

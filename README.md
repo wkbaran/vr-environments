@@ -2,7 +2,7 @@
 
 # VR Environments
 
-**A rainy rooftop, a perch above the surf, a lounge above the clouds, a forest retreat, a ravine apartment, a city suite on floor 68 and a repair shop beside the night train.**
+**A rainy rooftop, a perch above the surf, a lounge above the clouds, a forest retreat, a ravine apartment, a city suite on floor 68, a repair shop beside the night train and private quarters aboard an interstellar survey ship.**
 
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.8_%C2%B7_5.9-31333B?logo=unrealengine&logoColor=white)
 ![OpenXR](https://img.shields.io/badge/VR-OpenXR-137D85)
@@ -27,6 +27,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | [<img src="docs/images/Verdant.png" alt="A passenger airship crossing the ravine between garden towers and a waterfall, seen from the daybed" width="480">](docs/images/Verdant.png)<br>**Verdant** · [Airship detail](docs/images/VerdantFerry.png) | [<img src="https://i.ytimg.com/vi/wBDbar0uGXY/hqdefault.jpg" alt="VantaBliss’s rainy solarpunk bedroom overlooking a tropical city" width="480">](https://www.youtube.com/watch?v=wBDbar0uGXY)<br>[Cozy Solarpunk Bedroom Ambience by VantaBliss](https://www.youtube.com/watch?v=wBDbar0uGXY) |
 | [<img src="docs/images/Solenne.png" alt="Solenne with the illuminated pine, tea table and wet skyline" width="480">](docs/images/Solenne.png)<br>**Solenne** · [Daybed](docs/images/SolenneDaybed.png) | [<img src="https://i.ytimg.com/vi/v2NjCGVxA8I/hqdefault.jpg" alt="One of the four city apartment references" width="480">](https://www.youtube.com/watch?v=v2NjCGVxA8I)<br>[All four references](Solenne/README.md) |
 | [<img src="docs/images/Undercroft.png" alt="A tea table and warm stairs overlooking the elevated tracks in the rain" width="480">](docs/images/Undercroft.png)<br>**Undercroft** | [<img src="https://i.ytimg.com/vi/t5-ioZq_FU0/hqdefault.jpg" alt="Rainy rail district in Away From Everything" width="480">](https://www.youtube.com/watch?v=t5-ioZq_FU0)<br>[Away From Everything](https://www.youtube.com/watch?v=t5-ioZq_FU0) |
+| [<img src="docs/images/Sidereal.png" alt="The Cygnus field through the circular port, seen from Sidereal’s daybed in the public edition" width="480">](docs/images/Sidereal.png)<br>**Sidereal** | [<img src="https://i.ytimg.com/vi/bjQUCecur3w/hqdefault.jpg" alt="The dark observation bedroom that inspired Sidereal" width="480">](https://www.youtube.com/watch?v=bjQUCecur3w)<br>[Observation bedroom](https://www.youtube.com/watch?v=bjQUCecur3w) · [Cabin design and lights out](https://www.youtube.com/watch?v=ZEPQDxEXRBU) |
 
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
@@ -42,6 +43,8 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 
 **[Undercroft](Undercroft/README.md)** is a former relay shop beside the elevated line. Watch the express pass the window, check the component listings at the workbench or step up to the railing above the noodle shop. The gallery shows the enhanced local edition. The public edition includes its own workshop props, cushions and procedural window interiors.
 
+**[Sidereal](Sidereal/README.md)** is the last stop in the collection. Watch the dust drift across four nebulae, compare the surveyor’s notes with the view, or turn off the cabin lights and listen to the ship. The public edition uses a synthetic star catalog and original cushions.
+
 | Environment | Unreal Engine | Project | Editor map |
 | --- | --- | --- | --- |
 | Rain City | 5.8 | `RainCity/AmbientRetreat.uproject` | `L_RainCity_V2` |
@@ -51,6 +54,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | Verdant | 5.9 | `Verdant/Verdant.uproject` | `L_Verdant` |
 | Solenne | 5.9 | `Solenne/Solenne.uproject` | `L_Solenne` |
 | Undercroft | 5.9 | `Undercroft/Undercroft.uproject` | `L_Undercroft` |
+| Sidereal | 5.9 | `Sidereal/Sidereal.uproject` | `L_Sidereal` |
 
 ## Getting started
 
@@ -58,7 +62,7 @@ Each world opens independently on Windows. Install the matching Unreal Engine ve
 
 ### Download one environment
 
-For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, `Verdant`, `Solenne` or `Undercroft`. Use the folder name exactly as shown.
+For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, `Verdant`, `Solenne`, `Undercroft` or `Sidereal`. Use the folder name exactly as shown.
 
 ```powershell
 git lfs install
@@ -92,7 +96,7 @@ git lfs pull
 
 ### Open the environment
 
-1. Open the project with the engine version in the table. Allow Unreal to build the native movement plugin (`UndercroftRoom` in Undercroft, `SolenneRoom` in Solenne, `VerdantRoom` in Verdant, `AmayaRoom` in Amayadori, `TerraceMotion` in the other worlds) and finish compiling shaders.
+1. Open the project with the engine version in the table. Allow Unreal to build the native movement plugin (`SiderealRoom` in Sidereal, `UndercroftRoom` in Undercroft, `SolenneRoom` in Solenne, `VerdantRoom` in Verdant, `AmayaRoom` in Amayadori, `TerraceMotion` in the other worlds) and finish compiling shaders.
 2. Check that the editor opens the map listed for your environment.
 3. Choose **Play** for a desktop preview. For **VR Preview**, start SteamVR with the headset connected and SteamVR selected as the OpenXR runtime. Run one environment at a time.
 
@@ -111,6 +115,8 @@ The controller layout uses the original Vive wands. Close the settings panel bef
 | Adjust settings | Point and squeeze the trigger | Arrows and Enter |
 
 In Amayadori, drag **Rain intensity** from 0% to 100% in 5% steps. **R** pauses the rain and restores the last nonzero intensity. The sound sliders keep their own levels. With the menu closed, squeeze a Vive trigger to pick up a pillow.
+
+In Sidereal, press **M** for Location, Travel, lighting and ship audio. **B** cycles the four fields when Settings is closed. **1** through **5** select views, **P** resets all four pillows and **F** recenters.
 
 In Undercroft, use **1** through **4** for the seats and **5** for the fixed standing view. Press **M** for weather, audio and movement settings, **F** to recenter and **P** to reset pillows.
 
