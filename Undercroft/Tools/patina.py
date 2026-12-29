@@ -98,7 +98,10 @@ float grab=0., seam=999.;
 if(abs(P.x+749.65)<.24 && P.z>9.59 && P.z<79.4 && abs(P.y-.7)<175.){
  float local=frac((P.y-.7)/58.3)*58.3-29.15;
  seam=min(28.7-abs(local),min(79.3-P.z,P.z-9.6));
- grab=1.-smoothstep(1.,13.,length(max(abs(float2(local,P.z-72.45))-float2(8.65,1.25),0.)));
+ // Vertical pulls sit 45 mm either side of the meeting edge.
+ float paired=abs(frac((P.y-.7)/116.6+.5)-.5)*116.6;
+ float2 gap=max(abs(float2(paired-4.5,P.z-65.65))-float2(.8,6.85),0.);
+ grab=1.-smoothstep(1.,10.,length(gap));
 }
 if(abs(P.x+780.)<.27 && P.z>162.9 && P.z<215.1 && abs(P.y+2.3)<175.){
  float y=frac((P.y+46.3)/88.)*88.-44.;
@@ -117,6 +120,7 @@ if(seam<50.){
 }
 """
 for k in ['Enamel','Rust','Skin','Petrol']:patches[k]=fronts
+if 'targets' in globals() and 'DoorPaint' in targets:patches['DoorPaint']=fronts
 for k in ['Enamel','Skin']:
  patches[k]+="""
 if(abs(P.x+814.55)<.27 && P.z>88.9 && P.z<157.5){
@@ -146,7 +150,7 @@ c=lerp(c,float3(.159,.051,.016),joint*.69);r+=.32*joint-.13*polish;c*=1.+.37*pol
 """
 # Last-mile repairs. Each wear pattern is cut off by its own physical part.
 patches['Timber']+="""
-if(abs(P.z)<.09 && P.x< -110. && P.y> -330. && P.y<290.){
+if(abs(P.z)<.09 && P.x< -110. && P.x> -820. && P.y> -420. && P.y<390.){
  float2 boards=floor(float2((2.5-P.x)/163.,(P.y+420.)/30.));
  float randBoard=frac(dot(boards,float2(.42632,.71758)));
  float2 local=float2((2.5-P.x)-boards.x*163.,P.y+420.-boards.y*30.);
@@ -185,7 +189,8 @@ if(abs(P.x+90.4)<.3 && abs(P.y+179.)<28. && P.z>3.5 && P.z<27.){
 """
 # Loss of varnish along the aisle and turning areas, restricted to the top face of the planks.
 patches['Timber']+="""
-if(abs(P.z)<.12 && P.x<0. && P.x> -599. && P.y> -348. && P.y<298.){
+// Follow the entire stepped walnut deck, including the lift return and shelving.
+if(abs(P.z)<.12 && P.x<0. && P.x> -820. && P.y> -420. && P.y<390. && (P.x> -600. || P.y> -186.)){
  float2 p=P.xy;
  float2 id=floor(float2((2.5-p.x)/163.,(p.y+420.)/30.));
  float2 q=float2(2.5-p.x,p.y+420.)-id*float2(163.,30.);
@@ -200,6 +205,12 @@ if(abs(P.z)<.12 && P.x<0. && P.x> -599. && P.y> -348. && P.y<298.){
  float pantry=length(float2(max(0.,abs(st.x+519.)-104.),st.y+63.+.17*(st.x+473.)));
  float turn=length((st+float2(466.,109.))*float2(.94,.72));
  float dist=min(min(aisle,bench),min(pantry,min(desk,turn)));
+ // Footfall along the kickboard, with turns at the basin and hob.
+ float cookline=length(float2(st.x+688.,max(0.,abs(st.y-2.)-127.)));
+ float prep=min(length(st-float2(-706.,-16.)),length(st-float2(-701.,83.)));
+ float shelves=length(float2(max(0.,abs(st.x+632.)-83.),st.y-291.));
+ float walk=length(float2(st.x+655.+.13*(st.y-206.),max(0.,abs(st.y-212.)-64.)));
+ dist=min(dist,min(min(cookline+20.,prep+9.),min(shelves+15.,walk+25.)));
  float traffic=1.-smoothstep(3.,75.,dist+12.*(stain-.5));
  float feather=smoothstep(.1,2.15,margin);
  float worn=saturate((.47+.55*traffic)*(.21+1.12*chips+.38*stain+.35*tint));

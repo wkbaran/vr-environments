@@ -30,7 +30,7 @@ for k in ['ReturnDuct','BenchExtract','FeedLines','Dogleg','HighBay','SalvagedLi
 assert '/Game/Undercroft/Materials/Inspection/M_Glow' in seen
 assert '/Game/Undercroft/Meshes/SM_RelayShell' not in seen
 assert '/Game/Undercroft/Maps/LS_PatioLights' in seen
-for name in ['NightNetwork','DispatchSlips','BayGuard','MarketDeck','NightSupper','QuaySupper','ShutterBay','WashLine0','WashLine1','WashLine2','UsedScullery','HobKnobs','Mends','ServiceBoard','PlyLoft','TradingPC','PorchLamp','ColdLetters','Peripherals','Apron','LowerWard','QuayReturns']:
+for name in ['NightNetwork','DispatchSlips','BayGuard','MarketDeck','NightSupper','QuaySupper','ShutterBay','WashLine0','WashLine1','WashLine2','GalleyFit','ZoneDials','PantryTray','GardenRack','ServicePanel','Gyoza','DryMugs','TagLamp','Supplies0','Supplies1','Supplies2','Supplies3','Mends','ServiceBoard','PlyLoft','TradingPC','PorchLamp','ColdLetters','Peripherals','Apron','LowerWard','QuayReturns']:
  assert '/Game/Undercroft/Meshes/SM_'+name in seen,name
 for name in ['NightNetwork','DispatchSlips','QuayMarket','Alloy_R','Flax_R','Twill_R','Pile_R','Walnut_R']:
  assert '/Game/Undercroft/Textures/T_'+name in seen,name
@@ -38,11 +38,13 @@ for name in ['Ply','QuayMarket','CabMetal','CabSeal','PorchLit','PorchDark','Gua
  assert '/Game/Undercroft/Materials/M_'+name in seen,name
 import json
 for key in json.loads((p/'Art/Exchange/district.json').read_text()):
- if key=='ShopWalk':continue
+ if key in ('ShopWalk','Sprays'):continue
  assert '/Game/Undercroft/Meshes/SM_'+key in seen,key
 for old in ['Mezzanine','Console','Keys','ShopWalk','Viaduct','Pier','TrackWeb','Arcade','Cutout','Servers','Receiver','Stack','Tins','Parcels','SortBins','LineCar0','LineCar1','LineCar2']:
  assert '/Game/Undercroft/Meshes/SM_'+old not in seen,old
 assert '/Game/Undercroft/Textures/T_OxideField' in seen
 for k in ('Steel','Skin','Rust','Metal','Dark','Concrete'):
  assert '/Game/Undercroft/Materials/M_Outside'+k in seen,k
+assert not any(x.startswith('/Game/PrivateABKit/') for x in seen)
+assert '/Game/Undercroft/Textures/T_BottlePrint' in seen
 print('GRAPH_PASS')

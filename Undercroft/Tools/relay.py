@@ -75,7 +75,7 @@ for i in range(27):
   # Match the 5 mm plank joints at the lift return. Keep the wall edge at -5.998.
   short=j==3 and y<-1.85
   if short:x=(-5.998-4.8675)*.5
-  b('Timber' if -3.48<y<2.98 and x>-5.8 else 'Skin',x,y,-.003,1.1305 if short else 1.625,.297,.003)
+  b('Timber',x,y,-.003,1.1305 if short else 1.625,.297,.003)
 for x,y,w,d in [(-1.99,-.55,2.43,2.99),(-5.03,1.46,1.74,1.89)]:
  soft('Rug',x,y,0,w,d,.009)
  for i in (-1,1):

@@ -1,0 +1,198 @@
+{
+ "GalleyFit": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber",
+   "Thread",
+   "Pot",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Dark",
+   "Glow",
+   "Enamel",
+   "Brick",
+   "Muslin",
+   "DoorPaint",
+   "Copper",
+   "TapIndex",
+   "BottlePrint"
+  ],
+  "tris": 126744,
+  "size": [
+   0.8123670816421509,
+   3.5799999237060547,
+   2.1700000762939453
+  ]
+ },
+ "DryMugs": {
+  "slots": [
+   "Thread",
+   "Pot",
+   "Petrol",
+   "Paper",
+   "Enamel"
+  ],
+  "tris": 17632,
+  "size": [
+   0.11172007024288177,
+   0.2581307291984558,
+   0.09702000021934509
+  ]
+ },
+ "PantryTray": {
+  "slots": [
+   "Seal",
+   "Metal",
+   "Timber",
+   "Thread",
+   "Pot",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Dark",
+   "Enamel",
+   "BottlePrint"
+  ],
+  "tris": 37328,
+  "size": [
+   0.3100000023841858,
+   0.4740000069141388,
+   0.20900000631809235
+  ]
+ },
+ "Gyoza": {
+  "slots": [
+   "Timber",
+   "Thread",
+   "Pot",
+   "Petrol",
+   "Leaf",
+   "Tip",
+   "Paper",
+   "Rust",
+   "Dark",
+   "Enamel"
+  ],
+  "tris": 42528,
+  "size": [
+   0.3132098615169525,
+   0.27900001406669617,
+   0.036925945430994034
+  ]
+ },
+ "GardenRack": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Timber"
+  ],
+  "tris": 2208,
+  "size": [
+   0.5379999876022339,
+   1.9600000381469727,
+   2.619999885559082
+  ]
+ },
+ "ServicePanel": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Thread",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Dark",
+   "Gold",
+   "Enamel"
+  ],
+  "tris": 30317,
+  "size": [
+   0.15269039571285248,
+   0.4790000021457672,
+   1.1440000534057617
+  ]
+ },
+ "Supplies0": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Enamel",
+   "BottlePrint"
+  ],
+  "tris": 9376,
+  "size": [
+   0.29749172925949097,
+   0.573754608631134,
+   0.42399999499320984
+  ]
+ },
+ "Supplies1": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Enamel",
+   "BottlePrint"
+  ],
+  "tris": 9376,
+  "size": [
+   0.29742687940597534,
+   0.5684508085250854,
+   0.42399999499320984
+  ]
+ },
+ "Supplies2": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Enamel",
+   "BottlePrint"
+  ],
+  "tris": 9376,
+  "size": [
+   0.28703755140304565,
+   0.5514940023422241,
+   0.42399999499320984
+  ]
+ },
+ "Supplies3": {
+  "slots": [
+   "Steel",
+   "Seal",
+   "Metal",
+   "Petrol",
+   "Paper",
+   "Rust",
+   "Skin",
+   "Enamel",
+   "BottlePrint"
+  ],
+  "tris": 9376,
+  "size": [
+   0.28819334506988525,
+   0.5888251066207886,
+   0.42399999499320984
+  ]
+ }
+}

@@ -34,3 +34,7 @@ The new reflectance inputs come from the local Poly Haven cache entries for Meta
 The original backrest comes from Solenne's public Down kit and the movable cushions use the included Pillow mesh. The workbench uses the original hand meter, tool set and waybill. A procedural shader supplies room interiors and the two room reflection textures were captured in this public map.
 
 The enhanced project uses [Workshop Props Vol. 1](https://www.fab.com/listings/2aab3a20-db48-4bd8-8ef8-f5c90e847077), [City Sample Buildings](https://www.fab.com/listings/008fe959-5511-428e-93bd-f99b1179f6d5), [Cyberpunk Urban Essentials](https://www.fab.com/listings/558fbde1-fbe5-4483-8407-bff0194264c6) and private linen assets. These assets and the local room captures are excluded.
+
+## Bay 17 galley and shelf update
+
+The cabinetry, copper fixtures, dinner setting, workshop stock, lamp and public cooktop controls are original procedural models. The printed labels use fictional brands and original artwork generated with Windows drawing primitives and system fonts. The public wear material samples the existing procedural oxide texture. The gallery depicts the enhanced edition. No purchased electronics meshes or private project files are required.

@@ -31,6 +31,8 @@ For a new world follow the sequence below. For a revision, capture the reported 
 
 ## Quality and evidence
 
+Always upload screenshots for Bill to the **VR Environments** project in ChatGPT before sharing them. Verify each upload and include the uploaded images or links in the reply. Local Windows paths alone are not visible in chat.
+
 For the one or two effects that define the experience, check relevant changes in recent Unreal and Blender releases and study a working example when useful. Test the smallest representative section on the installed versions before adopting a technique or upgrading.
 
 Use full runtime-recommended resolution and 4× MSAA for comparable forward-renderer tests on the current PC VR target. Record actual dimensions, refresh and frame times. Keep any lower-cost launch preset separate. After instability, resume with a short monitored test before sustained VR.

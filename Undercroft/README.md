@@ -12,6 +12,10 @@ Use Git LFS to fetch `Undercroft/**`. Open [Undercroft.uproject](Undercroft.upro
 
 The screenshot above shows the enhanced local edition. This standalone project substitutes original workshop equipment, an earlier backrest, loose cushions, procedural rooms and a locally generated wear mask. It omits optional vending machines, food props and street furniture. Reflections and the patio light sequence were built for the public room. No paid assets, other worlds or Blender rebuild are needed to play.
 
+## Workshop and galley
+
+Look for the labeled paint, glue and oil containers on the shelves and the hooded lamp above the painted 17. The galley has a copper sink, matching cabinet pulls, a two-zone cooktop and a late dinner. The bottle labels and stove dials in this edition are original. The enhanced local tour also shows purchased electronics inserts and extra workbench and snack props. Those models are excluded from this checkout.
+
 ## Controls
 
 - **1** or **Home** returns to the main seat. **2** selects the window bench, **3** the lower reclined position, **4** the reading nook and **5** the railing. **C** cycles viewpoints and **F** recenters. **Q** and **E** snap turn. Desktop uses the mouse, arrow keys and WASD.
@@ -20,7 +24,9 @@ The screenshot above shows the enhanced local edition. This standalone project s
 
 ## Rebuilding
 
-Keep a separate export copy. The saved map is ready to open. To regenerate it, start with that copy closed and set aside its Content/Undercroft/Maps and Optics folders. Run `Tools/Author.ps1 portable`, then `Tools/Author.ps1 portable_probes` and `Tools/Author.ps1 audit`. Adjust the editor path for your machine. The authoring scripts are specific to this public variant. The Blender helpers for original district geometry are in AssetLibrary/Meridian. The local texture preparation and reference records are described in SOURCES.md.
+Keep a separate export copy. The saved map is ready to open. To regenerate it, start with that copy closed and set aside its Content/Undercroft/Maps and Optics folders. Run `Tools/Author.ps1 portable`, then `Tools/Author.ps1 workshop`, `Tools/Author.ps1 portable_probes` and `Tools/Author.ps1 audit` in separate invocations. Keep the checked-in meshes and textures for this process. Adjust the editor path for your machine. The authoring scripts are specific to this public variant. The Blender helpers for original district geometry are in AssetLibrary/Meridian. The local texture preparation and reference records are described in SOURCES.md.
+
+For geometry changes, use Blender in background mode with the shared Meridian helpers. Run `galley.py` for the kitchen, supper, shelves and stock, `walnut_floor.py` for the floor, `zone_dials.py` for the original switches and `tag_lamp.py` for the light. Reimport the changed FBX files into their existing Unreal packages before running the workshop step. The label artwork comes from `Tools/BottlePrint.ps1` and uses the same cell order as `galley.py`.
 
 For Win64 Shipping, build and cook the named map with the OpenXR plugin and the directories in DefaultGame.ini. Keep the runtime movement inputs and menu material. Package with pak and IoStore and start the resulting Undercroft.exe with `-vr -dx12`. See the [release checks](../VRWorkflow/release.md).
 
