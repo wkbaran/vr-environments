@@ -1,4 +1,5 @@
 #include "TerraceMovement.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/App.h"
 #include "Components/TextRenderComponent.h"
 #include "AudioDeviceManager.h"
@@ -25,6 +26,10 @@
 
 IMPLEMENT_MODULE(FDefaultModuleImpl, TerraceMotion)
 DEFINE_LOG_CATEGORY_STATIC(LogTerrace, Log, All);
+#if !UE_BUILD_SHIPPING
+#include "UnrealClient.h"
+#endif
+
 
 using Terrace::EPad;
 // Only touch the world's mixer. The default Windows playback and communications
@@ -103,6 +108,7 @@ void UTerraceMovement::UpdateVRAudio(bool Active)
 
 void UTerraceMovement::Deinitialize()
 {
+    if(PanelDirty) SaveMix();
     UpdateVRAudio(false);
     Super::Deinitialize();
 }
@@ -146,7 +152,7 @@ bool UTerraceMovement::VRInputBlocked(bool Active,bool Focused,UEnhancedPlayerIn
     bool Held=Down(MenuLeft)||Down(MenuRight)||Down(LeftPress)||Down(RightPress)||
               Down(GrabLeft)||Down(GrabRight)||Down(MixLeft)||Down(MixRight);
     for (const FKey& Key : {EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::Q,EKeys::E,EKeys::C,EKeys::Home,
-        EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
+        EKeys::F,EKeys::P,EKeys::N,EKeys::R,EKeys::SpaceBar,EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
         EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight})
         Held |= PC->IsInputKeyDown(Key);
     NeutralFrames=Held ? 2 : NeutralFrames-1;
@@ -165,6 +171,9 @@ void UTerraceMovement::TestVRGuard(UEnhancedPlayerInput* Input,APlayerController
     if (++Step<8) return;
     if (Step==8)
     {
+        for(int Hand=0;Hand<2;++Hand)
+            Expect(PadReady(Hand,true,true) && !PadReady(Hand,true,false) && !PadReady(Hand,true,true)
+                && !PadReady(Hand,false,true) && PadReady(Hand,true,true),TEXT("lost pad requires fresh press"));
         Expect(!VRRoute && !VRInputBlocked(false,false,Input,PC),TEXT("desktop bypass"));
         Blocked(true); Blocked(true); Blocked(true);
         Expect(!Blocked(true),TEXT("focused input"));
@@ -380,7 +389,7 @@ void UTerraceMovement::Walk(FVector2D Direction,float Seconds)
     const FVector2D Head=Eyes();
     const FVector2D From=Terrace::Slide(Anchor,Head-Anchor,NewPerch);
     const FVector2D Axis=FVector2D(Direction.Y,Direction.X).GetSafeNormal().GetRotated(Camera->GetComponentRotation().Yaw);
-    const double Speed=56.*FMath::Clamp((Amount-.26)/.74,0.,1.);
+    const double Speed=GlideRate()*FMath::Clamp((Amount-.26)/.74,0.,1.);
     Anchor=Terrace::Slide(From,Axis*(Speed*FMath::Clamp(Seconds,0.f,.05f)),NewPerch);
     Place(Head+(Anchor-From),Terrace::Floor(Anchor,NewPerch),0);
 }
@@ -448,11 +457,59 @@ void UTerraceMovement::Tick(float Seconds)
         auto& XR=*GEngine->XRSystem;
         AlignStart(XR.IsHeadTrackingAllowedForWorld(*W) && XR.HasValidTrackingPosition());
     }
+    const double Now=W->GetTimeSeconds();
+    if(DrainStart>=0.) UpdateDrain(Now);
+    if(PanelDirty && Now>=SaveAt) SaveMix();
+    if(ExitArmed) CheckExitTimeout(Now);
+    if(QuenchTime>=0.){
+        const float Heat=FMath::Exp(-float(Now-QuenchTime)*.55f);
+        for(auto& Ref:Coals) if(auto* Coal=Ref.Get()) Coal->SetScalarParameterValue(TEXT("CoalHeat"),Heat<.004f?0.f:Heat);
+        if(Heat<.004f) QuenchTime=-1.;
+    }
     if (W->GetTimeSeconds()>=NextWeather) UpdateWeather(W->GetTimeSeconds());
     const bool Stereo=GEngine && GEngine->XRSystem.IsValid() && GEngine->IsStereoscopic3D()
         && !FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
     UpdateVRAudio(Stereo);
 #if !UE_BUILD_SHIPPING
+    if(DesktopLook && (FParse::Param(FCommandLine::Get(),TEXT("StormUpgrade")) || FParse::Param(FCommandLine::Get(),TEXT("StormReload")))){
+        if(++Step==8) TestUpgrade(FParse::Param(FCommandLine::Get(),TEXT("StormReload")));
+        return;
+    }
+    if(DesktopLook && FParse::Param(FCommandLine::Get(),TEXT("StormReview"))){
+        struct FShot {const TCHAR* Name; double X,Y,Z,Pitch,Yaw; int Rain,Mask,Dark,Frames;};
+        static const FShot Shots[]={
+            {TEXT("Seat"),-183,11,135,-5,18,1000,15,0,120},
+            {TEXT("Rail"),188,38,156,-3,18,1000,15,0,60},
+            {TEXT("West"),6,-186,135,-5,90,1000,15,0,55},
+            {TEXT("East"),-57,186,135,-5,-90,1000,15,0,55},
+            {TEXT("Eave"),188,38,156,53,0,1000,15,0,45},
+            {TEXT("Drain"),188,38,147,-64,0,1000,15,0,45},
+            {TEXT("Storm"),-183,11,135,-5,18,1000,15,0,45},
+            {TEXT("Half"),-183,11,135,-5,18,500,15,0,45},
+            {TEXT("Dry"),-183,11,135,-5,18,500,14,0,78},
+            {TEXT("Tea"),-61,-9,80,-36,20,500,14,0,30},
+            {TEXT("Cold"),-47,126,114,-21,26,500,12,0,202},
+            {TEXT("DarkTea"),-61,-9,80,-36,20,500,12,1,30},
+            {TEXT("Warm"),-47,126,114,-21,26,1000,15,1,40},
+            {TEXT("Pillows"),-49,-39,103,-24,176,1000,15,0,42},
+            {TEXT("Settings"),-183,11,135,-5,18,600,15,0,52}};
+        static int Index=0, Frames=0;
+        if(Index>=UE_ARRAY_COUNT(Shots)){FPlatformMisc::RequestExit(false);return;}
+        const FShot& S=Shots[Index];
+        Camera->SetWorldLocationAndRotation(Base+FVector(S.X,S.Y,S.Z),FRotator(S.Pitch,S.Yaw,0));
+        if(!Frames){
+            Effects=S.Mask;Night=S.Dark;RainPermille=S.Rain;ApplyVisuals();ApplyLevels();
+            if(Index==UE_ARRAY_COUNT(Shots)-1) ShowPanel(true);
+        }
+        UpdateLounge(nullptr);
+        const FString Dir=FPaths::ProjectSavedDir()/TEXT("StormPlay");
+        if(++Frames>=S.Frames){
+            FScreenshotRequest::RequestScreenshot(Dir/(FString(S.Name)+TEXT(".png")),false,false);
+            ++Index; Frames=0;
+        }else if(Index==1 && Frames%6==0)
+            FScreenshotRequest::RequestScreenshot(Dir/FString::Printf(TEXT("Motion%02d.png"),Frames),false,false);
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("TerraceVRCheck")) && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd")))
     {
         TestVRGuard(Input,PC);
@@ -476,14 +533,29 @@ void UTerraceMovement::Tick(float Seconds)
 #if !UE_BUILD_SHIPPING
     if (TestingMix) TestMix(Input);
 #endif
-    if (!InPanel && Mix(Input,PC,L,R,Move,Click))
+    if(Stereo){
+        Move=PadReady(0,Move,LeftAim && LeftAim->IsTracked());
+        const bool Tracked=HasAim();
+        if(!Tracked || LostPad[1]) CanLand=false;
+        Click=PadReady(1,Click,Tracked);
+    }
+    const bool Mixing=!InPanel && Mix(Input,PC,L,R,Move,Click);
+    if (Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;
     }
     // Keyboard equivalents are also useful in desktop Play.
     const auto Held=[&](FKey Key){return PC->IsInputKeyDown(Key);};
-    if (DesktopLook && !InPanel)
+    if (!InPanel && !Mixing)
+    {
+        if (PC->WasInputKeyJustPressed(EKeys::F)) Choose(View);
+        const FKey Keys[]={EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4};
+        for(int I=0;I<4;++I) if(PC->WasInputKeyJustPressed(Keys[I])) Choose(I);
+        if (PC->WasInputKeyJustPressed(EKeys::P)) ResetPillows();
+        if (PC->WasInputKeyJustPressed(EKeys::N)) {Night=!Night;ApplyVisuals();SaveMix();}
+    }
+    if (DesktopLook && !InPanel && !Mixing)
     {
         float DX=0, DY=0;
         PC->GetInputMouseDelta(DX,DY);
@@ -504,7 +576,7 @@ void UTerraceMovement::Tick(float Seconds)
     {
         Click=true;R=FVector2D(int(Held(EKeys::E))-int(Held(EKeys::Q)),-int(Held(EKeys::Home)));
     }
-    if (InPanel)
+    if (InPanel || Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;
@@ -515,7 +587,7 @@ void UTerraceMovement::Tick(float Seconds)
     {
         Pad=Terrace::Gesture(R);
         if (Pad==EPad::Left || Pad==EPad::Right)
-            Place(Eyes(),Player->GetActorLocation().Z-Base.Z-TrackingLift,Pad==EPad::Left ? -30. : 30.);
+            Place(Eyes(),Player->GetActorLocation().Z-Base.Z-TrackingLift,Pad==EPad::Left ? -SnapAngle() : SnapAngle());
         else if (Pad==EPad::Next) Choose((View+1)%4);
         else if (Pad==EPad::Home) Choose(0);
     }

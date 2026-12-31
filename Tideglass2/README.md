@@ -2,7 +2,43 @@
 
 Open Tideglass2.uproject in UE 5.9. The editor and game start on /Game/Tideglass2/Maps/L_Tideglass2. Use Play for desktop review. Start SteamVR with the Beyond tracking before opening Unreal for VR Preview. The project uses DX12, SM6, forward shading and 2x MSAA.
 
-[Placement review](Review/VillasCapeB/MarkedView.png) · [Main couch](Review/VillasCapeReach/Seat.png) · [Cliff homes](Review/VillasCapeB/Homes.png) · [Rail](Review/VillasCapeRoof/Rail.png) · [Lower homes](Review/VillasCapeB/Row.png) · [Tower](Review/VillasCapeRoofFire/Crown.png) · [Original composition](Review/Baseline/Seat.png) · [Video reference](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s)
+[Placement review](Review/VillasCapeB/MarkedView.png) Â· [Main couch](Review/VillasCapeReach/Seat.png) Â· [Cliff homes](Review/VillasCapeB/Homes.png) Â· [Rail](Review/VillasCapeRoof/Rail.png) Â· [Lower homes](Review/VillasCapeB/Row.png) Â· [Tower](Review/VillasCapeRoofFire/Crown.png) Â· [Original composition](Review/Baseline/Seat.png) Â· [Video reference](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s)
+
+## Public edition
+
+This map uses the four original movable bolsters. The optional licensed linen set stays in the local edition. The controls, three rain sectors, fire, tea reflections and island water are shared across both editions. No additional pillow downloads are required.
+
+## Player controls
+
+Follow the [shared controls](../VRWorkflow/controls.md).
+
+- Press M or either wand menu button. Use a mouse or either trigger to point and drag. Tab and arrows navigate and adjust. Enter and Space activate.
+- Start at Home. F1 through F4 select Home, Left sofa, Rail and Right sofa. C cycles, Home returns to the couch and F recenters the current view. On the right pad, center cycles, bottom returns home and left or right snap turns. Hold the top and release on a valid landing. Click off-center on the left pad to glide. WASD and Q/E work on desktop. Default speed is 56 cm/s and default snap is 30 degrees.
+- R pauses or restores the storm. Adjust intensity continuously or in five percentage point steps. Roof rain controls the canopy, Exterior rain the basin, Eaves & runoff both eaves and both drains. Keys 1/2 change all three gains together and preserve individual mutes unless all three are silent. Keys 3/4 change fire, 5/6 breeze and 7/8 surf. Hold a grip and click the same pad vertically for rain on the left or fire on the right. Horizontal clicks adjust breeze. Master reaches 100% and each source allows the original 200% boost.
+- Fire controls flames, active highlights, light and sound. The coals cool after shutdown. N toggles Lights out independently. Room lighting adjusts ten fixtures up to 200% in 5 percentage point steps. Plant motion and Sea spray remain separate. Hiding spray leaves both surf sources audible.
+- Grab and release pillows with either trigger. P or Reset pillows returns just the throws. Reset defaults restores the mix, room, movement, pillows and Home. Confirm Exit within five seconds.
+- Saved/Tideglass2Mix.ini version 2 reads the original Rain into three channels and preserves Surf, PerchLight, Fire, Breeze and the four switches. Last positive intensity is separate from the rain switch and mixer. Changes save on release, idle, close and shutdown.
+
+## Island surf and storm, December 30, 2026
+
+From the rail, follow a smooth swell around both ends of the large island. Whitewater forms at the exposed rock and drifts around the ends. Look for darker gaps between patches, a quiet near face and curling waves on the mainland reef. Compare with the [Bandon Beach approach](https://www.youtube.com/watch?v=NmM-OvhuL68&t=41s).
+
+- Tools/tides.py shares the phase and displacement profile with the surface shading. The rounded shoulders bend inward behind the stack. The foam shader reconstructs three successive arrivals and applies islandFoamGain of 2.5 before clamping coverage. This approximates wave diffraction and foam transport.
+- Tools/island.py supplies the same exposure and delay to the rock wash. The near-side film and the two legacy SpindriftHQ sites 15 and 16 stay disabled. Recheck the contact list when rebuilding the spray mesh. The other 78 sites keep their timing.
+- Tools/storm_field.py drives three sectors of wind-driven rain with staggered gusts and moving density bands. Roof, exterior and drainage fades last 0.32, 0.65 and 1.5 seconds. The cups and tea share a 512 px HDR reflection between the tea surfaces.
+
+The saved materials and map are ready to use. For an optional rebuild, close Unreal and set UE_ENGINE_ROOT to the UE 5.9 Engine directory. The storm scripts default to the standard Epic Games installation. From Tideglass2, run Tools/BuildEditor.ps1 with the appropriate -Engine and -SdkRoot, then run these PowerShell commands as needed.
+
+```powershell
+.\Tools\StormCapture.ps1 apply_island
+.\Tools\StormCapture.ps1 storm_probe
+.\Tools\StormCapture.ps1 install_storm
+.\Tools\StormReview.ps1 -Mode StormReview
+```
+
+Refresh the tray probe before rebuilding the storm materials after enclosure changes. StormReview also supports StormUpgrade, StormReload, PanelTest, WeatherTest, LoungeTest, TerraceTest and TerraceVRCheck. For packaging, set UE_SDKS_ROOT to the AutoSDK and run Tools/Package.ps1 build followed by Tools/Package.ps1 stage with the same fresh -ReleaseName. Use -StageRoot for a separate compatible staging installation.
+
+The local Shipping tests used 70% per axis and 2x MSAA. They covered offscreen startup, controls and saved preferences. Check stereo presentation and frame delivery on the target headset.
 
 ## VR performance and profiling
 
@@ -53,7 +89,7 @@ The script writes each returned tick to Saved/Profiling/VRStartup_*.csv and requ
 
 ## Keep the sightline
 
-The couch occupies the reference camera position. Preserve the V3 perch, the warm homes on the left and the open sea on the right. The primary review camera sits at local (-183, 11, 135) cm with yaw 18° and pitch -5°. The map origin for this assembly is (20000, 0, -15000) cm. Tools/seat_view.py frames this in the editor. Runtime seating and clearance come from the TerraceMotion plugin and the perch layout.
+The couch occupies the reference camera position. Preserve the V3 perch, the warm homes on the left and the open sea on the right. The primary review camera sits at local (-183, 11, 135) cm with yaw 18Â° and pitch -5Â°. The map origin for this assembly is (20000, 0, -15000) cm. Tools/seat_view.py frames this in the editor. Runtime seating and clearance come from the TerraceMotion plugin and the perch layout.
 
 ## Canopy and tower view
 
@@ -85,7 +121,7 @@ Tools/coastal_garden.py projects the front and return windows of the upper rooms
 
 ## Perch finishes and lighting
 
-Light strength on the bottom row of the settings panel adjusts the four lamps and six recessed lights together, from 0 to 200% in 10% steps. Reset defaults restores the original intensities. Closing the panel writes PerchLight to Saved/Tideglass2Mix.ini. Older settings start at 100%. Fire, sky and distant windows remain independent.
+Room lighting controls four lamps and six downlights. See [player controls](#player-controls) for the range, saved settings and independent fire switch.
 
 Run Tools/apply_patina.py last after changing the canopy, furniture or cloth. The shared albedo and roughness masks follow UVs on fabrics and metres on fixed surfaces. PerchDimmer meshes reserve custom primitive data slot 12 for the offset from unity. Keep the PerchDownlight tag on the six spots.
 
@@ -137,7 +173,7 @@ Tools/slope.py loads Tools/reach.py to attach scanned outcrops and build the ree
 
 ## Fire bowl
 
-Compare the [flame](Review/VillasCapeRoofFire/Hearth.png), [coal bed](Review/VillasCapeRoofFire/Coal.png) and [light on the deck](Review/VillasCapeRoofFire/Spill.png). Tools/kindling.py builds the split billets and clinker. Keep channel zero for end grain, char and individual coal heat. Tools/apply_fire.py updates the materials and the existing GasFlame point light. The visible fire and the light share the menu switch. The ember bed retains residual heat with the flames off.
+Compare the [flame](Review/VillasCapeRoofFire/Hearth.png), [coal bed](Review/VillasCapeRoofFire/Coal.png) and [light on the deck](Review/VillasCapeRoofFire/Spill.png). Tools/kindling.py builds the split billets and clinker. Keep channel zero for end grain, char and individual coal heat. Tools/apply_fire.py updates the materials and the existing GasFlame point light. The visible fire and the light share the menu switch. The storm installation adds timed cooling to the ember bed and charred logs. Reapply it after running apply_fire.py.
 
 Flame.usf clips its volume to the first opaque surface using scene depth. Its three flicker frequencies match TerraceLounge.cpp. The source has a 3.28 m reach and casts no dynamic shadows. Check both eyes near the logs and test the fire switch before packaging.
 

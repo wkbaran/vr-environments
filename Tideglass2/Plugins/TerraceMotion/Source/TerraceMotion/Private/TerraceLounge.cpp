@@ -116,6 +116,11 @@ void UTerraceMovement::Drop(FGrip& Hand)
     Body->SetPhysicsAngularVelocityInDegrees(Body->GetPhysicsAngularVelocityInDegrees().GetClampedToMaxSize(215.));
 }
 
+void UTerraceMovement::ResetPillows()
+{
+    for(int I=0;I<Pillows.Num();++I) Restore(I);
+}
+
 void UTerraceMovement::Restore(int32 I)
 {
     if (auto* C=Pillows[I].Get())
@@ -143,7 +148,7 @@ void UTerraceMovement::Grip(FGrip& Hand,bool Pressed,bool Tracked,const FTransfo
             if (!C || Grips[0].Spring->GetGrabbedComponent()==C || Grips[1].Spring->GetGrabbedComponent()==C) continue;
             const FTransform T=C->GetComponentTransform();
             const FVector Local=T.InverseTransformPositionNoScale(Pose.GetLocation()).GetAbs();
-            const FVector Half=NewPerch ? C->GetStaticMesh()->GetBounds().BoxExtent : T.GetScale3D()*FVector(45,45,53);
+            const FVector Half=NewPerch ? T.GetScale3D().GetAbs()*C->GetStaticMesh()->GetBounds().BoxExtent : T.GetScale3D()*FVector(45,45,53);
             const double D=(Local-Half).ComponentMax(FVector::ZeroVector).Size()+.11*Local.Size();
             if (D<Best) { Best=D;Target=C; }
         }
@@ -253,7 +258,15 @@ void UTerraceMovement::TestLounge(UEnhancedPlayerInput* Input)
     }
     else if (Step==6 && Time>7.5)
     {
-        Check(D.Z>66 && D.Z<94 && C->GetPhysicsLinearVelocity().Size()<20,TEXT("drop onto sofa settles above the seat"));
+        // Test the contact against the actual seat plane. A flat linen pillow
+        // comes to rest with its pivot about 9 cm above the cushion.
+        const double Bottom=C->Bounds.Origin.Z-C->Bounds.BoxExtent.Z-Base.Z;
+        const FVector Local=(D-FVector(-193.5734,5.4635,0)).RotateAngleAxis(-18.,FVector::UpVector);
+        const double Speed=C->GetPhysicsLinearVelocity().Size();
+        UE_LOG(LogTemp,Display,TEXT("Sofa pillow %s bottom %.2f speed %.2f"),*D.ToString(),Bottom,Speed);
+        const bool OnSeat=NewPerch ? FMath::Abs(Local.X)<53.534 && FMath::Abs(Local.Y)<77.4
+            && FMath::Abs(Bottom-53.5)<5. && D.Z>53.5 : D.Z>66 && D.Z<94;
+        Check(OnSeat && Speed<20,TEXT("drop onto sofa settles above the seat"));
         UE_LOG(LogTemp,Display,TEXT("LOUNGE COMPLETE failures=%d"),Failures);
         FPlatformMisc::RequestExitWithStatus(false,Failures?1:0);Step=7;
     }

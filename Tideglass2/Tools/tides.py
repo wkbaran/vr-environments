@@ -12,17 +12,40 @@ def shoal(code):
  code=code[:code.index('float dist=min(')]+"""
 float tide=saturate(.39+.45*sin(a)+.11*sin(b));
 float dist=lerp(UV.x,UV.y,tide);
+""" + s['island']['exposure'] + """// Only the mainland shelf develops an overturning lip. Keep the true
+// contact distance for reflection, churning water and foam at the stack.
+float stackZone=(1.-smoothstep(39.,60.,sideMetres))*smoothstep(-70.,-55.,downWave)*(1.-smoothstep(25.,45.,downWave));
+float approach=(1.-lee)*(1.-stackZone);
+// The two shoulders share the incoming phase. The centre takes a
+// longer path, so each front turns inward as it clears the rock.
+// Spread recovery over more than a wavelength to keep crests ordered.
+float wrapWindow=passBy*smoothstep(-43.,-13.,downWave)*(1.-smoothstep(40.,61.,sideMetres));
+"""+s['island']['delay']+"""float wrapZone=wrapWindow*releaseToBank;
+float innerEdge=19.-22.*smoothstep(4.,55.,downWave);
+float arm=wrapZone*smoothstep(innerEdge,innerEdge+10.,sideMetres)*smoothstep(.8,5.,min(UV.x,UV.y));
+float shadow=lee*smoothstep(-7.,12.,downWave+.17*acrossWave)*(1.-smoothstep(4.,31.,sideMetres));
+a-=phaseLag;
+float contactPhase=a;
+float incoming=stackZone*(1.-lee);
 """+code[code.index('float impact='):]
+ code=edit(code,'a+=openSea*','a+=openSea*(1.-.78*max(wrapZone,incoming))*')
+ code=edit(code,'float impact=1-smoothstep(.1,7.,dist);',
+           'float impact=(1.-lee)*(1.-smoothstep(.1,7.,dist));')
  code=edit(code,'float2 kC=',"""
-float shelf=smoothstep(.29,3.9,dist)*(1.-smoothstep(10.,28.,dist));
+float shelf=approach*smoothstep(.29,3.9,dist)*(1.-smoothstep(10.,28.,dist));
 float curl=shelf*(.42+.58*bunch);
 a+=.22*curl*sin(.32*dist+.14*q.x+.37*clockSea);
 float2 kC=""")
+ # Behind the stack the ordinary swell grows back as the shelter fades.
+ # Keep actual distance for rebound, residual foam and waterline turbulence.
+ code=edit(code,'float mainHeight=lerp(.445,.19+.151*bunch,openSea);',"""
+amp*=1.-.53*shadow;
+float mainHeight=lerp(.445,.19+.151*bunch,lerp(openSea,1.,lee));""")
  code=edit(code,'float h=amp*',"""// Positive phase travels toward -kA. Concentrate the crest on its
 // shoreward face, then pitch the top past the base and collapse in the wash.
 float facePhase=-cos(a);
 float rise=smoothstep(.35,1.,sin(a));
-float bar=smoothstep(.42,3.65,dist)*(1.-smoothstep(11.,31.,dist));
+float bar=approach*smoothstep(.42,3.65,dist)*(1.-smoothstep(11.,31.,dist));
 float setWave=saturate(.26+.82*bunch+.12*sin(.25*q.x-.078*q.y+.77*clockSea));
 // The shoulder rises first. A second, narrower parcel runs out over
 // the trough and tips downward before the bore spreads across the shelf.
@@ -37,20 +60,34 @@ float plunge=pitch*lip;
 float toe=rise*exp2(-21.*(facePhase+.37)*(facePhase+.37));
 float hook=rise*exp2(-61.*(tipPhase+.083)*(tipPhase+.083));
 """+profile+"""
+// A rounded shoulder under the same displacement and shading clock.
+// This lift contributes neither a plunging lip nor a foam source.
+float roundCrest=max(arm,incoming*smoothstep(.3,5.,dist));
+float wrapLift=roundCrest*(.39+.22*setWave)*rise*rise;
 float swellFront=bar*rise*smoothstep(-.45,-.25,facePhase)*(1.-smoothstep(-.05,.18,facePhase));
 float running=dot(q,float2(-.239,.369))*frequency+2.079*clockSea+.41*bend;
 float reflected=.93*dist-2.74*clockSea+.67*sin(q.x*.41+.33*clockSea);
 float h=amp*""")
  return edit(code,'sin(a+C1-1.57)));',"""sin(a+C1-1.57)));
-h+=amp*(crestHeight+.063*sin(running)+impact*.14*sin(reflected));""")
+h+=amp*(crestHeight+wrapLift+.063*sin(running)+impact*.14*sin(reflected));""")
 wpo=shoal(s['source']('SoundHQ','WORLD_POSITION_OFFSET'))
 wpo=edit(wpo,'return float3(amp*orbit',"""orbit-=100.*normalize(kA)*slide/frequency;
 orbit+=float2(-2.1,3.7)*cos(running);
 return float3(amp*orbit""")
 sea=shoal(s['materials']['SoundHQ'])
+sea=edit(sea,'float surfZone=', 'float surfZone=approach*')
 sea=edit(sea,'float2 wrinkles=',"""
 // Surface normal of the displaced parametric profile, including horizontal compression.
 float det=ddx(q.x)*ddy(q.y)-ddx(q.y)*ddy(q.x);
+// Rotate the lighting normal with the delayed front, including the sides
+// where the slope changes sign. Use the same world-space Jacobian as foam.
+float2 lagGradient=float2(ddx(phaseLag)*ddy(q.y)-ddy(phaseLag)*ddx(q.y),
+                         ddy(phaseLag)*ddx(q.x)-ddx(phaseLag)*ddy(q.x));
+slope-=(mainHeight*cos(a)+.084*cos(2.*a-1.571))*lagGradient*sign(det)/max(abs(det),.000001);
+// Take the full two-dimensional slope of the bent ridge.
+float2 wrapGradient=float2(ddx(wrapLift)*ddy(q.y)-ddy(wrapLift)*ddx(q.y),
+                          ddy(wrapLift)*ddx(q.x)-ddx(wrapLift)*ddy(q.x));
+slope+=wrapGradient*sign(det)/max(abs(det),.000001);
 float2 invK=kA/dot(kA,kA);
 float2 weights=float2(dot(invK,float2(ddy(q.y),-ddy(q.x))),dot(invK,float2(-ddx(q.y),ddx(q.x))))*sign(det)/max(abs(det),.000001);
 float dSlide=dot(weights,float2(ddx(slide),ddy(slide)));
@@ -76,7 +113,7 @@ float fizz=lerp(c.f(streamA*float2(1.55,3.51)),c.f(streamB*float2(1.55,3.51)),st
 sea=edit(sea,'float froth=c.f(wash*2.37+float2(.21,-.31)*T);','float froth=lerp(c.f(wash*2.37+float2(.21,-.31)*T),fizz,.62);')
 sea=edit(sea,'float glint=',"""
 float lipLace=smoothstep(.23,.72,.46*lace+.36*fizz+.18*froth);
-float peel=smoothstep(.14,.75,pitch+.56*curl+.36*(lipLace-.5));
+float peel=approach*smoothstep(.14,.75,pitch+.56*curl+.36*(lipLace-.5));
 float spilling=peel*smoothstep(.38,.85,lip+.29*liftCrest+.39*(fizz-.5));
 float tumble=pitch*toe*(.29+.71*lipLace)+plunge*smoothstep(.72,1.38,1.-jac);
 float wake=rise*smoothstep(-.09,.19,facePhase)*(1.-smoothstep(.29,.8,facePhase));
@@ -163,6 +200,56 @@ foam=saturate(foam*(1.-.88*hollow)+ShoreFoam*(.28*barrel*trails+feather*(.29+.65
 // Keep the light side textured. Pull stray foam off the shaded face
 // only at the turning crest, preserving the backwash and broken trails.
 foam=saturate(foam*(1.+.81*lipFocus*bar*lip*(lipEdge-.72)));
+// Keep a thin, broken waterline and let residual bubbles fade quickly.
+// This also gates the non-crest backwash terms which use raw rock distance.
+foam*=1.-lee*(.83+.17*smoothstep(.2,2.8,edge));
+// Project the crest onto the fixed contour, so water offshore cannot
+// light up simply because the travelling crest passes under it.
+[branch] if(stackZone>0. && dist<17.){
+ float foamZone=stackZone*(1.-smoothstep(13.,17.,dist));
+ float normalTravel=clamp(dot(away,offshore),-.35,1.);
+ float fixedDist=max(0.,.5*(UV.x+UV.y));
+ float flankFlow=smoothstep(9.,25.,sideMetres);
+ float angleAtRock=contactPhase-length(kA)*fixedDist*normalTravel;
+ // A little extra travel around the ends after the direct strike.
+ float sinceHit=(angleAtRock-1.30-.53*flankFlow)*.159154943;
+ float age=frac(sinceHit);
+ float exposed=1.-smoothstep(-17.,2.,downWave+fixedDist*normalTravel);
+ float shoulder=smoothstep(10.,24.,sideMetres)*(1.-smoothstep(1.,18.,downWave+.17*acrossWave));
+ float flow=max(exposed,shoulder);
+ float pathAlong=sideMetres+downWave*.86;
+ // Advect large patches along each shoulder. Finer bubbles use the
+ // existing water detail, so both eyes follow the same world-space film.
+ float shoalNoise=c.n(float2(.19*pathAlong-.28*clockSea,.33*fixedDist-.12*clockSea));
+ float pocket=c.n(float2(.088*pathAlong-.11*clockSea,.19*fixedDist+.41*shoalNoise));
+ float rippleEdge=1.43*(shoalNoise-.5)+.86*(lace-.5)+.53*(rip-.5);
+ float foamRange=max(0.,edge+rippleEdge);
+ float jetAge=age-.042*foamRange;
+ float surgeFoam=smoothstep(0.,.055,jetAge)*(1.-smoothstep(.12,.46,jetAge));
+ float burst=surgeFoam*(1.-smoothstep(.35,4.8,foamRange))*(.94*exposed+.48*shoulder);
+ // Reconstruct the last three arrivals. Each patch detaches from the
+ // rock, broadens and dissipates. Zero weight at both ends of the loop.
+ float remnants=0.;
+ [unroll] for(int waveIndex=0;waveIndex<3;waveIndex++){
+  float cycles=age+waveIndex;
+  float strength=.78+.22*sin((floor(sinceHit)-waveIndex)*2.39+.17*pathAlong);
+  float travel=(2.7+1.76*pocket)*cycles;
+  float radial=(foamRange-travel)/(.95+.57*cycles);
+  float brokenPatch=smoothstep(.29,.66,.42*shoalNoise+.37*pocket+.21*lace+.26*(froth-.5)+.17*(strength-.78));
+  float lifetime=smoothstep(.04,.32,cycles)*(1.-smoothstep(.45,3.,cycles));
+  remnants+=strength*lifetime*exp2(-1.58*radial*radial)*(.08+.92*brokenPatch);
+ }
+ float frothDetail=.29+.57*whitewater+.31*threads+.19*boil;
+ const float islandFoamGain=2.5;
+ float aerated=islandFoamGain*ShoreFoam*saturate(amp*1.48)*frothDetail*(1.25*burst+.96*flow*remnants);
+ foam=lerp(foam,saturate(foam*(1.-.81*flow)+aerated),foamZone);
+}
+// Broad shaded face and a narrow sky reflection distinguish the swell
+// in the mist. Both follow the raised water, without whitening the lip.
+float sheen=facePhase+.035+.24*(rip-.5)+.17*(swell-.5);
+float waveLight=roundCrest*saturate(amp)*rise;
+col*=1.-.51*waveLight*exp2(-7.*(sheen+.52)*(sheen+.52));
+col+=float3(.19,.36,.40)*waveLight*exp2(-17.*sheen*sheen)*(.44+.86*lace);
 float glint=""")
 sea=edit(sea,'float3 dir=-normalize(V);','col*=1.-.19*hollow;\nfloat3 dir=-normalize(V);')
 sea=edit(sea,'foamColor*(.52+.48*shoreShadow)','foamColor*(.61+.39*shoreShadow)*(.83+.37*veil)*(1.+.39*rollBand*(frothPatch-.57))')
@@ -181,6 +268,12 @@ shared=f'const float swellRate={rate};\n'+shared
 motion,color=passes.split('// SHADE')
 
 def impact_time(code):
+ # Legacy UV0 sites 15 and 16 are the two coast-facing ledges on the stack.
+ # Neither intercepts the incoming crest. Skip the entire event (including
+ # falling sheets and beads) in additive colour and vertex displacement.
+ # UV ids are constant per triangle. The 63 traced sites use a separate path.
+ code=edit(code,'float siteId=floor(UV.x);',
+           'float siteId=floor(UV.x);\nif(siteId==15. || siteId==16.) return float3(0.,0.,0.);')
  # Reuse the continuous sea phase even on the original 17 sites. Only
  # impact strength repeats every 12 waves. Keep ballistic time in seconds.
  a=code.index('// Same twelve crest times')

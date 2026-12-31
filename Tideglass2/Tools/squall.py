@@ -187,3 +187,5 @@ materials['CanopyHQ']=leaf_cost['canopy'](materials['CanopyHQ'])
 moss_detail=runpy.run_path(str(original.parent/'near_moss.py'))
 for key in ('HeadlandHQ','Littoral'):
  materials[key]=moss_detail[key.lower()](materials[key])
+island=runpy.run_path(str(original.parent/'island.py'))
+materials['HeadlandHQ']=island['shelter_wash'](materials['HeadlandHQ'])

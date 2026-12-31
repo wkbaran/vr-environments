@@ -29,14 +29,34 @@ private:
         int32 Channel;
         float BaseGain;
         EWeather Weather;
-        double LastRange=-1.;
-        float LastSample=-1.f;
     };
     TArray<FLayer> Layers;
-    int32 Levels[5]={10,10,10,10,10}; // four audio buses, then perch light
-    TMap<TWeakObjectPtr<class ULocalLightComponent>,float> PerchLights;
-    void ApplyPerchLighting();
+    // Gains use 5 percentage points per tick. Split buses retain the inherited 200% range.
+    enum { RoofBus, FireBus, BreezeBus, SurfBus, ExteriorBus, RunoffBus, BusCount };
+    static bool IsRainBus(int32 I) { return I==RoofBus || I==ExteriorBus || I==RunoffBus; }
+    int32 Levels[BusCount]={20,20,20,20,20,20};
     int32 Effects=15;
+    int32 RainPermille=1000;
+    double DrainStart=-1., SaveAt=0., ConfirmUntil=0.;
+    bool RainRunning=false, PersistMix=false;
+    TWeakObjectPtr<class UStaticMeshComponent> DripMesh;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> Coals;
+    double QuenchTime=-1.;
+    bool Burning=false;
+    void UpdateDrain(double Now);
+    void ResetPillows();
+    void CheckExitTimeout(double Now);
+    void MarkMixDirty();
+    void AdjustShortcut(int32 Channel,int32 Direction);
+    int32 SliderValue(int32 Index) const;
+    // Preserve the legacy channel levels and defaults when loading older saves.
+    int32 Turn=1, Glide=1, Master=20, Lamp=20, Night=0;
+    bool ExitArmed=false, DesktopPanel=false;
+    TMap<TWeakObjectPtr<class ULocalLightComponent>,float> WarmLights;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> LampFaces, FireReflections;
+    double SnapAngle() const { return 15.*(Turn+1); }
+    double GlideRate() const { return Glide==0?32.:Glide==1?56.:86.; }
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> RainLayers;
     void SaveMix();
     UPROPERTY(Transient) TObjectPtr<UInputAction> MenuLeft;
     UPROPERTY(Transient) TObjectPtr<UInputAction> MenuRight;
@@ -48,7 +68,7 @@ private:
     void ApplyVisuals();
     void ShowPanel(bool Open);
     void DrawPanel();
-    void SelectControl(int32 Index);
+    void SelectControl(int32 Index,int32 Direction=1);
     void SetSlider(int32 Index,double X);
     bool PanelInput(class UEnhancedPlayerInput* Input,APlayerController* PC);
     bool PanelOpen=false,MenuDown=false,BlockUntilUp=false,PanelDirty=false;
@@ -71,6 +91,7 @@ private:
 #if !UE_BUILD_SHIPPING
     bool TestingMix=false;
     bool TestingPanel=false;
+    void TestUpgrade(bool Reload);
     void TestPanel(class UEnhancedPlayerInput* Input);
     void TestMix(class UEnhancedPlayerInput* Input);
 #endif
@@ -111,6 +132,13 @@ private:
     TSharedPtr<struct FTerraceAudioRoute,ESPMode::ThreadSafe> VRRoute;
     double NextDeviceCheck=0.;
     bool WasVR=false;
+    bool LostPad[2]={};
+    bool PadReady(int Hand,bool Pressed,bool Tracked)
+    {
+        if(!Pressed) LostPad[Hand]=false;
+        else if(!Tracked) LostPad[Hand]=true;
+        return Pressed && !LostPad[Hand];
+    }
     int32 NeutralFrames=0;
     void UpdateVRAudio(bool Active);
     void CancelVRGesture();
@@ -123,15 +151,14 @@ private:
     void Choose(int32 I);
     void AlignStart(bool Tracked);
     int32 StartFrames=0;
+    bool NewPerch=false, DesktopLook=false;
     double TrackingLift=0.;
-    bool DesktopLook=false;
     void Walk(FVector2D Direction,float Seconds);
     void Preview();
     FVector2D Eyes() const;
     FVector Base=FVector::ZeroVector;
     FVector2D Anchor=FVector2D::ZeroVector;
     int32 View=0;
-    bool NewPerch=false;
     bool Seated=true, CanLand=false, Ready=false;
     FVector2D Landing=FVector2D::ZeroVector;
     Terrace::EPad Pad=Terrace::EPad::Idle;
