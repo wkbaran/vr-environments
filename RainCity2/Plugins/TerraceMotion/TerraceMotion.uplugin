@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3, "Version": 1, "VersionName": "1.0",
+  "FriendlyName": "Vantage Terrace Movement",
+  "Description": "Grounded movement and seating for Rain City V2.",
+  "Category": "VR",
+  "EnabledByDefault": true,
+  "Modules": [{"Name":"TerraceMotion","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"EnhancedInput","Enabled":true}]
+}

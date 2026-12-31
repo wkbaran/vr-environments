@@ -1,5 +1,7 @@
 # Beyond 2e performance and image quality
 
+For a fixed gas hearth, see the [matched live and baked ring measurements](rain-fire-tea.md#baked-gas-ring). Compare whole frames with identical renderer settings. Check the near overhead view because ray marching cost changes with pixel coverage. Keep the bake independent of runtime Niagara Fluids when obstacles are static.
+
 The development reference is a Bigscreen Beyond 2e on an RTX 3090 with 24 GB of VRAM. Recheck the active headset mode and hardware. Optimize for steady motion and a crisp view during involuntary head movement. A beautiful paused image can hide a poor VR experience.
 
 ## Budget by actual refresh rate

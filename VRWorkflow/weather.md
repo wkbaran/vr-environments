@@ -28,6 +28,8 @@ Trace runoff from the real catchment. Grow a hanging bead, release it along a fa
 
 ## Adjustable rainfall
 
+For an open terrace, use [Rain City 2’s wind, runoff and exposure settings](rain-fire-tea.md#wind-and-runoff). Follow a gust through both side views and a drip from roof to catchment while leaning at the rail. The seated view alone missed both failures.
+
 For a rain slider, use the approved storm as 100%. At lower intensities keep individual drops legible. Select fewer streaks, glass beads and runoff sources using stable per-drop or per-lane values. Keep the clock running when the setting changes. Use one decision for a roof drop, its impact spray and its ring, so a splash always has a source.
 
 Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level.

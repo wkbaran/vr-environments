@@ -13,6 +13,7 @@ Align an adjacent table to the seated reach. A useful starting point is a top tw
 Build a seat or bed edge, a small surface within reach, one wall bay, a corner, a ceiling junction, the window and one functioning light source. Include enough exterior depth to judge the composition. Check seated and reclined sightlines, glare, head clearance, a reachable control and a safe route out. Review this section before repeating modules around the room.
 
 - Ground the bed in a real base. Show where weight compresses pillows, where the duvet bridges a fold and how fabric drops over an edge. Vary seam tension and leave some quiet fabric. Let a throw follow the support and fold over the edge under gravity. Check the underside for clipping, floating corners and stretched weave. Keep loose pillows independently grabbable. Test both hands, drop, settling, collision, recovery out of bounds and reset without obstructing the seat or forcing the camera.
+- Set the fuller, heavier edge of each upright pillow at the bottom. When dressing opposite sofas, turn the pillow around the vertical axis so the filling still settles toward the seat. Check the seam against the arm, cushion and blanket from both seated and standing views.
 - Trace each fitting back to a mount. Use return brackets on pulls, a recess behind a grille, a plausible route for conduit and a thin seal around glazing. Inspect corners from the floor and the far end of the wall. Keep ceiling relief shallow unless a mechanism needs the space.
 - Let ordinary props imply use. A book under a lamp, a tea tray, slippers or a small playful object can establish more scale than a wall of blinking panels. Keep clear space to set something down. In a sparse room, concentrate the detail into one shelf or corner.
 - Give windows enough thickness to read as openings. Show the inside of a deep porthole from the pillow. Make mullions believable from behind and keep their joints clean. Follow [distance](distance.md) for the view through them.
@@ -29,6 +30,8 @@ Build a seat or bed edge, a small surface within reach, one wall bay, a corner, 
 Try standard lit materials first. Test more elaborate layering such as Substrate on a copy if a glaze, varnish, wet film or fabric sheen is a visible limitation. Verify compatibility, shader compilation, stereo appearance and cost in the selected renderer before changing the project. Preserve smooth surfaces where reflections matter and filter high-frequency normals at distance.
 
 ## Tea service
+
+For the current finish, use [the shared celadon and sencha reflection](rain-fire-tea.md#celadon-and-sencha). Leave the inner glaze exposed above the liquid. Match the tray capture to the room and use different mip levels for the tea and speckled porcelain. Recheck both materials when the player dims the lamps or extinguishes the burner.
 
 Use the [Amayadori service](../Amayadori/Tools/tea_service.py) as a recurring object and a check on physical scale across worlds. Keep the hollow spout, lid, paired cups, saucers, tray and celadon glaze. Give the tray a stable surface and leave the player's real seat clear. Include green tea in both cups and wooden saucers. Add a notebook and pen or varied leather-bound books where they fit. Reuse the source geometry in each project and keep its materials local.
 

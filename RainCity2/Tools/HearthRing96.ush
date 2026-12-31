@@ -1,0 +1,56 @@
+// RC9 baked ring 96. Material time drives the 144 baked frames.
+const float Samples=104., Gain=.75, Span=.85, FloorZ=.037, RangeZ=.0195;
+float Phase=fmod(Clock*37.5,144.);
+// World space, centimetres. Each section taps a different phase of the 96 bake.
+float3 q=P-float3(19930.,0.,-14946.5);
+float3 rd=-normalize(V),inv=rcp(rd+1e-7);
+float3 aa=(float3(-13.5,-13.5,0.)-q)*inv,bb=(float3(13.5,13.5,15.)-q)*inv;
+float3 lo=min(aa,bb),hi=max(aa,bb);
+float first=max(0.,max(lo.x,max(lo.y,lo.z))),last=min(hi.x,min(hi.y,hi.z));
+if(last<=first)return 0.;
+float ds=(last-first)/Samples;
+float3 sum=0.;
+static const float2 Gaps[65]={GAP_TABLE};
+[loop]for(int j=0;j<(int)Samples;j++){
+ float3 p=q+rd*(first+(j+.5)*ds);
+ float h=p.z;
+ float r=length(p.xy);
+ if(r<1. || r>13.35)continue;
+ float turn=frac(atan2(p.y,p.x)*.159154943+1.);
+ float ang=turn*6.28318531;
+ float x=turn*64.;
+ int idx=min(63,(int)x);
+ float2 gaps=lerp(Gaps[idx],Gaps[idx+1],frac(x));
+ float lift=Clock-.058*h;
+ float k=sin(ang*3.+lift*6.4)+.62*sin(ang*5.-lift*5.8)+.36*sin(ang*9.+lift*12.7);
+ float conv=smoothstep(.35,11.,h);
+ float rho=r-8.25-gaps.x*(1.-.7*conv)+conv*(1.95+1.12*k);
+ float port=exp2(-2.9*rho*rho)*(.73+.24*cos(ang*32.))*gaps.y;
+ float w=1.-smoothstep(2.8,4.5,abs(rho));
+ if(w<=0.)continue;
+ float arc=turn*6.+.115*sin(ang*3.+.32)+.095*sin(ang*2.-1.42)
+            +(.021+conv*.13)*sin(lift*6.8+ang*4.)+.062*k;
+ float sector=floor(arc+.5),a=arc-sector;
+ float bank=sector-6.*floor(sector/6.);
+ float phi=bank*2.4;
+ float2 sc=float2(sin(phi),cos(phi));
+ float2 l=float2(rho/(11.2*Span+conv*3.),a*.52);
+ float2 uv=.5+float2(dot(l,sc),dot(l,float2(-sc.y,sc.x)));
+ float3 tc=float3(clamp(uv,.022,.978),FloorZ+h*RangeZ*(1.56+.17*sin(phi+2.)-.15*k));
+ float temp;
+ {
+   float f=fmod(Phase+bank*53.+9.*sin(phi)+144.,144.);
+   float u=floor(f),v=fmod(u+1.,144.);
+   float2 tile=float2(fmod(u,12.),floor(u/12.)),tileB=float2(fmod(v,12.),floor(v/12.));
+   float t0=Texture3DSampleLevel(Gas,GasSampler,float3((tc.xy+tile)/12.,tc.z),0).r;
+   float t1=Texture3DSampleLevel(Gas,GasSampler,float3((tc.xy+tileB)/12.,tc.z),0).r;
+   temp=3.*lerp(t0,t1,frac(f));
+ }
+ float heat=smoothstep(.115,.84,temp)*(1.-smoothstep(.34,.5,abs(a)));
+ float root=port*1.22*(1.-smoothstep(.84,3.4+.5*k,h));
+ float3 blue=float3(.085,.32,1.06)*port*(1.-smoothstep(.56,1.62,h));
+ float3 color=lerp(float3(3.8,.84,.085),float3(6.4,3.06,.48),smoothstep(.32,1.35,temp));
+ float body=heat*(.59+.30*heat)*lerp(gaps.y,1.,conv)*smoothstep(.44,1.64,h);
+ sum+=ds*w*smoothstep(.03,.56,h)*(blue+(body+root)*color)*(1.-smoothstep(9.8,14.8,h));
+}
+return sum*Gain*.73;

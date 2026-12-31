@@ -6,6 +6,8 @@ See [Solenne sources](../Solenne/SOURCES.md) for the furniture, textiles, plants
 
 ## Rain City and Tideglass
 
+Rain City 2 reuses the original Rain City geometry and materials listed below. The terrace adds procedural weather audio, locally generated meshes, a baked Niagara temperature volume and a local HDR room capture. Its public map uses the original sateen throw meshes. The unused private linen experiment is excluded. See [the implementation notes](../VRWorkflow/rain-fire-tea.md).
+
 Rain City's material inputs include the following [ambientCG](https://docs.ambientcg.com/license/) sets. Tideglass also uses material assets from the terrace project.
 
 | Material | Authoring input |

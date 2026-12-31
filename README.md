@@ -16,11 +16,12 @@
 
 ## Environments
 
-The first three worlds draw on videos by [Retrocausal Memories](https://www.youtube.com/channel/UC1JtuuVpw66uHXDVhZpQ1qA). Aura Flow Ambience inspired Amayadori. Verdant draws on a rainy cityscape by VantaBliss. Select a preview to enlarge it or a video still to watch the original on YouTube. Solenne, Undercroft and Sidereal have looping tours with a few seconds at each viewpoint. The stills below each tour open at full resolution.
+Rain City 2 revisits the original rooftop in UE 5.9. The original Rain City, Tideglass2 and Xpedition draw on videos by [Retrocausal Memories](https://www.youtube.com/channel/UC1JtuuVpw66uHXDVhZpQ1qA). Aura Flow Ambience inspired Amayadori. Verdant draws on a rainy cityscape by VantaBliss. Select a preview to enlarge it or a video still to watch the original on YouTube. Solenne, Undercroft and Sidereal have looping tours with a few seconds at each viewpoint. The stills below each tour open at full resolution.
 
 | Unreal Engine preview | YouTube inspiration |
 | :---: | :---: |
 | [<img src="docs/images/RainCityLounge.png" alt="Two red sofas flank a lantern-lit table overlooking Rain City's neon skyline" width="480">](docs/images/RainCityLounge.png)<br>**Rain City** | [<img src="https://i.ytimg.com/vi/fxTH-zfnW-Y/maxres2.jpg" alt="A lantern-lit terrace above a rainy neon skyline" width="480">](https://www.youtube.com/watch?v=fxTH-zfnW-Y)<br>[▶ Neo Bangkok 2078](https://www.youtube.com/watch?v=fxTH-zfnW-Y) |
+| [<img src="docs/images/RainCity2.png" alt="Red sofas and a gas fire above the rainy blue skyline of Neon Basin" width="480">](docs/images/RainCity2.png)<br>**Rain City 2** | [<img src="https://i.ytimg.com/vi/fxTH-zfnW-Y/maxres2.jpg" alt="Neo Bangkok at night" width="480">](https://www.youtube.com/watch?v=fxTH-zfnW-Y)<br>[Neo Bangkok 2078](https://www.youtube.com/watch?v=fxTH-zfnW-Y) |
 | [<img src="docs/images/Tideglass2.png" alt="The Tideglass2 couch view with glowing cliff homes on the left, surf on the right and a fire beside the tea table" width="480">](docs/images/Tideglass2.png)<br>**Tideglass2** | [<img src="https://i.ytimg.com/vi/QfgOFJ8PJ1s/maxres2.jpg" alt="Cliffside homes and surf in Neo Atlantic" width="480">](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s)<br>[▶ Neo Atlantic at 7:32](https://www.youtube.com/watch?v=QfgOFJ8PJ1s&t=452s) |
 | [<img src="docs/images/Xpedition.png" alt="Xpedition’s ivory cabin, sofas and reflecting pool overlooking the clouds" width="480">](docs/images/Xpedition.png)<br>**Xpedition** | [<img src="https://i.ytimg.com/vi/WjY0s0ALnRU/maxres2.jpg" alt="A spacecraft lounge and reflecting pool above the clouds" width="480">](https://www.youtube.com/watch?v=WjY0s0ALnRU)<br>[▶ Stasis](https://www.youtube.com/watch?v=WjY0s0ALnRU) |
 | [<img src="docs/images/Amayadori.png" alt="A quilted daybed and celadon tea set facing a window seat and rain in the cedars" width="480">](docs/images/Amayadori.png)<br>**Amayadori** | [<img src="https://i.ytimg.com/vi/PxA1NnGunMY/maxresdefault.jpg" alt="A lamp beside a forest window in the original video" width="480">](https://www.youtube.com/watch?v=PxA1NnGunMY)<br>[Cozy Bedroom Ambience for Night time Relaxation](https://www.youtube.com/watch?v=PxA1NnGunMY) |
@@ -28,6 +29,8 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/Solenne.png"><img src="docs/images/Solenne.webp" alt="Solenne’s rain-streaked skyline, tea service, daybed and listening shelf" width="480"></picture>](docs/images/Solenne.webp)<br>**Solenne** · [Still](docs/images/Solenne.png) · [Daybed](docs/images/SolenneDaybed.png) | [<img src="https://i.ytimg.com/vi/v2NjCGVxA8I/hqdefault.jpg" alt="One of the four city apartment references" width="480">](https://www.youtube.com/watch?v=v2NjCGVxA8I)<br>[All four references](Solenne/README.md) |
 | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/Undercroft.png"><img src="docs/images/Undercroft.webp" alt="Undercroft’s galley, electronics bench, transit map, exposed ceiling pipes and passing night train" width="480"></picture>](docs/images/Undercroft.webp)<br>**Undercroft** · [Still](docs/images/Undercroft.png) | [<img src="https://i.ytimg.com/vi/t5-ioZq_FU0/hqdefault.jpg" alt="Rainy rail district in Away From Everything" width="480">](https://www.youtube.com/watch?v=t5-ioZq_FU0)<br>[Away From Everything](https://www.youtube.com/watch?v=t5-ioZq_FU0) |
 | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/Sidereal.png"><img src="docs/images/Sidereal.webp" alt="Sidereal’s observation window, workstation, field journal and four nebulae before lights out" width="480"></picture>](docs/images/Sidereal.webp)<br>**Sidereal** · [Still](docs/images/Sidereal.png) | [<img src="https://i.ytimg.com/vi/bjQUCecur3w/hqdefault.jpg" alt="The dark observation bedroom that inspired Sidereal" width="480">](https://www.youtube.com/watch?v=bjQUCecur3w)<br>[Observation bedroom](https://www.youtube.com/watch?v=bjQUCecur3w) · [Cabin design and lights out](https://www.youtube.com/watch?v=ZEPQDxEXRBU) |
+
+**[Rain City 2](RainCity2/README.md)** returns to Neon Basin with gusts sweeping across the terrace, runoff falling into the channel below the rail, a blue glass gas ring and a speckled celadon tea service. See the [rain, fire and tea guide](VRWorkflow/rain-fire-tea.md) for the settings and comparisons.
 
 **Rain City** places you on a sheltered terrace overlooking Neon Basin. Watch air taxis cross the skyline, turn down the traffic, or listen to rain hitting the canopy and running through the gutters.
 
@@ -48,6 +51,7 @@ The first three worlds draw on videos by [Retrocausal Memories](https://www.yout
 | Environment | Unreal Engine | Project | Editor map |
 | --- | --- | --- | --- |
 | Rain City | 5.8 | `RainCity/AmbientRetreat.uproject` | `L_RainCity_V2` |
+| Rain City 2 | 5.9 | `RainCity2/RainCity2.uproject` | `L_RainCity_V2` |
 | Tideglass2 | 5.9 | `Tideglass2/Tideglass2.uproject` | `L_Tideglass2` |
 | Xpedition | 5.9 | `Xpedition/Xpedition.uproject` | `L_Xpedition` |
 | Amayadori | 5.9 | `Amayadori/Amayadori.uproject` | `L_Amayadori` |
@@ -62,7 +66,7 @@ Each world opens independently on Windows. Install the matching Unreal Engine ve
 
 ### Download one environment
 
-For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `Tideglass2`, `Amayadori`, `Verdant`, `Solenne`, `Undercroft` or `Sidereal`. Use the folder name exactly as shown.
+For a smaller checkout, use the commands below in PowerShell. This example downloads Xpedition and the shared tools, documentation and asset catalog. To choose another world, replace `Xpedition` in **both** commands that name it with `RainCity`, `RainCity2`, `Tideglass2`, `Amayadori`, `Verdant`, `Solenne`, `Undercroft` or `Sidereal`. Use the folder name exactly as shown.
 
 ```powershell
 git lfs install
@@ -130,7 +134,7 @@ Opening the SteamVR dashboard cancels an active gesture. Release held controls b
 
 Each project keeps its own configuration, content, tools and copy of the movement plugin. The floor boundaries, seat locations and sound controls vary by environment. Test shared input changes in each affected world.
 
-Use `python VRWorkflow/inspect_project.py Tideglass2` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity`, `Xpedition`, `Amayadori`, or `Verdant` to inspect another world. The inspection runs without opening Unreal.
+Use `python VRWorkflow/inspect_project.py Tideglass2` from the repository root to check a project’s engine, maps and renderer settings. Substitute `RainCity`, `RainCity2`, `Xpedition`, `Amayadori`, or `Verdant` to inspect another world. The inspection runs without opening Unreal.
 
 The [asset library](AssetLibrary/README.md) catalogs reusable materials and can restore verified source files for authoring. The existing environments include their imported Unreal assets and open without a separate library download.
 

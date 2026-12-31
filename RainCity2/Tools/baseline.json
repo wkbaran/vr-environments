@@ -1,0 +1,18 @@
+{
+ "fixed": [
+  "/Game/Retreat/V2/Wood067/Materials/M_Wood067_Timber",
+  "/Game/Retreat/V2/Wood067/Materials/M_Wood067_Furniture",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_Core_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_Crim_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_West_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_North_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_Circuit_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_East_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_Plaza_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/City/M_Lit_Screen_Glass",
+  "/Game/Retreat/V2/AtmosphereV1/Hero/M_Lit_Core_Roof",
+  "/Game/Retreat/V2/AtmosphereV1/Ground/M_Ground_Black",
+  "/Game/Retreat/V2/AtmosphereV1/Ground/M_Ground_Canopy",
+  "/Game/Retreat/V2/AtmosphereV1/Ground/M_Ground_LightPool"
+ ]
+}

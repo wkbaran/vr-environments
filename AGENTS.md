@@ -6,6 +6,7 @@ Build a place Bill can comfortably spend an evening in. Start at the viewer's ey
 
 - Read the current brief and the world's latest handoff. For a new environment run `python VRWorkflow/inspect_project.py .` from the repository root. For an existing one replace `.` with its project folder. Confirm the actual descriptor, source revision, open map, Play state and launch target. Old images, defaults and build markers are clues. Check the live state.
 - Prefer Unreal and Blender MCPs. Verify each required connection read-only. If a connection fails, ask for help before switching to Computer Use for that editor. Continue independent work meanwhile. Use available tools directly, preserve unsaved changes, stop Play before edits and keep one writer per project. Leave Windows security and lock settings alone. Never write directly to OneDrive-managed folders.
+- Check both personal and public Desktop folders for duplicates. Keep the source shortcut and icon beside the build. Follow the [desktop delivery guidance](VRWorkflow/release.md#test-the-installed-build).
 - Keep each world independently runnable in its own Unreal project. Reuse techniques and licensed inputs. Keep maps, packages, controls, runtime dependencies and settings local. Check the [asset library](AssetLibrary/README.md) before sourcing assets.
 - Use Tideglass2 first for recent production lessons, Verdant for natural systems and lighting, and earlier worlds for proven details. See the [worked example](VRWorkflow/tideglass.md) when borrowing. Verify compatibility against the active project. Keep world-specific settings in its [handoff](VRWorkflow/handoff.md).
 
@@ -30,6 +31,10 @@ For a new world follow the sequence below. For a revision, capture the reported 
 | 12 | [Package and verify](VRWorkflow/release.md) and [leave a handoff](VRWorkflow/handoff.md) | The launcher resolves to the intended build, results are documented and publication follows the user's scope. |
 
 ## Quality and evidence
+
+For recurring props, start with the [tested rain, fire and tea settings](VRWorkflow/rain-fire-tea.md). Fit the rain shelter from the furthest eye position, compare live and baked fire at the same screen size, and share one local reflection between speckled porcelain and tea. Exercise lamp, burner, rain and volume controls independently after material changes. Check motion and both side views in the headset.
+
+Before packaging, check free space on the source and staging volumes. Record the verified build path and all shortcut and dashboard targets. Identify superseded releases separately from source, recovery snapshots and Git LFS stores. Get permission before removing anything.
 
 Always upload screenshots for Bill to the **VR Environments** project in ChatGPT before sharing them. Verify each upload and include the uploaded images or links in the reply. Local Windows paths alone are not visible in chat.
 

@@ -4,6 +4,10 @@ Keep the last working release until its replacement passes review. Use a separat
 
 ## Prepare the build
 
+Check free space before compiling. Keep one confirmed launch directory per world and record which earlier release still serves as rollback. After acceptance, list obsolete staging copies and caches with measured sizes for approval. Preserve source, AutoSDKs, recovery files and Git/LFS data. Check both desktop folders and the dashboard manifest before retiring a build.
+
+If UBA initialization stops at the first space in the project path, check nested UBT arguments. Rain City 2 uses the UBA_ROOT environment variable without repeating the path in an unquoted -UBARootDir argument. For a local install without debug symbols, retain the PDB with the archived binary and hash every installed file against the archive.
+
 1. Record the source revision or local snapshot, pending edits, project, engine, native modules, target platform and selected launch preset. Reconcile the editor map, `GameDefaultMap`, explicit cook list, game mode and any command-line overrides. Check the current saved level and dependencies.
 2. Verify the runtime renderer, OpenXR plugin, input and settings paths. Check inherited shader formats. For a deliberate Windows SM6-only target, remove unwanted inherited DX11 and DX12 SM5 entries and confirm the resulting shader archive. Keep alternate targets when needed and test them separately.
 3. Rebuild changed native code for the intended target. An editor session can still have the old binary loaded. Package Win64 Shipping with the project's verified BuildCookRun recipe. Keep build, cook, staging and archive logs. Record the exact command with private values removed.
@@ -23,6 +27,8 @@ Build the licensed local edition from a saved snapshot first. For Git, generate 
 1. Launch the installed bootstrap executable from the intended working directory with the project's VR and RHI arguments, e.g. `-vr -dx12` for a DX12 VR build. Avoid competing SteamVR clients. Check the actual map, seat, sound, controls and preset. Preserve global runtime settings.
 2. Report separately whether the process started, rendered a frame and delivered a stable stereo session. A headless smoke test, timed wait or editor-only camera tour cannot prove Shipping rendered. Check the target's build guards. Repeat the [headset review](performance.md#what-to-look-for-through-the-lenses) and settings persistence in the package when available. Document any pending physical checks.
 3. For the requested desktop launcher, use a distinct name, stable icon, absolute installed target, working directory and verified arguments. Resolve the actual Desktop and inspect the saved shortcut. If it is OneDrive-managed, keep the launcher beside the release. Where the local shared Desktop is writable and appropriate, a copy there also appears on the Windows desktop. Never write to the synced folder. Preserve the prior launcher until the replacement is verified.
+
+For a synced desktop, supply a local installer that verifies the build, checks both desktop folders for duplicates and leaves existing links intact. Test the installer against temporary folders.
 
 ## Troubleshoot only the failing stage
 

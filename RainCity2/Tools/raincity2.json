@@ -1,0 +1,17 @@
+{
+ "rain": [
+  "/Game/Retreat/V2/AtmosphereV1/Materials/M_EaveDrops.M_EaveDrops",
+  "/Game/Retreat/V2/AtmosphereV1/Materials/M_RainImpactRings.M_RainImpactRings",
+  "/Game/Retreat/V2/BasinEffects/Materials/M_BasinRain.M_BasinRain",
+  "/Game/Retreat/V2/Nocturne/Materials/M_SilverRain.M_SilverRain",
+  "/Game/Retreat/V2/Nocturne/Materials/M_WindRain.M_WindRain"
+ ],
+ "roofs": {
+  "Access": 125,
+  "Soffits": 125,
+  "Service": 125,
+  "Apron": 125,
+  "Relay": 37,
+  "Beacons": 37
+ }
+}

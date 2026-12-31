@@ -1,0 +1,8 @@
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/
+__pycache__/
+*.blend1
+Content/PrivateLinen/
+*.lnk
