@@ -28,7 +28,7 @@ def ship(key,i='',p=(0,0,0),rot=(0,0,0),shade=None):
  mesh=u.load_asset('/Game/Xpedition/Ship/SM_'+mesh_key);m=u.load_asset('/Game/Xpedition/Surfaces/M_'+(shade or key))
  assert mesh and m,key
  c.set_mobility(u.ComponentMobility.MOVABLE if loose else u.ComponentMobility.STATIC)
- if key=='Water':
+ if key in ('Water','Tea'):
   prop(c,disallow_nanite=True)
   ns=mesh.get_editor_property('nanite_settings')
   if ns.get_editor_property('enabled'):
@@ -38,8 +38,10 @@ def ship(key,i='',p=(0,0,0),rot=(0,0,0),shade=None):
  c.set_static_mesh(mesh);c.set_material(0,m)
  c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
  return a
+# Keep the seated 76-inch span open. Match the five sewn throws in cabin.py.
+throws={2:(-74,-204,74),3:(-68,204,-79),4:(12,206,-101),5:(5,-202,105),9:(-159,129,-7)}
 def furniture():
- for i,(x,y,yaw) in enumerate([(-162,-34,8),(-163,34,-7),(-97,-191,69),(-105,194,-79),(-29,194,-105),(-23,-187,105),(50,-196,87),(43,189,-102),(-158,-81,14),(-159,81,-7)]):
+ for i,(x,y,yaw) in throws.items():
   a=ship('Bolster',i,(x,y,65.4+.52*((i*5)%3)),((i*13%31-15)*.61,16+i*11%18,yaw),'Sage' if i%3 else 'Linen')
   a.set_actor_scale3d(u.Vector(1.+.035*((i*7)%3-1),.91+.04*((i*3)%5),.95+.035*((i*7)%4)))
   a.set_actor_location(u.Vector(x,y,65.4+.52*((i*5)%3)),False,True)
@@ -67,14 +69,42 @@ def sky():
   c=a.get_component_by_class(u.PointLightComponent);c.set_mobility(u.ComponentMobility.MOVABLE)
   prop(c,intensity=13.,intensity_units=u.LightUnits.LUMENS,light_color=u.Color(255,196,132,255),source_radius=6.,attenuation_radius=274.)
 def sounds():
- for key,xyz,gain in [('Water',(227,0,17),.57),('Engines',(-140,722,55),.59),('Air',(50,-10,316),.61),('Music',(0,0,150),.39)]:
+ # Keep the pool and optional music. Replace the two original cabin loops.
+ for old in ('Engines','Air'):
+  label='XP | Sound '+old
+  if label in present:
+   obj=present[label]
+   assert isinstance(obj,u.AmbientSound) and obj.get_component_by_class(u.AudioComponent).get_editor_property('sound').get_name()=='A_'+old
+   assert actor.destroy_actor(obj)
+   del present[label]
+ for key,xyz,gain in [('Water',(227,0,17),.57),('Music',(0,0,150),.39)]:
   wave=u.load_asset('/Game/Xpedition/Audio/A_'+key)
-  prop(wave,looping=True);u.EditorAssetLibrary.save_loaded_asset(wave,False)
+  assert wave and wave.get_editor_property('looping')
   a=at('Sound '+key,u.AmbientSound,xyz)
-  a.set_actor_location(u.Vector(*xyz),False,True)
-  c=a.get_component_by_class(u.AudioComponent);c.set_sound(wave)
-  prop(c,volume_multiplier=gain,auto_activate=key!='Music')
+  c=a.get_component_by_class(u.AudioComponent)
+  c.set_sound(wave)
+  prop(c,volume_multiplier=gain,auto_activate=False)
   if key=='Water':
    att=c.get_editor_property('attenuation_overrides')
    prop(att,attenuation_shape_extents=u.Vector(218,0,0),falloff_distance=610.,spatialize=True,attenuate=True)
    prop(c,override_attenuation=True,attenuation_overrides=att)
+
+ # Sidereal ship mix. All coordinates are local to this cabin.
+ def sound(src,xyz,gain,inner):
+  snd=u.load_asset('/Game/Xpedition/Audio/A_'+src)
+  assert snd,src
+  o=at('Sound '+src,u.AmbientSound,xyz)
+  o.set_actor_location(u.Vector(*xyz),False,True)
+  c=o.get_component_by_class(u.AudioComponent)
+  c.set_mobility(u.ComponentMobility.MOVABLE)
+  c.set_sound(snd)
+  prop(c,auto_activate=False,volume_multiplier=gain,allow_spatialization=inner>0,override_attenuation=True)
+  att=c.get_editor_property('attenuation_overrides')
+  prop(att,attenuate=inner>0,spatialize=inner>0,attenuation_shape=u.AttenuationShape.SPHERE,attenuation_shape_extents=u.Vector(inner,0,0),falloff_distance=900.,distance_algorithm=u.AttenuationDistanceModel.LINEAR)
+  prop(c,attenuation_overrides=att)
+ sound('Brown',(0,0,32),.85,0)
+ sound('Thrum',(-370,-12,-205),.85,430)
+ sound('Supply',(95,-228,281),.55,206)
+ sound('Return',(-147,236,288),.55,180)
+ for i,p in enumerate([(-311,174,187),(208,-183,74),(-193,-264,288),(191,166,225),(-161,224,18),(43,-261,142)]):
+  sound('Flex'+str(i+1),p,.53,188)

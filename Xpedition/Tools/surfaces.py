@@ -35,7 +35,15 @@ def custom(m,code,inputs,port,y=0,kind='3'):
  output(m,node,port)
  return node
 def finish(m):
- M.recompile_material(m)
+ if m.get_name() in ('M_Glow','M_Amber'):
+  src=M.get_material_property_input_node(m,P.MP_EMISSIVE_COLOR)
+  scale=add(m,'ScalarParameter',-320,400,parameter_name='LampGain',default_value=1.)
+  mult=add(m,'Multiply',-110,0)
+  assert M.connect_material_expressions(src,'',mult,'A')
+  assert M.connect_material_expressions(scale,'',mult,'B')
+  output(m,mult,'EMISSIVE_COLOR')
+ errors=list(M.recompile_material(m))
+ assert not errors,errors
  assert E.save_loaded_asset(m,False)
  return m
 noise="""
@@ -130,6 +138,9 @@ if(P.z<5.){
  return finish(m)
 
 def surface(key,c):
+ if key in ('Pot','Tea'):
+  import runpy
+  return runpy.run_path(str(root/'Tools/cabin_tea.py'))['material'](key=='Tea')
  if key in ('Ivory','Champagne','Glow'):return enamel(key)
  m=material(key)
  if key=='Leaf':
@@ -169,14 +180,13 @@ sea=lerp(sea,float3(.1,.47,.67)*(.13+.9*step(frac(bin.y),.21)*step(frac(bin.x),g
 return sea+float3(.91,.53,.155)*route*(1.-side);
 """,{'P':'WorldPosition','T':'Time'},'EMISSIVE_COLOR')
   return finish(m)
- if key in ('Celadon','Bronze','Pot'):
+ if key in ('Celadon','Bronze'):
   shader={
    'Celadon':'float glaze=smoothstep(37.5,61.,P.z)+.1*g.n(P.xy*2.+P.z);return lerp(float3(.028,.094,.078),float3(.16,.39,.33),glaze);',
    'Bronze':'return lerp(float3(.18,.072,.026),float3(.5,.26,.084),g.n(P.xy*.6+P.z));',
-   'Pot':'float2 uv=P.xy+float2(.75,.43)*P.z;float speck=smoothstep(.87,.96,g.n(uv*2.1));return lerp(float3(.22,.26,.25),float3(.45,.49,.43),g.n(uv*.23))*(1.-speck*.38);',
   }[key]
   custom(m,noise+shader,{'P':'WorldPosition','UV':'TextureCoordinate'},'BASE_COLOR')
-  val(m,'ROUGHNESS',{'Celadon':.23,'Bronze':.29,'Pot':.31}[key],290)
+  val(m,'ROUGHNESS',{'Celadon':.23,'Bronze':.29}[key],290)
   val(m,'METALLIC',.87 if key=='Bronze' else 0.,460)
   return finish(m)
  if key in finishes:return scanned(m,key)
@@ -227,6 +237,9 @@ d+=step(.54,g.hash(floor(dataUV)+floor(T*.48)))*step(.32,frac(dataUV.y))*step(.1
 return float3(.005,.018,.024)+lerp(float3(.18,.74,.82),float3(.45,.82,.52),step(3.,id))*d+float3(1,.55,.14)*amber;
 """,{'P':'WorldPosition','T':'Time','UV':'TextureCoordinate'},'EMISSIVE_COLOR')
   elif key=='Ice':
+   # Stable blue backing with a single set of fibre sockets. The knob
+   # powers the fibres and other Ice fittings, never the backing itself.
+   gain=add(m,'ScalarParameter',-910,350,parameter_name='LampGain',default_value=1.)
    custom(m,noise+"""
 float2 p=P.xy*.139;
 float2 cell=floor(p);
@@ -248,13 +261,14 @@ if(P.z>419. && P.x>74. && P.x<206.){
  float v=variance+footprint;
  float core=exp(-.5*d*d/v)*variance/v;
  float halo=.051*exp(-32.*d*d)*peak;
- float3 sky=float3(.12,.37,.75)*(.39+.49*g.n(p*.36));
- float3 tint=lerp(float3(.38,.71,1.),float3(.95,.98,1.),t);
- return sky+tint*energy*(core+halo);
+ float socket=exp(-.5*d*d/(.004+footprint))*.004/(.004+footprint);
+ float3 blue=float3(.059,.196,.455)*(.94+.12*g.n(p*.36));
+ float3 white=float3(.97,.985,1.);
+ return blue*(1.-saturate(socket*1.62))+white*Gain*energy*(core+halo);
 }
 float flux=exp(-32.*d*d)*.58+exp(-145.*d*d)*4.3;
-return float3(.33,.60,.90)*(.26+.41*g.n(p*.4)+flux*t*t)*(1.+step(315.,P.z)*2.85);
-""",{'P':'WorldPosition','T':'Time'},'EMISSIVE_COLOR')
+return Gain*float3(.33,.60,.90)*(.26+.41*g.n(p*.4)+flux*t*t)*(1.+step(315.,P.z)*2.85);
+""",{'P':'WorldPosition','T':'Time','Gain':gain},'EMISSIVE_COLOR')
   else:custom(m,'return float3(1.,.57,.24)*(7.6+step(310.,P.z)*41.+step(410.,P.z)*105.);',{'P':'WorldPosition'},'EMISSIVE_COLOR')
   return finish(m)
  if key=='Basin':
@@ -269,21 +283,13 @@ return tile*(.74+.26*course)*(.64+.36*smoothstep(.005,.098,e));
 """,{'P':'WorldPosition'},'BASE_COLOR')
   val(m,'ROUGHNESS',.33,235)
   return finish(m)
- if key in ('Water','Tea'):
-  # SLW transmits the opaque scene underneath. The cup profile gives 0-4.5 cm of tea.
-  tea=key=='Tea'
-  prop(m,shading_model=u.MaterialShadingModel.MSM_SINGLE_LAYER_WATER,blend_mode=u.BlendMode.BLEND_OPAQUE,tangent_space_normal=tea)
+ if key=='Water':
+  prop(m,shading_model=u.MaterialShadingModel.MSM_SINGLE_LAYER_WATER,blend_mode=u.BlendMode.BLEND_OPAQUE,tangent_space_normal=False)
   wo=add(m,'SingleLayerWaterMaterialOutput',320,1010)
-  scatter,absorb,behind=((.016,.016,.003),(.146,.112,.475),(.98,.97,.82)) if tea else ((.00088,.00255,.0041),(.054,.024,.012),(.81,.905,.98))
+  scatter,absorb,behind=((.00088,.00255,.0041),(.054,.024,.012),(.81,.905,.98))
   for i,(name,c) in enumerate([('ScatteringCoefficients',scatter),('AbsorptionCoefficients',absorb),('PhaseG',.31),('ColorScaleBehindWater',behind)]):
    t=add(m,'Constant3Vector',-280,990+182*i,constant=u.LinearColor(*c,1)) if isinstance(c,tuple) else add(m,'Constant',-280,990+182*i,r=c)
    assert M.connect_material_expressions(t,'',wo,name),name
-  if tea:
-   col(m,'BASE_COLOR',(.048,.052,.009),-370)
-   val(m,'SPECULAR',.28,-244)
-   val(m,'ROUGHNESS',.092,-132)
-   val(m,'OPACITY',.028,0)
-   return finish(m)
   rip=add(m,'ScalarParameter',-1180,475,parameter_name='Ripples',default_value=1.)
   # Gravity-wave phase rates and analytic slopes share one height field. Far ends are return jets.
   waves="""

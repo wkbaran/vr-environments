@@ -23,6 +23,8 @@ The coastal perch reuses the original terrace materials. The cliffs use [Rock Mo
 
 ## Xpedition
 
+The four ship loops and six hull sounds were generated for Sidereal with [ship_audio.py](../Sidereal/Tools/ship_audio.py). Xpedition includes its own WAV files, [duration and checksum manifest](../Xpedition/Art/Sound/manifest.json) and Unreal packages. The pool and optional music are the original Xpedition tracks.
+
 The cabin uses [Poly Haven](https://polyhaven.com/license) scans. The ship materials adjust tint, physical repeat and roughness for each surface.
 
 | Scan | Creator |

@@ -1,0 +1,82 @@
+{
+  "Brown": {
+    "seconds": 113.0,
+    "loop": true,
+    "rms_db": -20.18,
+    "peak_db": -5.77,
+    "seam_step": 0.0026890207769065116,
+    "sha256": "6575e19394fcf2973b5ada53bed9ec9731315f527053e9534429a4eacb564ee9"
+  },
+  "Thrum": {
+    "seconds": 137.0,
+    "loop": true,
+    "rms_db": -21.31,
+    "peak_db": -6.29,
+    "seam_step": 0.0006465217129485758,
+    "sha256": "78b0f61b63c4adbe6deea22e1aef0e45f85c7b801f4db9d065a466788fbe5d09"
+  },
+  "Supply": {
+    "seconds": 149.0,
+    "loop": true,
+    "rms_db": -25.35,
+    "peak_db": -10.17,
+    "seam_step": 0.006623051894692568,
+    "sha256": "2f2b1b1d118e418149b08b0dfbc94918db0700ce1cf907ef2cc4179ca3737bb3"
+  },
+  "Return": {
+    "seconds": 163.0,
+    "loop": true,
+    "rms_db": -26.94,
+    "peak_db": -11.39,
+    "seam_step": 0.01469253269897863,
+    "sha256": "33d76cbfc799e067d42e2e70b46b9ba449b8f9fa9216ac1878cb36bc5e8e6612"
+  },
+  "Flex1": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -31.85,
+    "peak_db": -12.4,
+    "seam_step": 5.813712769242066e-11,
+    "sha256": "30f28a3ea060d3e592c8d1f81667006ac1bbd46be9bc8a094e9d8d28b0792c68"
+  },
+  "Flex2": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -30.65,
+    "peak_db": -12.4,
+    "seam_step": 1.3989717088444706e-10,
+    "sha256": "1f00bf1fe924325ced300581cddb5716b5c7006f80b3f521afb345906a5abe86"
+  },
+  "Flex3": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -30.09,
+    "peak_db": -12.4,
+    "seam_step": 7.887604316970625e-11,
+    "sha256": "200d142b7d859eeabf6076437c35d356c7674f8e27edcb412e267b01a2b9dd9a"
+  },
+  "Flex4": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -32.07,
+    "peak_db": -12.4,
+    "seam_step": 4.595219075831521e-11,
+    "sha256": "d2d3c32cb792a450c94e0688898bb0ae1cb9241856a55db5cee58d32eb24a3bb"
+  },
+  "Flex5": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -30.63,
+    "peak_db": -12.4,
+    "seam_step": 3.0500339062074413e-10,
+    "sha256": "e0b3fc4cf96a63420917f9b8b1a946d2cead1c0f3a3fc515d997a58e42de10cc"
+  },
+  "Flex6": {
+    "seconds": 7.0,
+    "loop": false,
+    "rms_db": -29.06,
+    "peak_db": -12.4,
+    "seam_step": 3.079189080171478e-10,
+    "sha256": "ec98b0f6657be0cf380db24721da06085f526438873502df32fc62434badfd9d"
+  }
+}

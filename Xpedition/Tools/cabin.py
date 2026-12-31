@@ -67,6 +67,9 @@ def pad(mat,xyz,size,tilt=0,yaw=0,bend=.014,power=.37,N=72,seam=True):
  A,Bb,C=[v/2 for v in size];O=Vector(xyz)
  def sp(a,k):return math.copysign(abs(a)**k,a)
  seed=rng.uniform(-5,5);batch=batches[mat]
+ # Keep the broad sag and corner fullness, with shallow pulls at the welt.
+ lounge=mat in ('Seat','Linen','Sage','Bolster') and xyz[1]>-4
+ if lounge:bend*=.21
  def pt(a,t,lift=0):
   # Ease the latitude near the poles so the cap falls inside the smooth
   # centre. Keep angular samples near each axis to avoid strips across folds.
@@ -80,13 +83,13 @@ def pad(mat,xyz,size,tilt=0,yaw=0,bend=.014,power=.37,N=72,seam=True):
   h+=g*max(0,1-abs(z))**.65
   uu=(A+lift)*h*u;vv=(Bb+lift)*h*v;ww=C*z+g*.21*h**3
   if mat in ('Bolster','Sage') and xyz[1]>-4:
-   # Compress the feather fill along a four-corner border. Deep creases start at the corners.
+   # Compress the feather fill along a four-corner border. Small tucks follow the sewn corners.
    q=vv/Bb; w=ww/C
    tucks=exp(-18*(abs(q)-.79)**2)*sin(w*14+seed)+exp(-21*(abs(w)-.84)**2)*sin(q*13+seed)
-   uu=uu*(1.14-.17*q*q-.25*w*w-.27*(q*w)**2)+.009*tucks
+   uu=uu*(1.14-.17*q*q-.25*w*w-.27*(q*w)**2)+.0024*tucks
    vv*=.95+.14*w*w
    ww=ww*(.86+.19*q*q)-.018*(1-q*q)+.013*q
-   uu+=.004*sin(q*23+2.4*w+seed)*abs(w)**4+.005*sin(w*22+3*q+seed)*abs(q)**5
+   uu+=.001*sin(q*19+2.4*w+seed)*abs(w)**4+.0013*sin(w*18+3*q+seed)*abs(q)**5
    ww+=.011*sin(3*q+seed)*w*w
    ww+=.011*(1.-q*q)*cos(seed)
    vv+=.012*sin(seed*4)*w
@@ -100,10 +103,10 @@ def pad(mat,xyz,size,tilt=0,yaw=0,bend=.014,power=.37,N=72,seam=True):
      offset=seed+i*6.6+(3.4 if edge<0 else 0.)
      phase=across*(24+6*cos(offset))+offset+3*sin(4*across+offset+2*d)
      pull=exp(-7.5*d)*(.6+.4*cos(7*across+offset))
-     ww+=.005*pull*(sin(phase)+.32*sin(2*phase+offset))*max(z,0)
+     ww+=(.0011 if lounge else .005)*pull*(sin(phase)+.32*sin(2*phase+offset))*max(z,0)
    else:
-    ww+=.0016*sin(a*19+z*3+seed)*h**4
-    uu+=.004*sin(15*sy+3*z+seed)*abs(z)**3*h
+    ww+=(.0004 if lounge else .0016)*sin(a*19+z*3+seed)*h**4
+    uu+=(.001 if lounge else .004)*sin(15*sy+3*z+seed)*abs(z)**3*h
   if mat in ('Linen','Seat','Sage','Bolster') and xyz[1]>-4:
    # Localized converging folds near seams, with varying lengths and slack.
    S=uu/A;V=vv/Bb;W=ww/C
@@ -112,15 +115,15 @@ def pad(mat,xyz,size,tilt=0,yaw=0,bend=.014,power=.37,N=72,seam=True):
      d=max(0.,1-abs(ed));f=seed*2+i*5.3+(2.7 if ed<0 else 0.)
      a0=cr+.28*d*sin(f+cr*4)+.047*sin(5*cr+f+4*d)
      gather=.5+.5*sin(8*cr+f)
-     waves=sin(31*a0+f)+.34*sin(51*a0-f)+.22*sin(69*a0+f)
-     ww+=.0085*waves*max(0,W)*exp(-d*(4.1+3.2*gather))*(.22+.78*gather)
+     waves=sin(23*a0+f)+.15*sin(43*a0-f)+.07*sin(57*a0+f)
+     ww+=.0017*waves*max(0,W)*exp(-d*(4.1+3.2*gather))*(.22+.78*gather)
     ww+=.0028*max(0,W)*sin(4.1*S+seed)*cos(5*V+seed)
    else:
     side=math.copysign(1,uu)
     c=V+.14*W*sin(seed+V*3)+.045*cos(W*5+seed)
     creases=(sin(19*c+seed)+.37*sin(37*c+1.8*seed))*(.6+.4*sin(7*V-seed))
-    uu+=side*abs(S)**1.2*(.012*creases*abs(W)**2+.009*sin(W*24+3*V+seed)*abs(V)**4)
-    ww+=.016*sin(V*4+seed)*max(0,W)**2-.016*max(0,W)**2*(1-V*V)
+    uu+=side*abs(S)**1.2*(.0028*creases*abs(W)**2+.002*sin(W*19+3*V+seed)*abs(V)**4)
+    ww+=.009*sin(V*4+seed)*max(0,W)**2-.010*max(0,W)**2*(1-V*V)
     vv+=.012*sin(seed+W*2)*W
   return O+M@Vector((uu,vv,ww))
  old=None
@@ -324,7 +327,12 @@ for side in [-1,1]:
   x=-1.515+k*.748
   pad('Linen',(x,side*1.9465,.405),(.747,.674,.187),power=.276,bend=.012)
   pad('Linen',(x,side*2.3695,.59 if side==1 else .628),(.229,.748,.574 if side==1 else .638),-12,side*-90,power=.327,bend=.03)
+  # Consume the skipped seeds so the rest of the ship stays identical.
+  if k in (1,2):
+   rng.uniform(-5,5);continue
   pad('Sage',(x+.153,side*(2.117+.023*sin(k*4+side)),.667+.016*cos(k*4+side)),(.215,.435,.377+.035*cos(k*4+side)),-24-9*cos(4*k+side),side*-90+13*sin(4*k-side),bend=.03,power=.44)
+ if side>0:
+  rng.uniform(-5,5);continue
  pad('Sage',(-1.622,side*1.289,.691),(.25,.499,.41),-21,side*-12,bend=.032,power=.465)
 pad('Bolster',(0,0,0),(.245,.449,.433),power=.436,bend=.033,N=96)
 # Bound rug, low walnut tea table, grooved skirt and pottery.
@@ -356,15 +364,36 @@ round_column('Metal',-.162,.055,.44,.193,.009,.195,96)
 bead('Timber',-.162,.055,.452,.19,.005)
 x,y=-.105,.077
 wheel('Pot',x,y,.45,[(.046,0),(.045,.008),(.071,.022),(.083,.044),(.084,.065),(.073,.088),(.052,.101),(.049,.109)])
-wheel('Metal',x,y,.559,[(.052,0),(.051,.004),(.03,.012),(.009,.014),(.012,.024),(.009,.029)])
+# Fitted porcelain lid, turned edge, domed shoulder and thumb knob.
+# Keep a narrow reveal above the neck while seating the inset foot.
+wheel('Pot',x,y,.559,[(.046,-.0002),(.046,.0007),(.050,.0008),(.0515,.0014),
+ (.052,.0024),(.0518,.0036),(.0508,.0046),(.047,.0064),(.039,.0096),
+ (.03,.012),(.022,.0133),(.014,.014),(.010,.0142),(.0086,.015),
+ (.0082,.016),(.0086,.018),(.011,.021),(.012,.023),(.0119,.025),
+ (.011,.0268),(.009,.0282),(.006,.0289),(.003,.0292)])
 loop(x+.075,y,.512,.043,.057,0,'Timber')
-for i in range(14):
- def beak(t):return (x,y-.056-.105*t,.494+.089*t**1.58)
- tube('Pot',beak(i/14),beak((i+1)/14),.025-.012*i/14,.025-.012*(i+1)/14,24)
+# Continuous outer sweep, rolled rim and interior. The old dark insert sits
+# inside the bore, 16 mm below the new lip. All dimensions here are metres.
+def pour_spout(x,y):
+ b=batches['Pot']
+ def ring(t,r):
+  z=.494+.089*t**1.58
+  centre=Vector((x,y-.056-.105*t,z))
+  side=Vector((0,.089*1.58*t**.58,.105)).normalized()
+  return [b.point(centre+r*(Vector((1,0,0))*cos(tau*j/48)+side*sin(tau*j/48))) for j in range(48)]
+ def radius(t):return .012+.013*(1.-min(1.,t))**1.55
+ ts=[1.09*i/42 for i in range(43)]
+ rows=[ring(t,radius(t)) for t in ts]
+ for j in range(1,9):
+  a=pi*j/8
+  rows.append(ring(1.09+.010*sin(a),.0102+.0018*cos(a)))
+ rows.extend(ring(t,radius(t)-.0036) for t in ts[-2::-1])
+ for a,brow in zip(rows,rows[1:]+rows[:1]):b.connect(a,brow)
+pour_spout(x,y)
 round_column('Seal',x,y-.161,.583,.009,.001)
 for x,y in [(-.257,.118),(-.225,-.021)]:
  wheel('Timber',x,y,.449,[(.045,0),(.059,.006),(.056,.009),(.037,.005)])
- wheel('Pot',x,y,.455,[(.027,0),(.026,.005),(.038,.014),(.041,.03),(.043,.066),(.042,.069),(.039,.069),(.036,.022),(.026,.01)])
+ wheel('Pot',x,y,.455,[(.026,-.001),(.027,-.0006),(.027,.001),(.026,.005),(.038,.014),(.041,.03),(.043,.066),(.042,.069),(.039,.069),(.036,.022),(.026,.01)])
  # Open liquid surface, slightly raised meniscus at the porcelain.
  tea=batches['Tea'];last=None
  for rad,height in [(.030,.510),(.035,.5101),(.0375,.5105),(.0388,.512)]:

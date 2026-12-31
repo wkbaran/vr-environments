@@ -1,6 +1,12 @@
 import unreal as u
 def rgb(r,g,b,a=255):
  return u.Color(r=r,g=g,b=b,a=a)
+def fit_window_shadow(c):
+ # At the tea table the default offset pushes the inside of each cup's
+ # shadow beyond the cloth. Keep enough slope bias for the grazing rays.
+ c.set_editor_property('shadow_bias',.22)
+ c.set_editor_property('shadow_slope_bias',.26)
+
 def light(env):
  p=env['present'];prop=env['prop']
  def locate(label,cls,xyz,rot,tags=()):
@@ -25,16 +31,17 @@ def light(env):
   a=locate(label,u.RectLight,xyz,rot)
   c=a.get_component_by_class(u.RectLightComponent);c.set_mobility(u.ComponentMobility.MOVABLE)
   prop(c,source_width=w,source_height=h,intensity_units=u.LightUnits.LUMENS,intensity=float(power),light_color=rgb(*tint,255),attenuation_radius=758.,cast_shadows=label=="Window daylight",specular_scale=.065)
- # The light's origin is just below each pair of recessed warm diffusers.
+  if label=='Window daylight':fit_window_shadow(c)
+ # Aim below the trim. Keep legacy helper actors inert on rebuilds.
  for j in range(-10,6):
   y=j*145-45
   if j%2 and -5<=j<5:
    c=p['XP | Cabin bulb '+str(j)].get_component_by_class(u.PointLightComponent)
    p['XP | Cabin bulb '+str(j)].set_actor_location(u.Vector(-115.5,y,401),False,True)
-   prop(c,cast_shadows=False,intensity=9.5,attenuation_radius=63.,light_color=rgb(255,167,105))
-  a=locate('Downlight '+str(j),u.SpotLight,(-115.5,y,399),(0,-78,176 if j%2 else 5),['CabinLight'])
+   prop(c,cast_shadows=False,intensity=0.,attenuation_radius=63.,light_color=rgb(255,167,105))
+  a=locate('Downlight '+str(j),u.SpotLight,(-115.5,y,395),(0,-78,176 if j%2 else 5),['CabinLight'])
   c=a.get_component_by_class(u.SpotLightComponent);c.set_mobility(u.ComponentMobility.MOVABLE)
-  prop(c,intensity_units=u.LightUnits.LUMENS,intensity=30. if j%2 else 21.,light_color=rgb(255,182,119,255),source_radius=8.,inner_cone_angle=13.,outer_cone_angle=32.,attenuation_radius=498.,cast_shadows=False)
+  prop(c,intensity_units=u.LightUnits.LUMENS,intensity=30. if j%2 else 21.,light_color=rgb(255,182,119,255),source_radius=2.,inner_cone_angle=13.,outer_cone_angle=32.,attenuation_radius=498.,cast_shadows=False)
  def strip(label,xyz,rot,w,h,pow,color,extent):
   a=locate(label,u.RectLight,xyz,rot,['CabinLight'])
   c=a.get_component_by_class(u.RectLightComponent);c.set_mobility(u.ComponentMobility.MOVABLE)
@@ -74,8 +81,8 @@ def light(env):
  prop(pp,settings=st)
  strip('Bridge header',(20,-1334,236),(0,37,-45),400.,40.,25.,(181,206,236),226.)
  for j in [-10,-8,-6,-4,-2,0,2,4]:
-  strip('Skylight rim '+str(j),(140,j*145+27.5,377),(0,89,90),74.,74.,5.4,(128,196,255),106.)
-  strip('Lamp rim '+str(j),(-115.5,j*145-45,373),(0,89,90),69.,17.,4.4,(255,181,122),97.)
+  strip('Skylight rim '+str(j),(140,j*145+27.5,377),(0,89,90),74.,74.,0.,(128,196,255),106.)
+  strip('Lamp rim '+str(j),(-115.5,j*145-45,373),(0,89,90),69.,17.,0.,(255,181,122),97.)
  strip('Plotter glow',(-76,-529,84),(0,86,90),65.,137.,5.,(95,185,239),180.)
  strip('Forward bay',(-251,-1470,212),(0,24,-90),236.,97.,52.,(165,206,242),326.)
  strip('Vault fill',(-291,-244,188),(0,61,176),550.,160.,78.,(196,216,239),510.)

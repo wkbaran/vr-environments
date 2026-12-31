@@ -38,7 +38,7 @@ void UTerraceMovement::SetupLounge()
     Linen->Friction=.85f; Linen->Restitution=.025f;
     for (TActorIterator<AActor> It(GetWorld());It;++It)
     {
-        if (It->ActorHasTag("GasFlame")) HearthLight=It->FindComponentByClass<UPointLightComponent>();
+
         if (!It->ActorHasTag("LoosePillow")) continue;
         UStaticMeshComponent* C=It->FindComponentByClass<UStaticMeshComponent>();
         if (!C) continue;
@@ -161,11 +161,6 @@ void UTerraceMovement::Grip(FGrip& Hand,bool Pressed,bool Tracked,const FTransfo
 
 void UTerraceMovement::UpdateLounge(UEnhancedPlayerInput* Input)
 {
-    if (HearthLight && (Effects&2))
-    {
-        const double T=GetWorld()->GetTimeSeconds();
-        HearthLight->SetIntensity(116.+5.*FMath::Sin(4.13*T)+3.*FMath::Sin(7.71*T)+2.*FMath::Sin(11.36*T));
-    }
     if (!Input || !Pillows.Num() || PanelOpen || BlockUntilUp) return;
     for (int I=0;I<2;I++)
     {

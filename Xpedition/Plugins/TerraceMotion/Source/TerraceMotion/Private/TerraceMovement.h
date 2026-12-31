@@ -22,18 +22,38 @@ private:
     UPROPERTY(Transient) TObjectPtr<UInputAction> MixLeft;
     UPROPERTY(Transient) TObjectPtr<UInputAction> MixRight;
     UPROPERTY(Transient) TObjectPtr<class UTextRenderComponent> MixText;
-    enum class EWeather : uint8 { None, Basin, Canopy, West, East, Air, EaveWest, EaveEast, Surf };
+    // Preserve the original four quick-adjust channels and their order.
+    enum EBus { WaterBus, DriveBus, AirBus, MusicBus, BrownBus, FlexBus, BusCount };
     struct FLayer
     {
         TWeakObjectPtr<class UAudioComponent> Audio;
         int32 Channel;
         float BaseGain;
-        EWeather Weather;
-        double LastRange=-1.;
-        float LastSample=-1.f;
     };
     TArray<FLayer> Layers;
-    int32 Levels[4]={10,10,10,10};
+    static constexpr int32 DefaultLevels[BusCount]={100,65,60,100,80,45};
+    static constexpr int32 DefaultMaster=75;
+    int32 Levels[BusCount]={};
+    int32 Master=DefaultMaster, Lamp=100, Turn=1, Glide=1;
+    double NextFlex=0.;
+    int32 LastFlex=INDEX_NONE;
+    void ResetMix();
+    double SaveAt=0., ConfirmUntil=0.;
+    bool DesktopPanel=false, LostPad[2]={false,false};
+    double GlideRate() const { return Glide==0 ? 32. : Glide==1 ? 56. : 86.; }
+    double SnapAngle() const { return 15.*(Turn+1); }
+    void ResetPillows();
+    int32 SliderBus(int32 Id) const;
+    int32 SliderValue(int32 Id) const;
+    void MarkMixDirty();
+    void LoadMix();
+    float SourceGain(const FLayer& Layer) const;
+    TMap<TWeakObjectPtr<class ULightComponent>,float> Fixtures;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> LampFaces;
+    TSet<TWeakObjectPtr<class ULightComponent>> DisplayLights;
+#if !UE_BUILD_SHIPPING
+    void CabinReview();
+#endif
     int32 Effects=7;
     void SaveMix();
     UPROPERTY(Transient) TObjectPtr<UInputAction> MenuLeft;
@@ -46,7 +66,7 @@ private:
     void ApplyVisuals();
     void ShowPanel(bool Open);
     void DrawPanel();
-    void SelectControl(int32 Index);
+    void SelectControl(int32 Index,int32 Direction=1);
     void SetSlider(int32 Index,double X);
     bool PanelInput(class UEnhancedPlayerInput* Input,APlayerController* PC);
     bool PanelOpen=false,MenuDown=false,BlockUntilUp=false,PanelDirty=false;
@@ -82,7 +102,6 @@ private:
     FGrip Grips[2];
     UPROPERTY(Transient) TObjectPtr<UInputAction> GrabLeft;
     UPROPERTY(Transient) TObjectPtr<UInputAction> GrabRight;
-    UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> HearthLight;
     TArray<TWeakObjectPtr<class UStaticMeshComponent>> Pillows;
     TArray<FTransform> Homes;
     void SetupLounge();
@@ -120,7 +139,7 @@ private:
     void Place(FVector2D P,double Height,double RotationDelta);
     void Choose(int32 I);
     void AlignStart(bool Tracked);
-    int32 StartFrames=0;
+    int32 StartFrames=0, SmokeFrame=0;
     double TrackingLift=0.;
     bool DesktopLook=false;
     void Walk(FVector2D Direction,float Seconds);
@@ -145,4 +164,3 @@ private:
 #endif
     bool HasAim() const;
 };
-

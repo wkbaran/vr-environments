@@ -1,5 +1,7 @@
 #include "TerraceMovement.h"
 #include "Misc/App.h"
+#include "Misc/FileHelper.h"
+#include "UnrealClient.h"
 #include "Components/TextRenderComponent.h"
 #include "AudioDeviceManager.h"
 #include "AudioMixerDevice.h"
@@ -103,6 +105,7 @@ void UTerraceMovement::UpdateVRAudio(bool Active)
 
 void UTerraceMovement::Deinitialize()
 {
+    if(PanelDirty) SaveMix();
     UpdateVRAudio(false);
     Super::Deinitialize();
 }
@@ -146,7 +149,7 @@ bool UTerraceMovement::VRInputBlocked(bool Active,bool Focused,UEnhancedPlayerIn
     bool Held=Down(MenuLeft)||Down(MenuRight)||Down(LeftPress)||Down(RightPress)||
               Down(GrabLeft)||Down(GrabRight)||Down(MixLeft)||Down(MixRight);
     for (const FKey& Key : {EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::Q,EKeys::E,EKeys::C,EKeys::Home,
-        EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
+        EKeys::F,EKeys::N,EKeys::P,EKeys::SpaceBar,EKeys::LeftMouseButton,EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
         EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight})
         Held |= PC->IsInputKeyDown(Key);
     NeutralFrames=Held ? 2 : NeutralFrames-1;
@@ -343,7 +346,11 @@ bool UTerraceMovement::Setup(APlayerController* PC,APawn* Pawn)
     Base=FVector::ZeroVector;
     NewPerch=GetWorld()->GetMapName().EndsWith(TEXT("L_Xpedition"));
     TrackingLift=0.;
-    DesktopLook=NewPerch && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
+    // PIE runs in the editor process and does not receive the standalone -nohmd flag.
+    // Let the headset own the view in VR Preview even when its pose is still settling.
+    const bool DesktopPIE=GetWorld()->WorldType==EWorldType::PIE && GEngine && !GEngine->IsStereoscopic3D()
+        && (!GEngine->XRSystem.IsValid() || !GEngine->XRSystem->IsHeadTrackingAllowedForWorld(*GetWorld()));
+    DesktopLook=NewPerch && (DesktopPIE || (!GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd"))));
     if (DesktopLook)
     {
         PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
@@ -365,7 +372,7 @@ bool UTerraceMovement::Setup(APlayerController* PC,APawn* Pawn)
     Choose(0);
     // The template can still have its desktop camera transform at BeginPlay.
     // Let OpenXR write an actual head pose before anchoring the eyes in VR.
-    StartFrames=GEngine && GEngine->XRSystem.IsValid() ? 2 : 0;
+    StartFrames=!DesktopLook && GEngine && GEngine->XRSystem.IsValid() ? 2 : 0;
 #if !UE_BUILD_SHIPPING
     Testing=FParse::Param(FCommandLine::Get(),TEXT("TerraceTest")) && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
     TestingLounge=FParse::Param(FCommandLine::Get(),TEXT("LoungeTest")) && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
@@ -447,7 +454,7 @@ void UTerraceMovement::Walk(FVector2D Direction,float Seconds)
     const FVector2D Head=Eyes();
     const FVector2D From=Terrace::Slide(Anchor,Head-Anchor,NewPerch);
     const FVector2D Axis=FVector2D(Direction.Y,Direction.X).GetSafeNormal().GetRotated(Camera->GetComponentRotation().Yaw);
-    const double Speed=56.*FMath::Clamp((Amount-.26)/.74,0.,1.);
+    const double Speed=GlideRate()*FMath::Clamp((Amount-.26)/.74,0.,1.);
     Anchor=Terrace::Slide(From,Axis*(Speed*FMath::Clamp(Seconds,0.f,.05f)),NewPerch);
     Place(Head+(Anchor-From),Terrace::Floor(Anchor,NewPerch),0);
 }
@@ -471,8 +478,8 @@ void UTerraceMovement::Preview(float Seconds)
     // Restart on each press, tracking recovery, hitch or discontinuity. Filter the
     // ray, never the impact. Every shown point must come from the same trace.
     const double Travel=(Origin-StableOrigin).Size();
-    const double Turn=(Direction-StableDirection).Size();
-    if (!Trail->IsVisible() || Seconds<=0.f || Seconds>.10f || Travel>12. || Turn>.18)
+    const double TurnDelta=(Direction-StableDirection).Size();
+    if (!Trail->IsVisible() || Seconds<=0.f || Seconds>.10f || Travel>12. || TurnDelta>.18)
     {
         StableOrigin=Origin;
         StableDirection=Direction;
@@ -487,7 +494,7 @@ void UTerraceMovement::Preview(float Seconds)
             return 1.-FMath::Exp(-double(Seconds)/T);
         };
         StableOrigin=FMath::Lerp(StableOrigin,Origin,Response((Travel-.25)/2.));
-        StableDirection=FMath::Lerp(StableDirection,Direction,Response((Turn-.004)/.033)).GetSafeNormal();
+        StableDirection=FMath::Lerp(StableDirection,Direction,Response((TurnDelta-.004)/.033)).GetSafeNormal();
     }
     Terrace::FArc Arc;
     Arc.Trace(StableOrigin,StableDirection,NewPerch);
@@ -545,11 +552,30 @@ void UTerraceMovement::Tick(float Seconds)
         auto& XR=*GEngine->XRSystem;
         AlignStart(XR.IsHeadTrackingAllowedForWorld(*W) && XR.HasValidTrackingPosition());
     }
+    if (PanelDirty && W->GetTimeSeconds()>=SaveAt) SaveMix();
     if (W->GetTimeSeconds()>=NextWeather) UpdateWeather(W->GetTimeSeconds());
     const bool Stereo=GEngine && GEngine->XRSystem.IsValid() && GEngine->IsStereoscopic3D()
         && !FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
     UpdateVRAudio(Stereo);
+    // Opt-in installed desktop smoke test. Never move an active headset.
+    if (DesktopLook && !Stereo && FParse::Param(FCommandLine::Get(),TEXT("XpeditionSmoke")))
+    {
+        const FString Dir=FPaths::ProjectSavedDir()/TEXT("Review");
+        if (++SmokeFrame==160 || SmokeFrame==270)
+            FScreenshotRequest::RequestScreenshot(Dir/(SmokeFrame==160?TEXT("CabinHome.png"):TEXT("CabinPanel.png")),false,false);
+        if (SmokeFrame==190) ShowPanel(true);
+        if (SmokeFrame==290){
+            const FString Result=FString::Printf(TEXT("%s view=%d panel=%d pillows=%d sources=%d fixtures=%d materials=%d"),
+                *MapName,View,int(PanelOpen),Pillows.Num(),Layers.Num(),Fixtures.Num(),LampFaces.Num());
+            FFileHelper::SaveStringToFile(Result,*(Dir/TEXT("CabinSmoke.txt")));
+            FPlatformMisc::RequestExitWithStatus(false,0);
+        }
+        return;
+    }
 #if !UE_BUILD_SHIPPING
+    if (DesktopLook && (FParse::Param(FCommandLine::Get(),TEXT("CabinReview")) ||
+        FParse::Param(FCommandLine::Get(),TEXT("CabinCheck")) || FParse::Param(FCommandLine::Get(),TEXT("CabinReload"))))
+    {CabinReview();return;}
     if (FParse::Param(FCommandLine::Get(),TEXT("TerraceVRCheck")) && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("nohmd")))
     {
         TestVRGuard(Input,PC);
@@ -573,14 +599,32 @@ void UTerraceMovement::Tick(float Seconds)
 #if !UE_BUILD_SHIPPING
     if (TestingMix) TestMix(Input);
 #endif
-    if (!InPanel && Mix(Input,PC,L,R,Move,Click))
+    if(Stereo){
+        auto ReadyPad=[this](int Hand,bool Pressed,bool Tracked){
+            if(!Tracked) LostPad[Hand]=true;
+            else if(!Pressed) LostPad[Hand]=false;
+            return Pressed && !LostPad[Hand];
+        };
+        Move=ReadyPad(0,Move,LeftAim && LeftAim->IsTracked());
+        if(!HasAim() || LostPad[1]) CanLand=false;
+        Click=ReadyPad(1,Click,HasAim());
+    }
+    const bool Mixing=!InPanel && Mix(Input,PC,L,R,Move,Click);
+    if (Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;
     }
     // Keyboard equivalents are also useful in desktop Play.
     const auto Held=[&](FKey Key){return PC->IsInputKeyDown(Key);};
-    if (DesktopLook && !InPanel)
+    if(!InPanel && !Mixing){
+        if(PC->WasInputKeyJustPressed(EKeys::P)) ResetPillows();
+        if(PC->WasInputKeyJustPressed(EKeys::N)){Effects^=2;ApplyVisuals();SaveMix();}
+        if(PC->WasInputKeyJustPressed(EKeys::F)) Choose(View);
+        const FKey Views[]={EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::F5,EKeys::F6};
+        for(int I=0;I<6;++I) if(PC->WasInputKeyJustPressed(Views[I])) Choose(I);
+    }
+    if (DesktopLook && !Stereo && !InPanel && !Mixing)
     {
         float DX=0, DY=0;
         PC->GetInputMouseDelta(DX,DY);
@@ -601,7 +645,7 @@ void UTerraceMovement::Tick(float Seconds)
     {
         Click=true;R=FVector2D(int(Held(EKeys::E))-int(Held(EKeys::Q)),-int(Held(EKeys::Home)));
     }
-    if (InPanel)
+    if (InPanel || Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;
@@ -612,7 +656,7 @@ void UTerraceMovement::Tick(float Seconds)
     {
         Pad=Terrace::Gesture(R);
         if (Pad==EPad::Left || Pad==EPad::Right)
-            Place(Eyes(),Player->GetActorLocation().Z-Base.Z-TrackingLift,Pad==EPad::Left ? -30. : 30.);
+            Place(Eyes(),Player->GetActorLocation().Z-Base.Z-TrackingLift,Pad==EPad::Left ? -SnapAngle() : SnapAngle());
         else if (Pad==EPad::Next) Choose((View+1)%6);
         else if (Pad==EPad::Home) Choose(0);
     }
@@ -651,7 +695,7 @@ void UTerraceMovement::TestFrame(UEnhancedPlayerInput* Input)
     } else {
         if (GetWorld()->GetFirstPlayerController()->PlayerCameraManager->bEnableFading || !Seated) ++Failures;
         Camera->SetRelativeLocation(FVector(0,0,130));
-        Choose(0); ShowPanel(true); if(!Panel || Layers.Num()!=4 || Pillows.Num()<4) ++Failures;
+        Choose(0); ShowPanel(true); if(!Panel || Layers.Num()!=12 || Pillows.Num()<4) ++Failures;
         ShowPanel(false);
         UE_LOG(LogTemp,Display,TEXT("XPEDITION TEST failures=%d pillows=%d layers=%d"),Failures,Pillows.Num(),Layers.Num());
         Testing=false;
