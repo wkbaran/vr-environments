@@ -47,6 +47,16 @@ For glide, click and hold the left pad or stick and steer. Click right in the ce
 
 ## Current handoff
 
+### Small-leaf shrubs, December 31
+
+From the window couch, look right at the pale evergreen. Its five stems and 40 shoots moved 18 cm to the right as a group. Planning/layout.json sets evergreen_offset_y_cm relative to the baked mesh and original tip positions. Tools/throughfall.py applies it once during a rebuild. Tools/verify_map.py checks the stem position and, with Saved/Throughfall/paths.json present, checks all 40 attachments.
+
+Small shrubs now sample the wind at the start of each passing shower. Its lateral component sets the direction and speed across each 2.4 m patch. Height, depth, uneven delays and missed drops break up the timing. Each shoot keeps the 64 ms initial dip, 26% rebound and 18% echo, settling within 480 ms. Tools/refresh_shrubs.py refreshes just the material on an existing map. The full rebuild also reads Tools/leaf_response.py.
+
+Use `Tools/Review.ps1 -GardenRain 100 -ShrubReview` for a five-second offscreen take at 30 fps. Compare Saved/BranchReview/SprigsSoft and SprigsSweep. In the 1600 x 900 capture, downward motion peaked in the left, center and right crown around frames 29, 33 and 37, then 64, 67 and 69. For map checks use the full DX12 editor with -ExecutePythonScript and -RenderOffscreen. The Python commandlet lacks StaticMeshEditorSubsystem and the full editor failed to start with -nullrhi. The DX12 audit passed with 615 actors and all four foliage materials matching their source.
+
+The active Shipping build is Sweep1231. Only L_Amayadori, M_Shrub and the two shader archives differed from Soft1231 among 243 cooked project entries. All 30 installed files matched D:/workspace/Amayadori-Sweep1231/archive.sha256. Soft1231 is preserved in Amayadori VR/Windows-20261231-before-sweep. Spring1231 is preserved in Amayadori VR/Windows-20261231-before-soft-rebound. Branch1231 is preserved in Amayadori VR/Windows-20261231-before-rebound and ForestHours in Amayadori VR/Windows-20261231-before-branches. The installed build ran for 20 seconds with rendering and the HMD disabled. The motion capture used the DX12 editor at a fixed simulated 30 fps. High GPU load during recording prevents any inference about real-time performance. Headset review remains open.
+
 ### Forest lighting, canopy rain and room controls
 
 The saved map has 615 named actors, 63 mesh names, 55 materials and eight cameras. The 482 original plant placements remain. Forty additional Shrub 04 sprigs share five branching stems outside the right side of the window. See [storm timing, asset generation and checks](Planning/Storm.md). Rain City 2 and Tideglass2 informed the air field, Verdant the material response. All runtime assets remain local.

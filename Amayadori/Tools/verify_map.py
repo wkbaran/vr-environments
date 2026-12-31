@@ -189,8 +189,16 @@ if layout['revision']>=11:
  c=part('Drizzle')
  assert '/Throughfall/' in c.static_mesh.get_path_name()
  assert u.get_editor_subsystem(u.StaticMeshEditorSubsystem).get_num_uv_channels(c.static_mesh,0)==3
+ shift=layout['evergreen_offset_y_cm']
+ assert a['Evergreen stems'].get_actor_location().distance(u.Vector(0,shift,0))<.01
+ tips=root/'Saved/Throughfall/paths.json'
+ sprigs=json.loads(tips.read_text())['sprigs'] if tips.exists() else None
  for i in range(40):
-  assert part('Evergreen %02d'%i).get_material(0).get_name()=='M_Shrub'
+  label='Evergreen %02d'%i
+  assert part(label).get_material(0).get_name()=='M_Shrub'
+  if sprigs is not None:
+   _,x,y,z,_,_=sprigs[i]
+   assert a[label].get_actor_location().distance(u.Vector(x,y+shift,z))<.01,label
  for name in ['Fern','Shrub','WetCanopy','WetForest','WetBog','WetUnderwood','WetSaplings','WetSprays','WetLeaves']:
   mat=u.load_asset('/Game/Amayadori/Materials/M_'+name)
   assert {'FilmFrom','FilmTo','FilmAt'}<=set(map(str,u.MaterialEditingLibrary.get_scalar_parameter_names(mat))),name

@@ -91,8 +91,9 @@ bool AAmayaPawn::Review(float Dt)
     if(FParse::Param(FCommandLine::Get(),TEXT("LowGarden"))){
         if(Frame==0){
             Choose(1);
-            Place(FVector2D(-37,-83),25.);
-            Camera->SetRelativeLocationAndRotation(FVector(0,0,126),FRotator(-19,0,0));
+            const bool Shrub=FParse::Param(FCommandLine::Get(),TEXT("ShrubReview"));
+            Place(Shrub?FVector2D(-31,60):FVector2D(-37,-83),Shrub?34.:25.);
+            Camera->SetRelativeLocationAndRotation(FVector(0,0,Shrub?133:126),FRotator(-19,0,0));
         }
         if(Frame>=90 && Frame<240)Shot(*FString::Printf(TEXT("Garden/Frame%04d.png"),Frame-90));
         if(++Frame>241)Exit();

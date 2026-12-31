@@ -2,6 +2,7 @@
   "revision": 11,
   "reference": "https://youtu.be/PxA1NnGunMY",
   "units": "cm",
+  "evergreen_offset_y_cm": 18,
   "orientation": "X toward main window, Y right, Z up. Rectangle order is xmin, ymin, xmax, ymax.",
   "map": "/Game/Amayadori/Maps/L_Amayadori",
   "floor_xyxy": [

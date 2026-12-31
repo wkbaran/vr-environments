@@ -15,6 +15,9 @@ body="""[branch] if(Bend.x<.001)return Prior;
  float t=Clock-delay;
  """+storm('t-.00091*Pos.y+.00022*Pos.x')+"""
  float side=.38+.74*sin(3.*frontAngle-.8)+.16*cos(5.*frontAngle);
+ float pulseTime=t-.00091*Pos.y+.00022*Pos.x;
+ float burst=smoothstep(-.48,.84,sin(1.43*pulseTime+.63*sin(.71*pulseTime))+.28*sin(2.7*pulseTime+.63));
+ gust=saturate(.79*gust+.43*burst*(.48+.52*gust));
  [branch] if(Bend.y>1.5){
   // One phase per tree. The outer sprays lag the woody leader and catch gusts.
   float rootPhase=phase-12.5663706;

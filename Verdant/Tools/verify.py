@@ -15,6 +15,16 @@ assert sum(isinstance(a,u.CameraActor) for a in actors)==4
 assert sum(a.actor_has_tag('LoosePillow') for a in actors)==3
 homes=sorted((round(a.get_actor_location().x),round(a.get_actor_location().y)) for a in actors if a.actor_has_tag('LoosePillow'))
 assert homes==[(-390,78),(-219,8),(-41,-104)],homes
+throw=u.load_asset('/Game/Verdant/Meshes/SM_Pillow')
+assert throw.get_static_mesh_description(0).get_triangle_count()==25088
+geometry=throw.get_editor_property('body_setup').get_editor_property('agg_geom')
+assert len(geometry.get_editor_property('convex_elems'))==1
+for a in actors:
+ if a.actor_has_tag('LoosePillow'):
+  c=a.get_component_by_class(u.StaticMeshComponent)
+  assert c.get_editor_property('static_mesh')==throw
+  assert c.get_editor_property('mobility')==u.ComponentMobility.MOVABLE
+  assert c.get_material(0).get_name()==('M_Twill' if round(a.get_actor_location().x)==-41 else 'M_Pillow')
 assert all(a.get_actor_label()!='Verdant | Door gap' for a in actors)
 options=u.AssetRegistryDependencyOptions(include_hard_package_references=True,include_soft_package_references=True)
 by_label={a.get_actor_label():a for a in actors}
@@ -104,8 +114,6 @@ assert tip.get_editor_property('static_mesh').get_name()=='SM_TipRain'
 assert tip.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION
 # UV1 deliberately has constant V within a drop. MikkTSpace must use UV0.
 beads=tip.get_editor_property('static_mesh')
-sms=u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
-assert sms.get_num_uv_channels(beads,0)>=2
 desc=beads.get_static_mesh_description(0)
 assert desc.get_triangle_count()>0
 for i in range(desc.get_triangle_count()):
@@ -119,7 +127,20 @@ mel=u.MaterialEditingLibrary
 mat=tip.get_material(0)
 offset=mel.get_material_property_input_node(mat,u.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 inputs=mel.get_inputs_for_material_expression(mat,offset)
-assert [n.get_editor_property('coordinate_index') for n in inputs if isinstance(n,u.MaterialExpressionTextureCoordinate)]==[1]
+assert sorted(n.get_editor_property('coordinate_index') for n in inputs if isinstance(n,u.MaterialExpressionTextureCoordinate))==[1,2,3,4]
+for key in ('FernWild','ShrubWild','TipRain'):
+ m=u.load_asset('/Game/Verdant/Materials/M_'+key)
+ assert {'LeafExposure','LeafRate'}<=set(map(str,mel.get_scalar_parameter_names(m)))
+ node=mel.get_material_property_input_node(m,u.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+ assert 'heavyImpacts' in node.get_editor_property('code')
+ if key!='TipRain':
+  assert sorted(x.get_editor_property('coordinate_index') for x in mel.get_inputs_for_material_expression(m,node) if isinstance(x,u.MaterialExpressionTextureCoordinate))==[1,3]
+for key in ('Fern','Shrub'):
+ m=u.load_asset('/Game/Verdant/Materials/M_'+key)
+ assert 'LeafRate' not in set(map(str,mel.get_scalar_parameter_names(m)))
+assert u.load_asset('/Game/Verdant/Meshes/SM_Throw').get_static_mesh_description(0).get_triangle_count()==108624
+assert mel.get_material_property_input_node(u.load_asset('/Game/Verdant/Materials/M_Throw'),u.MaterialProperty.MP_BASE_COLOR).get_editor_property('desc')=='Verdant woven border'
+print('VERDANT VERIFIED LEAF IMPACTS AND WOVEN HEMS')
 ship=by_label['Verdant | Shuttle']
 c=ship.get_component_by_class(u.StaticMeshComponent)
 assert (ship.get_actor_location()-u.Vector(18900,0,2300)).length()<.1
@@ -138,7 +159,25 @@ assert texture.get_editor_property('compression_settings')==u.TextureCompression
 drizzle=by_label['Verdant | Drizzle'].get_component_by_class(u.StaticMeshComponent)
 assert drizzle.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION
 assert abs(by_label['Verdant | Drizzle'].get_actor_location().z+126)<.01
-assert drizzle.get_editor_property('static_mesh').get_static_mesh_description(0).get_triangle_count()==13520
+paths=drizzle.get_editor_property('static_mesh').get_static_mesh_description(0)
+assert paths.get_triangle_count()==55776
+# Every crossed card and its paired impact must have one constant release seed.
+from collections import Counter
+counts=Counter()
+for i in range(paths.get_triangle_count()):
+ ids=paths.get_triangle_vertex_instances(u.TriangleID(id_value=i))
+ tag=paths.get_vertex_instance_uv(ids[0],0).x
+ if 1.5<tag<5.5:continue
+ a,b,c=[paths.get_vertex_instance_uv(j,1) for j in ids]
+ assert a==b and a==c and 0<a.x<1 and 0<a.y<1
+ counts[(a.x,a.y,tag>=8)]+=1
+assert sum(n for (_,_,roof),n in counts.items() if roof)==256
+assert all(n%(8 if roof else 4)==0 for (_,_,roof),n in counts.items())
+for group,_ in runpy.run_path(str(root/'Tools/ravine_light.py'))['groups']:
+ for k in group:
+  m=u.load_asset('/Game/Verdant/Materials/M_'+k)
+  assert 'CloudBreak' in set(map(str,mel.get_scalar_parameter_names(m))),k
+print('VERDANT VERIFIED RAIN PATHS AND DAYLIGHT')
 assert '/Game/Verdant/Textures/T_Patina' in [str(x) for x in reg.get_dependencies('/Game/Verdant/Materials/M_ValleyRain',options)]
 for label,material in [('Drizzle','ValleyRain'),('Pane','PaneRain')]:
  m=by_label['Verdant | '+label].get_component_by_class(u.StaticMeshComponent).get_material(0)
@@ -149,7 +188,6 @@ for key in ('Banyan','Crown','Liana'):
  c=by_label['Verdant | '+key].get_component_by_class(u.StaticMeshComponent)
  assert c.get_collision_enabled()==u.CollisionEnabled.NO_COLLISION
  mesh=c.get_editor_property('static_mesh')
- assert sms.get_num_uv_channels(mesh,0)>=2
  desc=mesh.get_static_mesh_description(0)
  weights=[desc.get_vertex_instance_uv(desc.get_triangle_vertex_instances(u.TriangleID(id_value=i))[0],1)
           for i in range(0,desc.get_triangle_count(),541)]

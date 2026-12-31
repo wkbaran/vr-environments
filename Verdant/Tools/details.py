@@ -28,58 +28,9 @@ def notebook():
   tube(mat,pen+axis*a,pen+axis*b,ra,rb,20)
  tube('Brass',pen+axis*.143+Vector((0,0,.005)),pen+axis*.111+Vector((0,0,.007)),.0012,n=9)
 notebook()
-def fabric(name,n,m,func,texW,texH,hems):
- b=batches[name];previous=None;rim=[[],[],[],[]]
- for j in range(m+1):
-  row=[]
-  for i in range(n+1):
-   pt=func(i/n,j/m)
-   row.append(b.point(pt,(texW*i/n,texH*j/m)))
-   for edge,test in enumerate((i==0,i==n,j==0,j==m)):
-    if test:rim[edge].append(pt)
-  if previous:
-   for i in range(n):b.face(previous[i],previous[i+1],row[i+1],row[i],smooth=True)
-  previous=row
- for r in rim:path_tube(hems,r,.0038,5)
- return rim
-def draped(u,v):
- # A folded throw follows the top radius of the backrest. The seating plane stays clear.
- y=-.55+u*.81+.038*sin(5*v+u*2.)+.012*cos(11*u-5*v)
- phi=tau*(u*6+.32*sin(6*u+4*v)+.09*cos(15*u-4*v))
- fold=(.017+.012*sin(18*u+v))*sin(phi)+.005*sin(2.*phi)
- # Roll the weave tightly across both 32 mm shoulders and let the ends ripple.
- ripple=.004+.63*(.035+fold)+.016*(.5+.5*cos(21*u-5*v))**3
- if v<.4:
-  x=-2.737-ripple;z=.858-(.4-v)*(1.07+.04*cos(6*u)+.02*sin(10*u))
- elif v<.6:
-  a=(v-.4)*5
-  r=.036+ripple
-  if a<.22:
-   t=pi*.5*a/.22
-   x=-2.701-r*cos(t);z=.858+r*sin(t)
-  elif a>.78:
-   t=pi*.5*(a-.78)/.22
-   x=-2.557+r*sin(t);z=.858+r*cos(t)
-  else:
-   x=-2.701+.144*(a-.22)/.56;z=.858+r+.002*sin(pi*(a-.22)/.56)
- else:
-  x=-2.521+ripple*(1+.72*(v-.6));z=.858-(v-.6)*(.636+.118*cos(6*u)+.054*sin(11*u))
- return (x,y,z)
-rim=fabric('Throw',92,60,draped,1.13,1.91,'Thread')
-for edge in (2,3):
- for j,point in enumerate(rim[edge]):
-  pt=Vector(point);v=pt+Vector((detail.uniform(-.006,.006),detail.uniform(-.004,.004),detail.uniform(-.051,-.031)))
-  tube('Thread',pt,v,.0024,.0014,5)
-def benchthrow(u,v):
- # The second fold falls over the window bench lip into the walking side.
- h=sin(26*u+3.2*sin(4*v+u))*.012+.004*sin(70*u+v*3)+.043*sin(pi*v)**2*(.5+.5*cos(17*u-13*v+2*sin(9*u)))**3
- y=-2.394+.413*u+.012*cos(v*8+u)
- if v<.63:return (-.158-v*.88,y,.519+h+.006*sin(12*v))
- if v<.76:
-  a=(v-.63)/.13*pi/2
-  return (-.7124-(.071+h)*sin(a),y,.45+(.071+h)*cos(a))
- return (-.7834-h-.012*sin(v*2*pi),y,.45-1.19*(v-.76)+.026*sin(6*u)*((v-.76)/.24))
-fabric('Throw',51,51,benchthrow,.811,1.8,'Thread')
+source('throws.py')
+# Keep the existing climbing plant sequence after retiring the old fringe.
+for _ in range(186*3):detail.random()
 # Bronze inset door and finger pull with a recessed, unlit header gasket.
 B('Seal',-2.935,-2.842,.002,1.27,.016,2.654)
 B('Timber',-2.94,-2.824,.016,1.222,.025,2.608)

@@ -3,7 +3,7 @@ import bpy,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 out=root/'Saved/Exchange'
-tips=json.loads((out/'LeafTips.json').read_text())
+tips=json.loads((out/'TipWeights.json').read_text())
 scene=bpy.data.scenes.new('Leaf runoff export')
 old=bpy.context.window.scene
 me=bpy.data.meshes.new('SM_TipRain')
@@ -11,7 +11,7 @@ ob=bpy.data.objects.new('SM_TipRain',me)
 scene.collection.objects.link(ob)
 try:
  verts=[];faces=[];coords=[]
- for x,y,z,h in tips:
+ for x,y,z,h,*_ in tips:
   base=len(verts)
   for j,(i,k,t) in enumerate([(1,0,0),(0,1,0),(-1,0,0),(0,-1,0),(0,0,1),(0,0,-1)]):
    verts.append(((x+.215*i)/100,-(y+.215*k)/100,(z+.29*t)/100))
@@ -37,6 +37,11 @@ try:
     uv=((j if v==j else j+1)/4,.5)
    surface.data[li].uv=uv
    data.data[li].uv=coords[vi]
+ for j,name in enumerate(('Blade','Rib','Planter')):
+  layer=me.uv_layers.new(name=name,do_init=False)
+  for loop in me.loops:
+   a=tips[loop.vertex_index//6]
+   layer.data[loop.index].uv=(a[4+j*2],1.-a[5+j*2])
  me.uv_layers.active_index=0
  surface.active_render=True
  for f in me.polygons:f.use_smooth=True

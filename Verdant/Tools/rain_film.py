@@ -6,7 +6,8 @@ api=runpy.run_path(str(root/'Tools/storm_materials.py'))
 M,E,expr,custom,storm,setp=[api[k] for k in ('M','E','expr','custom','storm','setp')]
 ed=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 A=u.get_editor_subsystem(u.EditorActorSubsystem)
-assert not ed.get_game_world() and ed.get_editor_world().get_name()=='L_Verdant'
+if '-run=pythonscript' not in u.SystemLibrary.get_command_line().lower():
+ assert not ed.get_game_world() and ed.get_editor_world().get_name()=='L_Verdant'
 near=('FernWild','ShrubWild')
 leaves=('Crown','Leaf','Lime','Shade')
 bark=('Banyan','Trunk')
@@ -22,65 +23,16 @@ def source(m,key):return M.get_material_property_input_node(m,prop(key))
 # Shader time and pawn world time both pause in the settings overlay if gameplay pauses.
 film="""float tau=Goal>Initial?Absorb:Drain;
 return saturate(Goal+(Initial-Goal)*exp(-max(0.,T-Epoch)/max(.01,tau)));"""
-# Use undeformed positions, including on the reverse of a frond. The same wave
-# and release phase drive the leaf crest and its separate drop mesh.
-motion="""
-float phase=P.y*.014+P.x*.018;
-float leaf=dot(P,float3(.141,.276,.113));
-float cluster=.5+.5*sin(phase*6.1+P.z*.047);
-float period=P.y>140.?4.97:5.83;
-float tick=T/period+phase*.56+P.z*.007+.089*sin(T*.38+phase);
-float cycle=frac(tick);
-float since=(cycle-.78)*period;
-float eventSeed=frac(sin(floor(tick)*12.19+floor(phase*2.1))*53.41);
-float flowing=smoothstep(.028,.74,W)*(.47+.53*squall);
-float strength=flowing*(.65+.35*cluster);
-float baseZ=P.y>140.?28.4:33.5;
-float petiole=saturate((P.z-baseZ)*.026);
-float flex=petiole*petiole;
-float wind=gust*(.38+.74*sin(3.*frontAngle-.8)+.16*cos(5.*frontAngle));
-float bend=3.2*wind+(.56+2.35*gust)*sin(T*1.55+phase)+.44*sin(T*3.9+.8*phase);
-float flick=sin(leaf+T*5.3)*sin(phase*5.1+T*3.7);
-float hit=frac(T*1.41+phase*4.2+.21*sin(leaf)+P.z*.034);
-float pulse=sin(15.*hit)*exp(-7.*hit);
-float tap=Rain*squall*smoothstep(.27,.83,.5+.5*sin(leaf*.55+T*2.7))*pulse;
-float mass=smoothstep(.04,.77,cycle)*(1.-smoothstep(.775,.805,cycle));
-float spring=sin(22.*max(0.,since))*exp(-6.*max(0.,since));
-float3 shift=float3(-.22*bend+.26*flick*gust,bend+.36*flick*gust,
- -.11*abs(bend)-W*(.41+.48*cluster)-1.02*strength*mass+.42*strength*spring-1.04*tap);
-"""
+blade_offset=runpy.run_path(str(root/'Tools/blade_rain.py'))['offset']
+def blade_pins(k,add,scalar,epoch):
+ def uv(i):return add('TextureCoordinate',coordinate_index=i)
+ drop=k=='TipRain'
+ pins=dict(Blade=uv(2 if drop else 1),Rib=uv(3),ChangedAt=epoch,
+           Exposure=scalar('LeafExposure',0.),Rate=scalar('LeafRate',1.))
+ if drop:pins['Planter']=uv(4)
+ return pins
 def wpo(k):
- if k=='TipRain':
-  return """float j=round(UV.x);
- float3 offset=float3(j==0?.215:(j==2?-.215:0.),j==1?.215:(j==3?-.215:0.),j==4?.29:(j==5?-.29:0.));
- float3 P=Loc-offset;
- """+storm('T-P.y*.00091+P.x*.00022')+motion+"""
- float enabled=smoothstep(eventSeed-.04,eventSeed+.04,flowing)*saturate(12.*flowing);
- float age=max(0.,since);
- float path=490.5*age*age;
- float travel=UV.y*64.;
- float size=enabled*smoothstep(.19,.79,cycle)*(1.-smoothstep(travel*.78,travel,path));
- size*=1.-smoothstep(360.,510.,length(Eye-P));
- float3 stretch=float3(.87,.87,1.08+.76*smoothstep(.0,.12,age));
- float3 fall=float3(0.,.16*age*wind,-min(path,travel)-.18);
- return shift*flex+fall+offset*(size*stretch-1.);"""
- if k in near:
-  return """float3 P=Loc;
- float dist=length(Eye-P);
- float close=(1.-smoothstep(410.,580.,dist))*(1.-smoothstep(340.,460.,length(Base)));
- """+storm('T-P.y*.00091+P.x*.00022')+"""
- if(close<.001){
-   float s=saturate((P.z-Base.z)*.013);
-   float phase=P.y*.014+P.x*.018;
-   float sway=gust*(1.5+3.3*sin(3.*frontAngle-.8))+(.65+2.76*gust)*sin(T*1.55+phase);
-   return s*s*float3(-.22*sway,sway,-.11*abs(sway)-W*.94);
- }
- """+motion+"""
- float young="""+('1.14' if k=='FernWild' else '.74')+""";
- shift.z+=young*(.39*flick*gust-.54*tap-.26*W*mass);
- float s=saturate((P.z-Base.z)*.013);
- float sway=gust*(1.5+3.3*sin(3.*frontAngle-.8))+(.65+2.76*gust)*sin(T*1.55+phase);
- return lerp(s*s*float3(-.22*sway,sway,-.11*abs(sway)-W*.94),shift*flex,close);"""
+ if k in near+('TipRain',):return blade_offset(k,storm)
  if k=='Crown':
   return """float tip=1.-frac(UV.y*2.);
  float a=dot(Loc,float3(.009,.011,.003));
@@ -236,9 +188,11 @@ def edit(k):
  N=add('PixelNormalWS')
  on,off=timing[k]
  target=scalar('FilmTo',1.)
- W=tag(custom(m,film,dict(T=T,Goal=target,Initial=scalar('FilmFrom',1.),Epoch=scalar('FilmAt',0.),Absorb=scalar('SoakTime',on),Drain=scalar('DrainTime',off)),1),'film')
+ epoch=scalar('FilmAt',0.)
+ W=tag(custom(m,film,dict(T=T,Goal=target,Initial=scalar('FilmFrom',1.),Epoch=epoch,Absorb=scalar('SoakTime',on),Drain=scalar('DrainTime',off)),1),'film')
  if k in near+leaves+('TipRain',):
   pins=dict(T=T,Loc=P,Eye=Eye,W=W,Rain=target)
+  if k in near+('TipRain',):pins.update(blade_pins(k,add,scalar,epoch))
   if k in near:pins['Base']=add('ActorPositionWS')
   if k in ('Crown','TipRain'):pins['UV']=add('TextureCoordinate',coordinate_index=1 if k=='TipRain' else 0)
   if k=='Crown':pins['Prior']=source(m,'WORLD_POSITION_OFFSET')
@@ -268,6 +222,7 @@ def edit(k):
  M.recompile_material(m)
  assert E.save_loaded_asset(m,False)
 def install_drops():
+ assert not ed.get_game_world() and ed.get_editor_world().get_name()=='L_Verdant'
  name='Verdant | TipRain'
  a=next((o for o in A.get_all_level_actors() if o.get_actor_label()==name),None)
  if not a:

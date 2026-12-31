@@ -6,6 +6,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
@@ -37,7 +38,7 @@ bool Free(FVector2D P,double R) {
     return true;
 }
 FString File() {return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/(FParse::Param(FCommandLine::Get(),TEXT("VerdantReview"))?TEXT("VerdantReviewSettings.ini"):TEXT("VerdantSettings.ini")));}
-constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Forest"),TEXT("Runoff"),TEXT("Lanterns")};
+constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Forest"),TEXT("Runoff"),TEXT("Lanterns"),TEXT("Waterfalls")};
 inline FVector2D Slide(FVector2D From,FVector2D Delta)
 {
     if (!Free(From,Radius) || Delta.ContainsNaN()) return From;
@@ -129,10 +130,14 @@ void AVerdantPawn::Load(){
     Config.Read(Verdant::File());
     auto Read=[&](const TCHAR* K,int V,int Hi){int N=V; Config.GetInt(TEXT("Room"),K,N);return FMath::Clamp(N,0,Hi);};
     // Keep keyboard increments at five percent. Pointer input is resolved to permille.
-    Rain=Read(TEXT("RainPermille"),1000,1000);
-    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainPermille"),1000,1000));
-    for(int i=0;i<5;++i) Levels[i]=Read(Verdant::Items[i],20,i==4?30:20);
-    Seat=0; Mode=Read(TEXT("Movement"),2,2);
+    const int Level=Read(TEXT("RainPermille"),1000,1000);
+    Rain=Read(TEXT("Rain"),Level>0,1)?Level:0;
+    LastRain=Rain?Rain:Read(TEXT("LastRainPermille"),Level,1000);
+    if(!LastRain)LastRain=1000;
+    Daylight=Read(TEXT("Daylight"),0,2);
+    LightsOut=Read(TEXT("LightsOut"),0,1)!=0;
+    for(int i=0;i<6;++i) Levels[i]=Read(Verdant::Items[i],20,i==4?30:20);
+    Seat=0; Mode=Read(TEXT("Movement"),0,2);
     Speed=Read(TEXT("Speed"),1,2);Turn=Read(TEXT("Turn"),1,2);
 }
 void AVerdantPawn::Save(){
@@ -140,7 +145,9 @@ void AVerdantPawn::Save(){
     auto Write=[&](const TCHAR* K,int N){Config.SetString(TEXT("Room"),K,*FString::FromInt(N));};
     Write(TEXT("Rain"),Rain>0?1:0);
     Write(TEXT("RainPermille"),Rain);Write(TEXT("LastRainPermille"),LastRain);
-    for(int i=0;i<5;++i)Write(Verdant::Items[i],Levels[i]);
+    Write(TEXT("Daylight"),Daylight);
+    Write(TEXT("LightsOut"),LightsOut);
+    for(int i=0;i<6;++i)Write(Verdant::Items[i],Levels[i]);
     Write(TEXT("Movement"),Mode);Write(TEXT("Speed"),Speed);Write(TEXT("Turn"),Turn);
     const FString Path=Verdant::File();
     Dirty=!(Config.Write(Path+TEXT(".tmp")) && IFileManager::Get().Move(*Path,*(Path+TEXT(".tmp")),true));
@@ -156,10 +163,19 @@ void AVerdantPawn::EndPlay(const EEndPlayReason::Type Reason){
 }
 void AVerdantPawn::ApplyLevels(){
     for(auto& S:Sounds)if(auto* C=S.C.Get())C->SetVolumeMultiplier(S.Base*Levels[0]*Levels[S.Index]/400.f);
-    const float Bright=Levels[4]/20.f;
+    const float Bright=LightsOut?0.f:Levels[4]/20.f;
     for(auto& L:Lights)if(auto* C=L.C.Get())C->SetIntensity(L.Base*Bright);
     for(auto& L:Lamps)if(auto* M=L.Get())M->SetScalarParameterValue(TEXT("Lanterns"),Bright);
 }
+void AVerdantPawn::ApplyDaylight(){
+    // LS_Daylight owns intensity. Keep the 113-second cloud shadows in motion.
+    const float Sun=Daylight==2?1.f:Daylight==1?.44f:0.f;
+    for(auto& S:SkyLights)if(auto* C=S.C.Get())
+        C->SetLightColor(FMath::Lerp(S.Color,FLinearColor(1.f,.956f,.862f),Sun));
+    if(auto* C=Fog.Get())C->SetFogInscatteringColor(FMath::Lerp(FogBase,FLinearColor(.36f,.493f,.51f),Sun));
+    for(auto& Ref:Exteriors)if(auto* M=Ref.Get())M->SetScalarParameterValue(TEXT("CloudBreak"),Sun);
+}
+void AVerdantPawn::ToggleLights(){LightsOut=!LightsOut;ApplyLevels();Changed();}
 void AVerdantPawn::SetRain(int Value){
     const int Next=FMath::Clamp(Value,0,1000);
     if(Next==Rain)return;
@@ -170,7 +186,7 @@ void AVerdantPawn::SetRain(int Value){
 void AVerdantPawn::ApplyRain(bool Initial){
     // Preserve the last density while drops already on the roof and glass drain.
     const float Density=LastRain/1000.f;
-    const float Gain=Rain?FMath::Pow(Density,.72f):.00001f;
+    const float Gain=Rain?FMath::Pow(Density,.72f):0.f;
     const float Now=GetWorld()->GetTimeSeconds();
     for(auto& Ref:RainMats)if(auto* M=Ref.Get()){
         // Rebase the exponential film at the instant the slider changes. A
@@ -185,6 +201,14 @@ void AVerdantPawn::ApplyRain(bool Initial){
                 const float Tau=M->K2_GetScalarParameterValue(Goal>Prev?TEXT("SoakTime"):TEXT("DrainTime"));
                 Current=Goal+(Prev-Goal)*FMath::Exp(-Age/FMath::Max(.01f,Tau));
             }
+            // Integrate rain under the previous setting. Pausing or dragging
+            // the slider must not reset the water held by individual leaves.
+            if(M->K2_GetScalarParameterValue(TEXT("LeafRate"))>0.f){
+                const float Exposure=Initial?0.f:M->K2_GetScalarParameterValue(TEXT("LeafExposure"))
+                    +M->K2_GetScalarParameterValue(TEXT("FilmTo"))*FMath::Max(0.f,Now-M->K2_GetScalarParameterValue(TEXT("FilmAt")));
+                M->SetScalarParameterValue(TEXT("LeafExposure"),Exposure);
+                M->SetScalarParameterValue(TEXT("LeafRate"),Density);
+            }
             M->SetScalarParameterValue(TEXT("FilmFrom"),Current);
             M->SetScalarParameterValue(TEXT("FilmTo"),Target);
             M->SetScalarParameterValue(TEXT("FilmAt"),Now);
@@ -195,7 +219,10 @@ void AVerdantPawn::ApplyRain(bool Initial){
         M->SetScalarParameterValue(TEXT("StopAt"),Rain?-1.f:Now);
     }
     for(auto& S:Sounds)if(auto* C=S.C.Get()){
-        C->AdjustVolume(Initial?.01f:(Rain?.45f:S.Tail),Gain);
+        if(S.Index==5)continue; // The cascades run continuously.
+        if(!Rain && Initial){C->Stop();continue;}
+        if(Rain && !C->IsPlaying())C->FadeIn(.45f,Gain,FMath::Fmod(Now,113.f));
+        else if(C->IsPlaying())C->AdjustVolume(Rain?.45f:S.Tail,Gain);
     }
 }
 void AVerdantPawn::InitRoom(APlayerController* PC){
@@ -210,23 +237,35 @@ void AVerdantPawn::InitRoom(APlayerController* PC){
         if(auto* C=It->FindComponentByClass<UAudioComponent>()){
             if(auto* Sound=C->GetSound()){
                 const FName N=Sound->GetFName();
-                int Index=N=="A_CanopyRain"?1:(N=="A_BasinRain"||N=="A_RainExterior"?2:3);
-                float Tail=N=="A_CanopyRain"?1.55f:N=="A_BasinRain"?3.3f:N=="A_RainExterior"?1.25f:
-                           N=="A_EaveWest"?13.f:N=="A_EaveEast"?16.f:N=="A_RunoffWest"?14.f:0.f;
-                if(Tail>0)Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
+                // Falls and Showers contain assets with identical short names.
+                const bool Falls=Sound->GetPathName().StartsWith(TEXT("/Game/Verdant/Audio/Falls/"));
+                const int Index=Falls?5:N=="A_CanopyRain"?1:(N=="A_BasinRain"||N=="A_RainExterior")?2:3;
+                if(Falls || Sound->GetPathName().StartsWith(TEXT("/Game/Verdant/Audio/Showers/"))){
+                    const float Tail=Index==1?.32f:Index==2?.65f:1.5f;
+                    Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
+                }
             }
         }
         if(It->ActorHasTag(TEXT("VerdantLantern")))if(auto* L=It->FindComponentByClass<UPointLightComponent>())Lights.Add({L,L->Intensity});
+        if(!It->ActorHasTag(TEXT("VerdantLantern")))if(auto* Light=It->FindComponentByClass<ULightComponent>())
+            SkyLights.Add({Light,Light->GetLightColor()});
+        if(auto* Haze=It->FindComponentByClass<UExponentialHeightFogComponent>()){
+            Fog=Haze; FogBase=Haze->FogInscatteringLuminance;
+        }
         auto* C=It->FindComponentByClass<UStaticMeshComponent>();
         if(!C || !C->GetStaticMesh() || !C->GetMaterial(0))continue;
         const FName N=C->GetMaterial(0)->GetFName();
         float Drain=0.f;
         auto* Surface=C->GetMaterial(0);
-        if(Surface->GetScalarParameterValue(FMaterialParameterInfo(TEXT("DrainTime")),Drain) && Drain>0.f){
+        float Cloud=0.f;
+        const bool Sky=Surface->GetScalarParameterValue(FMaterialParameterInfo(TEXT("CloudBreak")),Cloud);
+        const bool FilmSurface=Surface->GetScalarParameterValue(FMaterialParameterInfo(TEXT("DrainTime")),Drain) && Drain>0.f;
+        if(FilmSurface || Sky){
             auto*& Film=Films.FindOrAdd(Surface);
             if(!Film){
                 Film=UMaterialInstanceDynamic::Create(Surface,this);
-                RainMats.Add(Film);
+                if(FilmSurface || N=="M_ValleyRain")RainMats.Add(Film);
+                if(Sky)Exteriors.Add(Film);
             }
             C->SetMaterial(0,Film);
             continue;
@@ -250,7 +289,7 @@ void AVerdantPawn::InitRoom(APlayerController* PC){
     Trail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
     Trail->SetCastShadow(false);Trail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Trail->SetCanEverAffectNavigation(false);Trail->SetVisibility(false);Trail->RegisterComponent();
-    ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
+    ApplyDaylight();ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
     UE_LOG(LogTemp,Display,TEXT("Verdant ready: seat %d, rain %d%%, %d sounds, %d lights, %d shaders, %d weather"),
         Seat,(Rain+5)/10,Sounds.Num(),Lights.Num(),Lamps.Num(),RainMats.Num());
 }
@@ -416,13 +455,15 @@ void AVerdantPawn::Tick(float Dt){
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC||!PC->IsLocalController()||!PC->PlayerInput){
+        if(Ready){CancelMotion();if(Open)ShowPanel(false);LostFocus=true;}
         LeftWand->SetVisibility(false);RightWand->SetVisibility(false);
         ReleasePillows();return;
     }
     const bool XR=GEngine && GEngine->XRSystem.IsValid() && GEngine->IsStereoscopic3D();
     if(!Ready||XR!=Stereo){
         Stereo=XR;Camera->bLockToHmd=Stereo;
-        if(!Ready)InitRoom(PC);else Choose(Seat);
+        if(!Ready)InitRoom(PC);
+        else {if(Open)ShowPanel(false);LostFocus=true;Choose(Seat);}
         Align=Stereo?6:0;
     }
 #if WITH_EDITOR
@@ -430,6 +471,100 @@ void AVerdantPawn::Tick(float Dt){
     if(!Stereo && FParse::Param(FCommandLine::Get(),TEXT("VerdantReview")) && !GIsEditor){
         static int Frame=0;
         ++Frame;
+        if(FParse::Param(FCommandLine::Get(),TEXT("VerdantDrape"))){
+            auto View=[this](double X,double Y,double Z,double Pitch,double Yaw){
+                SetActorLocationAndRotation(FVector(X,Y,0),FRotator(0,Yaw,0));
+                Camera->SetRelativeLocationAndRotation(FVector(0,0,Z),FRotator(Pitch,0,0));
+            };
+            const bool Clip=FParse::Param(FCommandLine::Get(),TEXT("VerdantLeafClip"));
+            if(Frame==1){Daylight=0;ApplyDaylight();SetRain(1000);View(-162,-41,113,-23,168);}
+            if(Frame==65)View(-205,-49,89,-14,153);
+            if(Frame==95)View(-136,-130,116,-31,-36);
+            if(Frame==125)View(-101,-184,83,-29,-43);
+            if(Frame==155)View(-41,-191,97,-27,-8);
+            if(Frame==185)View(-24,-48,128,-47,20);
+            if(Frame==215)View(-52,122,119,-22,86);
+            if(Frame==245)View(-24,-115,93,-20,2);
+            if(Frame==275)View(-184,-102,110,-19,132);
+            if(Frame==305)View(-160,-16,91,-14,177);
+            if(Frame==335)View(-41,-191,97,-27,-8);
+            if(!Clip && Frame==425)View(-52,133,97,-21,87);
+            if(Clip){
+                if(Frame==350)View(-23,-194,81,-23,-13);
+                if(Frame==545)View(-53,163,81,-21,87);
+                if(Frame==725 || Frame==815){
+                    int Count=0;
+                    bool Ok=true;
+                    for(auto& Ref:RainMats)if(auto* Mat=Ref.Get()){
+                        if(Mat->K2_GetScalarParameterValue(TEXT("LeafRate"))<=0.f)continue;
+                        const float Start=Mat->K2_GetScalarParameterValue(TEXT("LeafExposure"));
+                        const float Prior=Mat->K2_GetScalarParameterValue(TEXT("FilmTo"));
+                        const float Epoch=Mat->K2_GetScalarParameterValue(TEXT("FilmAt"));
+                        const float Expected=Start+Prior*(GetWorld()->GetTimeSeconds()-Epoch);
+                        if(Frame==725)Ok&=Prior==1.f && Expected>0.f;
+                        else Ok&=Prior==0.f && Expected==Start && Start>0.f;
+                        ++Count;
+                    }
+                    SetRain(Frame==725?0:1000);
+                    UE_LOG(LogTemp,Display,TEXT("Verdant leaf clock %d materials %d %s"),Frame,Count,(Ok&&Count==3)?TEXT("PASS"):TEXT("FAIL"));
+                }
+            }
+            const bool Capture=Clip?((Frame>=365 && Frame<725) || (Frame>=735 && Frame<=875 && Frame%10==0))
+                                   :(Frame>=365 && Frame<515 && Frame%10==0);
+            if((Frame>=60 && Frame<=330 && Frame%30==0) || Capture){
+                auto Path=FPaths::ProjectSavedDir()/TEXT("DrapeReview")/FString::Printf(TEXT("View%04d.png"),Frame);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Path),false,false);
+            }
+            if(Frame==(Clip?880:520))FPlatformMisc::RequestExit(false);
+            return;
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("VerdantLinen"))){
+            auto View=[this](double X,double Y,double Z,double Pitch,double Yaw){
+                SetActorLocationAndRotation(FVector(X,Y,0),FRotator(0,Yaw,0));
+                Camera->SetRelativeLocationAndRotation(FVector(0,0,Z),FRotator(Pitch,0,0));
+            };
+            if(Frame==1)View(-222,-58,117,-40,89);
+            if(Frame==95)View(-140,-47,106,-26,146);
+            if(Frame==125)View(-128,-165,106,-24,34);
+            if(Frame==155)View(-296,40,110,-25,158);
+            if(Frame==185)View(-154,-12,83,-18,163);
+            if(Frame==215)View(-56,117,154,-12,-130);
+            if(Frame>=90 && Frame<=240 && (Frame%30)==0){
+                const FString Dest=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("LinenReview")/FString::Printf(TEXT("Linen%d.png"),Frame));
+                FScreenshotRequest::RequestScreenshot(Dest,false,false);
+            }
+            if(Frame>=250 && !TestPillows())FPlatformMisc::RequestExit(false);
+            return;
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("VerdantDry"))){
+            if(Frame==50){
+                bool Ok=!Rain&&LastRain==600&&LightsOut&&Levels[4]==8&&Levels[1]==5&&Levels[2]==0&&Levels[3]==15&&Levels[5]==11&&Daylight==2;
+                Slider(1,10);
+                for(auto& S:Sounds)if(S.Index!=5)Ok&=!S.C->IsPlaying();
+                SetRain(LastRain);ToggleLights();
+                Ok&=Rain==600&&!LightsOut&&Levels[4]==8;
+                UE_LOG(LogTemp,Display,TEXT("Verdant dry relaunch %s"),Ok?TEXT("passed"):TEXT("failed"));
+                ResetDefaults();
+            }
+            if(Frame==60)FPlatformMisc::RequestExit(false);
+            return;
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("VerdantMotion"))){
+            // Fixed 30 Hz. Give texture streaming two seconds before the first shot.
+            if(Frame==1){Daylight=0;ApplyDaylight();SetRain(1000);}
+            if(Frame==240)Choose(1);
+            if(Frame==390){
+                SetActorLocationAndRotation(FVector(-52,122,0),FRotator(0,86,0));
+                Camera->SetRelativeLocationAndRotation(FVector(0,0,119),FRotator(-20,0,0));
+            }
+            if(Frame==510){Choose(0);Daylight=2;ApplyDaylight();}
+            if(Frame>=60 && Frame<690){
+                const FString Dest=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("RavineMotion")/FString::Printf(TEXT("Frame%04d.png"),Frame-60));
+                FScreenshotRequest::RequestScreenshot(Dest,false,false);
+            }
+            if(Frame==695)FPlatformMisc::RequestExit(false);
+            return;
+        }
         if(Frame==65) Choose(1);
         if(Frame==90) Choose(2);
         if(Frame==115) Choose(3);
@@ -446,23 +581,24 @@ void AVerdantPawn::Tick(float Dt){
             Camera->SetRelativeLocationAndRotation(FVector(0,0,154),FRotator(-12,0,0));
         }
         if(Frame==215){Choose(0);ShowPanel(true);}
-        if(Frame==240){ShowPanel(false);Rain=0;ApplyRain(true);}
-        if(Frame==265){Rain=450;LastRain=450;ApplyRain();}
-        if(Frame==290){Rain=1000;LastRain=1000;ApplyRain();}
-        if(Frame==60 || (Frame>=85 && (Frame-85)%25==0 && Frame<=310)){
+        if(Frame==240){ShowPanel(false);SetRain(0);ApplyRain(true);}
+        if(Frame==265)SetRain(450);
+        if(Frame==290)SetRain(1000);
+        if(Frame==475 || Frame==525 || Frame==550 || Frame==60 || (Frame>=85 && (Frame-85)%25==0 && Frame<=460)){
             const FString Dest=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Review")/FString::Printf(TEXT("View%d.png"),Frame));
             FScreenshotRequest::RequestScreenshot(Dest,false,false);
             UE_LOG(LogTemp,Display,TEXT("Verdant view %d at %s"),Frame,*Camera->GetComponentLocation().ToString());
         }
-        if(Frame==315){
-            bool Ok=true;
-            for(int Test:{437,0,1000}){
-                SetRain(Test);Save();Rain=-1;Load();
-                Ok=Ok&&!Dirty&&Rain==Test&&Seat==0&&(Test||LastRain==437);
-            }
-            UE_LOG(LogTemp,Display,TEXT("Verdant settings round trip %s"),Ok?TEXT("passed"):TEXT("failed"));
-        }
-        if(Frame==319) FPlatformMisc::RequestExit(false);
+        if(Frame==315){Daylight=1;ApplyDaylight();}
+        if(Frame==340){Daylight=2;ApplyDaylight();}
+        if(Frame==365)Choose(1);
+        if(Frame==390){Daylight=0;ApplyDaylight();}
+        if(Frame==415){Choose(0);ToggleLights();}
+        if(Frame==440){ToggleLights();SetRain(600);}
+        if(Frame==465)SetRain(0);
+        if(Frame==529)SetRain(LastRain);
+        if(Frame==555)CheckSettings();
+        if(Frame==559) FPlatformMisc::RequestExit(false);
         return;
     }
 #endif
@@ -493,7 +629,7 @@ void AVerdantPawn::Tick(float Dt){
         }
     }
 #endif
-    if(Lost){
+    if(Lost || (!Stereo && !FApp::HasFocus())){
         if(Align)Align=6;
         ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
     }
@@ -506,8 +642,11 @@ void AVerdantPawn::Tick(float Dt){
     const bool Click=Down(3);
     if(LostFocus){
         for(int i=2;i<=7;i++)if(Down(i))return;
-        LostFocus=HeldClick=false;return;
+        if(Held(EKeys::W)||Held(EKeys::A)||Held(EKeys::S)||Held(EKeys::D)||Held(EKeys::M)||Held(EKeys::LeftMouseButton))return;
+        LostFocus=HeldClick=MenuHeld=false;return;
     }
+    if(!Down(2))BlockGlide=false;
+    else if(Open || !LeftAim->IsTracked())BlockGlide=true;
     if(PanelInput(PC,Down(6),Down(7),Down(4),Down(5))){ReleasePillows();HeldClick=Click;return;}
 #if WITH_EDITOR
     if(TestPillows())return;
@@ -518,6 +657,7 @@ void AVerdantPawn::Tick(float Dt){
         auto* Wand=G.Wand.Get();
         Grip(G,Down(4+I),Stereo&&Wand&&Wand->IsTracked(),Wand?Wand->GetComponentTransform():FTransform::Identity);
     }
+    if(Just(EKeys::N))ToggleLights();
     if(Just(EKeys::R))SetRain(Rain?0:LastRain);
     for(int i=0;i<3;i++)if(Just(i==0?EKeys::Five:i==1?EKeys::Six:EKeys::Seven))
         Slider(i+1,Levels[i+1]>5?5:20);
@@ -538,7 +678,7 @@ void AVerdantPawn::Tick(float Dt){
         if(Yaw!=0.)Place(Eyes(),Yaw);
         if(Pitch!=0.){FRotator R=Camera->GetRelativeRotation();R.Pitch=FMath::Clamp(R.Pitch+Pitch,-82.,82.);Camera->SetRelativeRotation(R);}
     }
-    if(Click&&!HeldClick){
+    if(Click&&!HeldClick&&Pointer->IsTracked()){
         using Verdant::EPad;
         EPad P=Verdant::Gesture(Axis(1));
         if(P==EPad::Aim && Mode!=1)Aiming=true;
@@ -556,5 +696,46 @@ void AVerdantPawn::Tick(float Dt){
         CancelMotion();return;
     }
     FVector2D Keys(int(Held(EKeys::D))-int(Held(EKeys::A)),int(Held(EKeys::W))-int(Held(EKeys::S)));
-    if(!Click)Glide(Keys.IsNearlyZero()?(Down(2)?Axis(0):FVector2D::ZeroVector):Keys,Dt);
+    if(!Click)Glide(Keys.IsNearlyZero()?(Down(2)&&!BlockGlide?Axis(0):FVector2D::ZeroVector):Keys,Dt);
 }
+
+#if WITH_EDITOR
+void AVerdantPawn::CheckSettings(){
+    int Failures=0;
+    auto Test=[&](bool Pass,const TCHAR* Name){
+        if(!Pass){++Failures; UE_LOG(LogTemp,Error,TEXT("Verdant check failed %s"),Name);}
+    };
+    Test(Lights.Num()==22&&SkyLights.Num()==4&&Fog.IsValid()&&Exteriors.Num()>=15,TEXT("daylight sources"));
+    Test(RainMats.Num()==20,TEXT("weather binding"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("VerdantUpgrade")))
+        Test(Mode==2 && Levels[2]==17 && Levels[4]==8 && Levels[5]==20,TEXT("legacy preferences"));
+    Slider(1,5);Slider(2,0);Slider(3,15);Slider(5,11);Slider(4,8);
+    ToggleLights();
+    for(auto& L:Lights)Test(L.C.IsValid()&&L.C->Intensity==0,TEXT("lights off"));
+    int Count[6]={};
+    for(auto& S:Sounds){
+        ++Count[S.Index];
+        Test(S.C.IsValid()&&FMath::IsNearlyEqual(S.C->VolumeMultiplier,S.Base*Levels[S.Index]/20.f),TEXT("channel gain"));
+    }
+    Test(Count[1]==1&&Count[2]==2&&Count[3]==3&&Count[5]==2,TEXT("routing"));
+    Slider(0,0);
+    for(auto& S:Sounds)Test(S.C->VolumeMultiplier==0,TEXT("master mute"));
+    Slider(0,20);SetRain(600);SetRain(0);Daylight=2;ApplyDaylight();Save();
+    LightsOut=false;Rain=1000;LastRain=1000;Daylight=0;Load();
+    Test(!Dirty&&!Rain&&LastRain==600&&LightsOut&&Daylight==2&&Levels[4]==8,TEXT("dry save"));
+    Test(Levels[1]==5&&Levels[2]==0&&Levels[3]==15&&Levels[5]==11,TEXT("mix save"));
+    ApplyRain(true);
+    for(auto& S:Sounds)if(S.Index!=5)Test(!S.C->IsPlaying(),TEXT("dry start"));
+    ToggleLights();
+    for(auto& L:Lights)Test(FMath::IsNearlyEqual(L.C->Intensity,L.Base*.4f),TEXT("restore"));
+    ToggleLights();Slider(4,8);Test(!LightsOut,TEXT("slider restore"));
+    SetRain(LastRain);ResetPillows();Test(Rain==600&&Levels[2]==0,TEXT("resume"));
+    ResetDefaults();Load();
+    Test(Rain==1000&&LastRain==1000&&!LightsOut&&!Daylight&&!Seat&&!Mode,TEXT("defaults"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("VerdantUpgrade"))){
+        Slider(1,5);Slider(2,0);Slider(3,15);Slider(5,11);Slider(4,8);
+        SetRain(600); SetRain(0); ToggleLights(); Daylight=2; Save();
+    }
+    UE_LOG(LogTemp,Display,TEXT("Verdant controls failures=%d exterior=%d sources=%d"),Failures,Exteriors.Num(),SkyLights.Num());
+}
+#endif

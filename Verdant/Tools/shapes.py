@@ -22,6 +22,16 @@ class Batch:
     elif self.name=='Timber':uv=((Y if axis==0 else X)/tex_scale,(-Z if axis!=2 else Y)/tex_scale)
     else:uv=((Y if axis==0 else X)/tex_scale,(-Z if axis!=2 else Y)/tex_scale)
     layer.data[li].uv=uv
+  for index,uvs in getattr(self,'face_uv',{}).items():
+   for loop,uv in zip(mesh.polygons[index].loop_indices,uvs,strict=True):
+    layer.data[loop].uv=uv
+  if hasattr(self,'paths'):
+   paths=mesh.uv_layers.new(name='RainPath')
+   for loop in mesh.loops:
+    phase,seed=self.paths[loop.vertex_index]
+    paths.data[loop.index].uv=(phase,1-seed)
+   mesh.uv_layers.active_index=0
+   mesh.uv_layers[0].active_render=True
   if hasattr(self,'bend'):write_bend(self,mesh)
   for p,sm in zip(mesh.polygons,self.smooth):p.use_smooth=sm
   # Flat caps, smoothly shaded radiused edges and cylinder surfaces.

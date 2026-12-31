@@ -2,15 +2,35 @@
 
 An independent Unreal Engine 5.9 PC VR apartment in a tropical ravine. The daybed overlooks a pair of inhabited towers, planted galleries and a three-stage waterfall. Open Verdant.uproject and allow Unreal to compile VerdantRoom and the shaders. The editor and game both load /Game/Verdant/Maps/L_Verdant.
 
-![The airship and waterfall beyond the apartment windows, seen from the daybed](../docs/images/Verdant.png)
+![Overcast daylight on the garden towers, airship and waterfall, seen from the daybed](../docs/images/Verdant.png)
 
-## Windows Shipping release, December 25, 2026
+## Windows Shipping release, December 31, 2026
 
-The local release lives in the sibling **Verdant VR** directory. Open **Verdant VR.lnk** to launch **Windows/Verdant.exe** with `-vr -dx12` and **Windows** as the working directory. The shortcut uses **Verdant.ico** from the release folder. Keep the executable, Engine and Verdant directories together. Copy only the shortcut when placing it elsewhere.
+Use **Verdant VR.lnk** in the sibling **Verdant VR** folder or on the desktop. The personal and public desktop shortcuts and SteamVR dashboard target **Verdant VR/Windows/Verdant.exe** with `-vr -dx12`. The shortcut working directory is **Verdant VR/Windows**. Keep the original icon and link beside the build. The previous pillow build is in **Verdant VR/Windows-Linen1231-rollback**. The prior weather build is preserved in **Verdant VR/Windows-Rain1231-rollback**. The December 25 release remains in **Verdant VR/Windows-20261225-rollback**.
 
-The release targets DX12 Shader Model 6, forward shading, 4x MSAA and instanced stereo. The inherited SM5 targets caused seven foliage and architecture materials to fall back to the default shader during the initial cook. The final SM6 cook completed without shader failures. Three warnings concerned the deprecated local cache format. The map and all 158 packages reached by following its project dependencies were present in IoStore. The release includes the settings panel, movement inputs, Vive controller, OpenXR loader and both audio groups.
+The source revision before this local update matched the Verdant map and native implementation from c1692c6. The map hash is unchanged. The build snapshot under D:/workspace/Verdant-Drape1231/Project/Verdant matched all 183 Content files, eight native source files and three configuration files. The archive, package inventories, build logs and archive.csv are in D:/workspace/Verdant-Drape1231. The editor review uses separate settings and is guarded by WITH_EDITOR.
 
-The packaged executable started in a hidden DX12 desktop test. The camera tour in VerdantRoom is guarded by WITH_EDITOR, so a Shipping launch cannot produce those screenshots or automatically exit at frame 319. Visual checks used the editor. Headset performance, stereo, audio and controller behavior still require a separate check of this executable.
+The DX12 SM6 cook finished with zero errors and three cache deprecation warnings. The installed set of 26 runtime files matched the archive by SHA-256. The IoStore inventory contained all 172 expected local map, menu and input packages, plus the Vive controller. OpenXR configuration and its loader were present. The installed bootstrap and Shipping child remained active for a 20-second offscreen desktop smoke test using a separate user directory, without a headset or audio. The test harness ended that process tree. This confirms startup only. Rendering, motion and preference checks below used the editor build. Check headset frame delivery, both windows, wand input, pillow pickup, audio routing and comfort in the installed build.
+
+## Woven throws and planter rain, December 31
+
+Both blankets have a continuous closed hem, woven green bands and short gathered fringe. The Thread mesh now carries only the daybed and bench stitches and the notebook detail. The seating plane, pillows and saved map are unchanged. Tools/throws.py runs from details.py in the full build. For targeted changes run Tools/export_throws.py with Blender 5.3, then Tools/import_throws.py as an Unreal Python commandlet with -AllowCommandletRendering -dx12 -RenderOffscreen. Refresh the two corresponding Blender objects and the scene manifest together.
+
+The 31 near exterior plants use the leaf weights and two impact patterns adapted from Amayadori. The exposure clock integrates the previous rain setting, holds during dry weather and stays shared with 42 runoff anchors. Rib attachment, lateral distance, plant phase and blade length vary the motion. Drops are procedural. A passing streak does not perform a physical collision query. Indoor plants keep their dry materials. The far wind path is unchanged.
+
+For a plant rebuild use the original local Poly Haven fern and shrub FBXs under Saved/LeafSource (same inputs as the Amayadori Exchange originals). Tools/leaf_tips.py records planted transforms and candidates from the idle L_Verdant map. Run leaf_weights.py then tip_mesh.py in Blender, import_leaves.py in the UE Python commandlet, and refresh_leaves.py with rendering enabled. Keep UV0 for surface tangents. Fronds use UV1 and UV3 for blade and rib data. TipRain uses UV1 to UV4 for droplet shape and travel, blade, rib and rounded planter origin. Shader sources are in blade_rain.py and rain_film.py. Run verify.py after saving.
+
+The map audit passed with 182 packages and no missing local references. Use -game -NoHMD -RenderOffscreen -VerdantReview -VerdantDrape -UseFixedTimeStep -FPS=30 for matched offscreen views. Add -VerdantLeafClip for 360 continuous frames at full rain followed by the pause and resume tests. The captures in Saved/DrapeReview/Final are 1440 x 900. The close views show an uninterrupted blanket edge at both seats and the window cushion stays under the fabric. The three rain materials passed both clock checks. Inspect leaf speed, weave stability and frame delivery in the headset.
+
+## Loose pillows, December 31
+
+The three existing throws use one 39.8 x 50.8 x 20.2 cm mesh with a rounded crown, a compressed underside and a continuous fabric welt. The light basket weave and dark window twill follow the fabric on each face. The original homes, colors, seated views and map are unchanged. The throw rests 10.37 cm above each support at its pivot.
+
+Tools/atrium.py includes Tools/pillow.py. For a targeted rebuild use Blender 5.3 in a fresh background session with Tools/export_pillow.py, then run Tools/import_pillow.py in the Unreal 5.9 Python commandlet with the editor closed. The import clears retained collision before generating one convex hull. The current Art/Verdant.blend and Saved/Exchange/scene.json include the new throw. The isolated FBX exporter alone does not rewrite those files.
+
+Tools/layout.py generates the supports. The last walnut slat ends at Y = 47 cm. Keep the wider player movement buffer separate. Loose pillows collide with the dedicated supports and each other. Static scenery hulls are excluded. Run Tools/verify.py to audit the saved map and all three instances.
+
+With the editor executable use -game -NoHMD -RenderOffscreen -VerdantReview -VerdantLinen -UseFixedTimeStep -FPS=30 -ExecCmds="verdant.TestPillows 1". Six views and test logs are in Saved/LinenReview. The 30 and 90 Hz desktop simulations alternated hands, lifted and released each pillow, checked settling and reset the homes. All three settled within 1.5 mm in these runs. These are simulation steps, not headset frame measurements. Check the seam, seat contact and pickup with both wands in VR.
 
 ## What made the final view feel inhabited
 
@@ -42,9 +62,26 @@ The centre of the seat remains clear. A fringed throw folds over the backrest an
 
 ## Controls
 
-Either Vive menu button or **M** opens the room settings. Use the trigger, mouse or keyboard. Drag rain from dry to full strength. The keyboard moves by five percentage points. **R** pauses or resumes rain. Master, roof, valley, runoff and room lighting have independent levels. Preferences live in Saved/VerdantSettings.ini. A fresh session starts on the daybed. **1–4** select seats, **C** cycles, **F** recentres, **Home** returns to the daybed, and **P** restores the pillows. Grab a pillow with a trigger while the menu is closed. Use WASD on desktop.
+Open settings with **M** or Menu on either Vive wand. Use the mouse or point and hold either trigger. Tab and the vertical arrows change focus, horizontal arrows adjust a setting, and Enter or Space activates it.
 
-VR defaults to teleport. Glide and combined movement are available from the menu. Floor anchors and 24 cm clearance are independent of head motion. Tools/layout.py defines furniture bounds, seat exits and support collision. Run it to regenerate RoomData.inl and Supports.inl after layout changes, then rebuild the plugin.
+- **View** selects the daybed, window seat, pillow or reading nook. Use **1–4**, **C** to cycle, **F** to recenter the chosen view and **Home** to return to the daybed. With the panel closed, use a trigger to pick up a loose pillow. **P** or **Reset pillows** restores all three without changing the view or preferences.
+- **Snap turn** offers 15°, 30° and 45°. Use **Q/E** or the sides of the right pad. Click its center to cycle seats or the bottom to go home. Hold the top and release on a clear floor target to teleport. Click the left pad off center to glide. **Glide speed** also applies to WASD. Slow, Normal and Brisk give 32, 56 and 86 cm/s. New profiles enable both gestures. Existing Teleport, Glide and Both choices are retained.
+- **Rain** or **R** pauses and resumes the last positive **Rain intensity**. Drag continuously or adjust by five percentage points. **Daylight** cycles between Storm (the original view), Overcast and Bright day. Any sky works with any rain level. This is a fixed lighting choice, with cloud motion continuing.
+- **Room lighting** scales the lamps and reflections from 0 to 150%. **Lights out** or **N** remembers that level. Moving the slider restores the lamps. The exterior sources remain independent.
+- **Master volume** controls all eight emitters. **Roof rain**, **Exterior rain** and **Eaves & runoff** mix the six rain loops. **5**, **6** and **7** switch these between 25% and 100%. **Waterfalls** controls the two plunge pools, including when dry. Each gain ranges from 0 to 100%.
+- **Reset defaults** restores the home view, pillows, full storm, authored lighting and original mix. Select **Exit** twice within five seconds to quit. **M**, Menu or the upper-right cross closes the panel.
+
+Preferences live in Saved/VerdantSettings.ini. The old Forest key still stores the exterior gain. The waterfall channel starts at the original mix. Startup always returns to the daybed. Tools/layout.py defines furniture bounds, seat exits and support collision. Preserve the 24 cm floor clearance.
+
+## Rain and daylight revision, December 31, 2026
+
+The front and return windows have independently seeded fields of 6,900 crossed ribbon pairs each. Garden, middle distance and ravine paths extend from 0.86 to 37 m from the glazing. The original two rain banks at 118 and 405 m remain. Tools/monsoon.py integrates lateral wind around the 129 cm seated eye height. The slow 113 s front carries a 1.43 rad/s pulse and faster eddies. Streaks follow their velocity at 590–930 cm/s with a 19 ms exposure. Fronds, vines and branches respond with different delays. The canopy lip feeds 32 gravity paths onto the two planters. Each drop and splash shares a seed. Leaf tips retain their own intercepted water and recoil. The two glass faces use different bead paths with the 281 cm pane height.
+
+Stopping rain prevents new streaks and eave releases while airborne drops land. The roof, exterior and runoff audio fade over 0.32, 0.65 and 1.5 s. Glass drains more slowly. A dry start skips drainage. The two Falls assets share short names with Showers recordings, so the mixer uses their package paths. Resumed rain loops seek to the current point in the 113 s cycle.
+
+Tools/ravine_light.py scales exterior materials upstream of the garden and window spill where present. The pawn adjusts fog and the color of the three aperture lights and the directional light. LS_Daylight still animates intensity. Camera exposure, lamp settings and rain density stay independent.
+
+For a weather-only rebuild, use Blender 5.3 background factory startup with Tools/export_rain.py. With the editor closed, run Tools/refresh_rain.py through the UE Python commandlet using an absolute forward-slash script path, -AllowCommandletRendering -RenderOffscreen -dx12 -NoHMD. Run Tools/verify.py and open the result in a fresh DX12 process. This preserves the map. The validation checks UV1 release seeds on the rain mesh and the daylight parameter on all 20 exterior materials.
 
 ## Asset inventory and next passes
 
@@ -62,10 +99,20 @@ The checked-in map and packages are sufficient to play. The following steps are 
 
 - From the repository root run `python VRWorkflow/inspect_project.py Verdant` and `python Verdant/Tools/check_layout.py`. The floor test visits a 1 cm grid, checks connected exits, prohibited areas, seat support and the furniture dimensions.
 - Build the VerdantEditor Win64 Development target with UE 5.9, a working Windows SDK and the C++ toolchain. Use `UnrealEditor-Cmd.exe <absolute-uproject> -run=pythonscript -script=<absolute-path-to-Tools/verify.py> -nullrhi -NoShaderCompile -NoHMD -unattended` with both paths quoted. This checks the saved map, cameras, audio, pillows and all local package dependencies.
-- To repeat the desktop captures use `UnrealEditor-Cmd.exe <absolute-uproject> -game -VerdantReview -RenderOffscreen -ResX=1440 -ResY=900 -windowed -ForceRes -NoSound -NoHMD -unattended -DDC=VerdantCache -NoZenAutoLaunch`. The development-only review saves eleven PNGs under Review, checks a separate VerdantReviewSettings.ini and exits. Inspect the shader log and the pictures after compilation. Use `-VerdantSeatPreview` in the editor for the low composition.
+- To repeat the desktop captures use `UnrealEditor-Cmd.exe <absolute-uproject> -game -VerdantReview -RenderOffscreen -ResX=1440 -ResY=900 -windowed -ForceRes -NoSound -NoHMD -unattended -DDC=VerdantCache -NoZenAutoLaunch`. The development-only review saves the seat, menu, weather, daylight and drainage PNGs under Review, checks a separate VerdantReviewSettings.ini and exits. Inspect the shader log and the pictures after compilation. Use `-VerdantSeatPreview` in the editor for the low composition.
 - To regenerate, work in a disposable copy with the editor closed. Preserve the map and any manually adjusted packages first. Run `python Verdant/Tools/stage_finishes.py` from the repository root with the pinned asset cache and FFmpeg with OpenEXR support available. An optional first argument selects another cache directory. Check Saved/Finishes/recipe.json for twelve maps. Run Blender 5.3 with `--background --factory-startup --python Tools/atrium.py` from the project folder. Art/Verdant.blend contains the generated scene. Saved/Exchange holds the interchange files, scene manifest and the original RGBA branch atlas T_CloudForest.tga. Tools/canopy.py generates the atlas and folded leaf clusters. Tools/terraces.py and Tools/falls.py are called from the valley generator. Tools/details.py builds the throws, notebook, pen, vine, door and trim. When changing the atlas, back up and move its T_CloudForest package outside Content before running the importer. Move only the generated mesh packages being replaced to a backup outside Content. Keep the imported Fern and Shrub meshes, weather and panel materials, textures, sounds and input packages. Also run Blender in background mode with Tools/cascade_audio.py to regenerate the two water loops in Saved/Exchange/Falls. Run the commandlet above with Tools/import_art.py, then Tools/build.py in place of Tools/verify.py. The importer skips existing packages. The builder regenerates the map and surface materials. Re-run verification and the captures.
 
-The desktop review covers all four seats, the shelf, the tea service, the back of the room, the menu and dry, partial and full weather. Headset frame times, tracked input, stereo comfort, acoustic balance and a packaged build remain unverified.
+The December 31 DX12 editor-game review used 1440 × 900, forward rendering and 4× MSAA. It covered all seats, the menu, dry, partial and full rain, the three skies and lights out. The settings test used a separate profile. An upgrade followed by a second dry process restored 60% intensity, 25/0/75% rain gains, 55% waterfalls and 40% lamps. Logs and rollback copies are in Saved/ControlsStorm. Add -VerdantMotion -UseFixedTimeStep -FPS=30 to -VerdantReview for the 630-frame motion pass in Saved/RavineMotion. These are offscreen checks. Headset controls, stereo comfort, acoustic balance and frame delivery remain pending.
+
+### Daybed timing, December 31
+
+Offscreen DX12 editor game, 1440 × 900, forward 4× MSAA, RTX 3090, 60 fps cap. Each run used the last 300 of 420 frames. Packaging was running on the CPU, so these single passes are a rough check. The variation is too large to infer a rain performance improvement or a stereo budget.
+
+| Scene | Median GPU time | 95th percentile GPU time | Median frame time |
+| --- | ---: | ---: | ---: |
+| Storm at full rain | 4.42 ms | 5.97 ms | 16.67 ms |
+| Storm, dry start | 4.61 ms | 6.20 ms | 16.67 ms |
+| Bright day at full rain | 4.34 ms | 5.77 ms | 16.74 ms |
 
 ## Inhabited terraces
 
@@ -137,7 +184,7 @@ Tools/cloud_deck.py integrates optical depth and directional shading through 24 
 
 Tools/storm_clock.py defines a 113-second weather cycle. Wind moves across the valley, bends exterior foliage, pushes the spray and tilts the rain. The pane responds later and retains beads and drainage on shutoff. Rain density still follows the user control. Dry weather retains wind and cloud movement. LS_Daylight loops in play and varies the overcast source and three lights at the glass. Exposure and the 22 dimmable lights are unchanged. The cycle drives a broad daylight variation. Individual clouds do not cast geometric shadows.
 
-The six original local rain recordings remain in Audio. The extended mixes in Audio/Showers use the original short names so the existing room controls, spatial sources and runoff tails still work. The two waterfall emitters keep their independent loops. These layers share timing at startup. Long sessions or pauses may introduce audio drift. The preview MP4 uses a stereo mix of the weather stems and does not reproduce headset spatialization.
+The six original local rain recordings remain in Audio. The extended mixes in Audio/Showers retain the original names and directional placement. The two waterfall emitters keep their independent loops. These layers share timing at startup. Long sessions or pauses may introduce audio drift. The preview MP4 uses a stereo mix of the weather stems and does not reproduce headset spatialization.
 
 For regeneration in a staging copy, export the original six SoundWaves with Tools/export_showers.py. Run Tools/storm_audio.py using Python 3.10 to 3.12 and Tools/cloud_deck.py using Blender Python. Regenerate the Blender scene as described above. Reimport Core, Rib, Slab, Leaf, Shade, Lime, Trunk, Amber, Ivory, Crown, Atrium, CrownLight and Mist. Tools/import_storm.py exposes reload(keys) for explicit mesh reimports. Tools/import_art.py runs the cloud and sound imports. Tools/build.py finishes with storm_materials.py and storm_daylight.py. Apply both after rebuilding surfaces. Use -VerdantSquallReview with -VerdantCloseReview to inspect roof and weather views. Check the actual light curves during simulation.
 
@@ -185,7 +232,7 @@ Run Tools/check_lift.py and Tools/check_flight.py in fresh background Blender se
 
 Tools/heavy_vines.py adds 157 mature runners to the gallery ribs, planter ledges and tower piers. Their initial diameter is between one quarter and one third of the local support diameter. A storey is 3.74 metres. Thickness determines the vertical drop over four to eight storeys. The lighter side shoots and young hanging plants keep their shorter profiles. After running Tools/atrium.py, run python Tools/check_vines.py against Saved/Exchange/vine_dimensions.json and repeat both Blender clearance checks above. Reimport SM_Banyan, SM_Crown and SM_Drizzle for this pass. The generated scene now includes the rain geometry and totals 3,265,015 triangles.
 
-Tools/valley_rain.py builds SM_Drizzle as part of the main export. Keep its origin at (0,0,-126) cm with no collision. UV0 separates the 6,600 tapered streaks from two curved rain curtains at 118 m and 405 m. Tools/monsoon.py uses T_Patina for the changing density within each curtain. Different drift, vertical shear and gaps let the skyline emerge again. Tools/storm_materials.py edit('ValleyRain') and edit('PaneRain') update these materials using their existing runtime parameters. Keep the last rain density during drainage. DryStart clears a dry launch and StopAt starts the shorter airborne fade and longer glass runoff.
+Tools/valley_rain.py builds SM_Drizzle as part of the main export. Keep its origin at (0,0,-126) cm with no collision. In the December 25 version UV0 separated the 6,600 tapered streaks from two curved rain curtains at 118 m and 405 m. Tools/monsoon.py uses T_Patina for the changing density within each curtain. Different drift, vertical shear and gaps let the skyline emerge again. Tools/storm_materials.py edit('ValleyRain') and edit('PaneRain') update these materials using their existing runtime parameters. Keep the last rain density during drainage. DryStart clears a dry launch and StopAt starts the shorter airborne fade and longer glass runoff.
 
 Run Tools/verify.py in Unreal after saving. For a comparison, inspect the pane at (-32,-166,130) cm, pitch 4 and yaw 9. Watch the central towers from (-208,4,133) at pitch 3 and yaw 7 over a full 113-second weather cycle. Inspect the western gallery at (4580,-2300,2060) at pitch 6 and yaw -28.
 

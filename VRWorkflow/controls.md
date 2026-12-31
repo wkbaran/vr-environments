@@ -72,7 +72,7 @@ Run the following checks on desktop, in VR Preview and in the installed build. R
 
 ## Current implementations
 
-This source review covers the local panel, input, movement and audio code on December 30, 2026, with Amayadori updated December 31. It describes existing controls, including legacy behavior. Packaged builds may differ. Check the active build before reporting a feature as tested.
+This source review covers the local panel, input, movement and audio code on December 30, 2026, with Amayadori and Verdant updated December 31. It describes existing controls, including legacy behavior. Packaged builds may differ. Check the active build before reporting a feature as tested.
 
 | World | Rain and audio controls | Fire and lighting |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ This source review covers the local panel, input, movement and audio code on Dec
 | Tideglass / Tideglass2 | Rain switch and one combined Rain volume. Fire, Breeze and Surf volumes. Plant motion and Sea spray switches. | Firepit and Fire audio are separate. Tideglass2 adds Light strength, 0–200% in 10 percentage point steps. |
 | [Xpedition](../Xpedition/HANDOFF.md#views-and-controls) | Master volume 0-100%. Brown noise, Drive thrum, Airflow / whoosh, Hull creaks, Water and Music 0-200%. Ripples and Music gate their own sounds. No rain. | Room lighting 0-100% and independent Lights out. Displays control instrument screens and spill. No fire. |
 | [Amayadori](../Amayadori/README.md#room-settings) | Rain switch, continuous intensity, Master volume, Roof rain, Exterior rain and Eaves & runoff. | Room lighting 0–150%, independent Lights out and a saved Time of day slider (default 18:45). |
-| Verdant | Master, Roof rain, Valley rain, Eaves & runoff. Continuous rain drag. | Room lighting up to 150%. |
+| [Verdant](../Verdant/README.md#controls) | Rain switch and continuous intensity. Master volume, Roof rain, Exterior rain, Eaves & runoff and independent Waterfalls. | Room lighting 0–150%, Lights out and three Daylight choices. |
 | Solenne / Undercroft | Master, Roof rain, City & rail, Eaves & runoff. Continuous rain drag. City & rail also adjusts exterior rain. | Room lighting up to 150%. |
 | Sidereal | Master, Brown noise, Drive thrum, Airflow / whoosh and Hull creaks. Location and Travel are separate. No rain. | Cabin lighting, Sky brightness and Lights out. Night also dims the sky and slows travel. |
 | Rain City 2 | Continuous Rain intensity. Master volume 0-100%. Roof rain, Exterior rain, Eaves & runoff, Fire volume, Breeze, City ambience and Cab motors each allow 0-200%. | Fire switches flame, reflections, light and sound. Room lighting 0-100% and Lights out are independent of fire. |
@@ -106,5 +106,5 @@ These keys work with settings closed. Check the world before assigning another n
 - **Rain City 2** routes the canopy to Roof rain, basin to Exterior rain, and both eave and both drain emitters to Eaves & runoff. Existing Rain and City gains initialize their new channels. F1-F4 select Home, Left sofa, Rail and Right sofa. Hold the side grip and click the same pad vertically for rain on the left wand or fire on the right. Click horizontally on either to adjust breeze. Release both before moving. Rain shortcuts leave muted channels alone unless all three are silent. See the [player guide](../RainCity2/README.md#player-controls).
 - **Solenne and Undercroft** use the same mixer index for exterior rain and city transport. Separate those gains while retaining the existing behavior that turning rain off leaves transport audible. Undercroft includes the downpipe in runoff.
 - **Original Rain City and both Tideglass projects** use an on/off rain switch and a sound slider. They lack a storm intensity slider. Check audible fire when extinguishing because their audio routing does not gate the fire channel with Firepit.
-- **Movement** defaults to Both in Amayadori and Teleport in Verdant and Solenne. Undercroft, Sidereal, Tideglass2, Rain City 2 and Xpedition have dedicated glide and teleport gestures. Undercroft's Railing and Sidereal's Port are fixed views. Preserve these differences in existing saves.
-- **Reset and exit** in Xpedition, Rain City 2, Tideglass2 and Sidereal restore the view and pillows with defaults and expire exit confirmation after five seconds. In Xpedition, Rain City 2 and Tideglass2, Reset pillows or P leaves the view and preferences unchanged.
+- **Movement** defaults to Both in Amayadori and Verdant and Teleport in Solenne. Undercroft, Sidereal, Tideglass2, Rain City 2 and Xpedition have dedicated glide and teleport gestures. Undercroft's Railing and Sidereal's Port are fixed views. Preserve these differences in existing saves.
+- **Reset and exit** in Verdant, Xpedition, Rain City 2, Tideglass2 and Sidereal restore the view and pillows with defaults and expire exit confirmation after five seconds. In Verdant, Xpedition, Rain City 2 and Tideglass2, Reset pillows or P leaves the view and preferences unchanged.

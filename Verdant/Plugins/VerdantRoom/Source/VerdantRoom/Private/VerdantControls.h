@@ -47,8 +47,8 @@ private:
     TArray<FSound> Sounds;
     TArray<FLight> Lights;
     TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> RainMats, Lamps;
-    // Master, roof, forest, eaves, lanterns. Unit steps of five percent.
-    int Levels[5]={20,20,20,20,20};
+    // Master, roof, exterior, eaves, lanterns, waterfalls. Unit steps of five percent.
+    int Levels[6]={20,20,20,20,20,20};
     int Seat=0, Speed=1, Turn=1, Mode=0;
     int Rain=1000, LastRain=1000;
     bool Ready=false, Stereo=false, Seated=true;
@@ -58,7 +58,19 @@ private:
     FVector2D Cursor={-1,-1}, Anchor={0,0}, Landing={0,0};
     FVector StableOrigin=FVector::ZeroVector,StableDirection=FVector::ForwardVector;
     double SaveAt=0, ConfirmUntil=0;
-    bool Dirty=false, LostFocus=false;
+    bool Dirty=false, LostFocus=false, LightsOut=false, BlockGlide=false;
+    int Daylight=0;
+    struct FSkyLight {TWeakObjectPtr<class ULightComponent> C; FLinearColor Color;};
+    TArray<FSkyLight> SkyLights;
+    TWeakObjectPtr<class UExponentialHeightFogComponent> Fog;
+    FLinearColor FogBase;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> Exteriors;
+    void ApplyDaylight();
+    void ToggleLights();
+    void ResetDefaults();
+#if WITH_EDITOR
+    void CheckSettings();
+#endif
     struct FGrip
     {
         TWeakObjectPtr<UMotionControllerComponent> Wand;

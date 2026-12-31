@@ -16,7 +16,7 @@ def asset(file,group,mesh=False):
  task=prop(u.AssetImportTask(),filename=str(file),destination_path=dst,automated=True,replace_existing=True,save=True)
  if mesh:
   opts=prop(u.FbxImportUI(),import_mesh=True,import_as_skeletal=False,import_materials=False,import_textures=False,automated_import_should_detect_type=False,mesh_type_to_import=u.FBXImportType.FBXIT_STATIC_MESH)
-  prop(opts.get_editor_property('static_mesh_import_data'),combine_meshes=True,auto_generate_collision=False,generate_lightmap_u_vs=False,build_nanite=False)
+  prop(opts.get_editor_property('static_mesh_import_data'),combine_meshes=True,auto_generate_collision=file.stem=='SM_Pillow',generate_lightmap_u_vs=False,build_nanite=False)
   prop(task,options=opts,factory=u.FbxFactory())
  u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
  assert any(v.split('.')[0]==path for v in task.get_editor_property('imported_object_paths')),(path,task.get_editor_property('imported_object_paths'))

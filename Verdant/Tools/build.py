@@ -720,5 +720,5 @@ assert F.save_map(world,level)
 print('VERDANT SAVED',world.get_path_name(),len(actors.get_all_level_actors()))
 
 # Finish with the cloud deck, weather response and animated daylight.
-for step in ('storm_materials.py','storm_daylight.py','rain_film.py','surface_wear.py','shuttle_surface.py','garden_spill.py','window_spill.py'):
+for step in ('storm_materials.py','storm_daylight.py','rain_film.py','surface_wear.py','shuttle_surface.py','garden_spill.py','window_spill.py','ravine_light.py','throw_border.py'):
  runpy.run_path(str(root/'Tools'/step),run_name='__main__')

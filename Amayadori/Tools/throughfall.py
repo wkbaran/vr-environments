@@ -158,9 +158,11 @@ def install():
   ob.set_actor_scale3d(u.Vector(scale,scale,scale))
   c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
   prop(c,cast_shadow=False,bounds_scale=1.23)
- shrub('Evergreen stems',model('Evergreen'),'WetForest',(0,0,0))
+ # The stems are baked in bank coordinates. Translate their sprigs by the same amount.
+ shift=json.loads((root/'Planning/layout.json').read_text())['evergreen_offset_y_cm']
+ shrub('Evergreen stems',model('Evergreen'),'WetForest',(0,shift,0))
  for i,(kind,x,y,z,yaw,s) in enumerate(data['sprigs']):
-  shrub('Evergreen %02d'%i,u.load_asset(base+'Meshes/SM_Shrub'+kind),'Shrub',(x,y,z),yaw,s)
+  shrub('Evergreen %02d'%i,u.load_asset(base+'Meshes/SM_Shrub'+kind),'Shrub',(x,y+shift,z),yaw,s)
  for name in place['layers']:
   audio=actors['Rain '+name].get_component_by_class(u.AudioComponent)
   audio.modify();prop(audio,auto_activate=False)

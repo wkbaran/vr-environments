@@ -6,31 +6,91 @@ api=runpy.run_path(str(root/'Tools/storm_materials.py'))
 expr,M,custom,setp,E,storm=[api[n] for n in ('expr','M','custom','setp','E','storm')]
 def wire(m,src,key):
  assert M.connect_material_property(src,'',getattr(u.MaterialProperty,'MP_'+key))
-# UVs are continuous over each quad. Remove the 14.5 cm base length to
-# recover one stable drop phase for all its vertices and fragments.
-fall="""float initial=(P.z+126.-(Tex.y-.5)*14.5)/550.;
- float seed=frac(initial*43.17);
- float z=frac(initial-Clock*(.82+seed*.51));
- """
-offset="""if(Tex.x>1.5)return float3(0.,0.,0.);
- """+storm('Clock-.45')+fall+"""
+# UV0 separates the two crossed cards, valley banks, roof paths and impact fans.
+# UV1 identifies a complete path. Compute travel once in the vertex stage.
+offset="""if(Tex.x>1.5 && Tex.x<5.5)return float4(0.,0.,0.,0.);
+ float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
+ float tag=floor(Tex.x*.125);
+ float u=Tex.x-8.*tag;
+ float2 axis=u>1.5?float2(1.,0.):float2(0.,1.);
+ float2 edge=axis*(2.*(u-6.*axis.x)-1.);
+ float2 anchor=P.xy-edge*.2;
+ float x=anchor.x,y=anchor.y;
+ float seed=Seeds.y;
+ float rank=frac(Seeds.x*7.131+seed*11.71);
+ float keep=1.-smoothstep(RainDensity,RainDensity+.012,rank);
+ if(DryStart>.5 || RainDensity<=0.)keep=0.;
+ float s=Clock-.00091*y+.00022*x;
+ """+storm('s')+"""
  float side=.38+.74*sin(frontAngle*3.-.8)+.16*cos(frontAngle*5.);
- float wind=(.028+.22*gust)*side+.03*sin(Clock*1.87+seed*3.);
- float dz=(z-initial)*550.;
- float tail=(Tex.y-.5)*14.5;
- return float3(0.,-wind*(dz+tail)*(.88+.19*seed),dz+tail*(.39*seed-.25));"""
-# Adapt the integrated drift, folds and transient gaps of Rain City
-# (nocturne_13.py) to two much closer arcs with wind shear across height.
+ if(tag>.5){
+  // Roof lip to wet planter top. Use the wind at release for both splash and drop.
+  float period=1.54+2.69*seed;
+  float t=frac(Clock/period+Seeds.x)*period;
+  bool front=x>0.;
+  float base=front?33.5:28.3;
+  float flight=sqrt((302.-base)/490.5);
+  float a=t-.23, fall=clamp(a,0.,flight), after=a-flight;
+  float wind=sin(1.43*(s-a)+.63*sin(.71*(s-a)));
+  float2 drift=front?float2(3.+1.8*wind,6.*wind):float2(-3.*wind,3.+2.*wind);
+  float3 center=float3(anchor+drift*fall*fall,302.-490.5*fall*fall);
+  float width=.235, dz=(Tex.y-.5)*(.52+9.*fall);
+  float fade=smoothstep(0.,.22,t)*(1.-smoothstep(-.025,.0,after));
+  if(tag>1.5){
+   float r=saturate(after/.17);
+   center.z=base+.13+8.*r*(1.-r);
+   width=.28+2.3*r;
+   dz=(Tex.y-.5)*(.25+1.58*sin(r*3.14159));
+   fade=step(0.,after)*(1.-smoothstep(.02,.17,after));
+  }
+  float live=age<=0. || a>=age?1.:0.;
+  return float4(center+float3(edge*width,dz)-P,keep*live*fade*.44);
+ }
+ float speed=590.+340.*frac(seed*8.71);
+ float cycle=Clock*speed/1490.+Seeds.x;
+ float elapsed=frac(cycle)*1490./speed;
+ float z=870.-elapsed*speed;
+ float dt=(129.-z)/speed;
+ float depth=length(anchor-float2(-70.,-30.));
+ float far=smoothstep(520.,3300.,depth);
+ float2 jitter=frac(float2(seed,Seeds.x)+floor(cycle)*float2(.618034,.414214))-.5;
+ anchor+=jitter*lerp(37.,270.,far);
+ // Simpson integration anchored at the viewer's eye height. Local eddies move
+ // through the same 113 s pressure front as the branch, roof and audio layers.
+ struct RavineAir{
+  float2 wind(float t,float g,float dir,float phase){
+   float pulse=smoothstep(-.48,.84,sin(1.43*t+.63*sin(.71*t))+.28*sin(2.7*t+.63));
+   float eddy=sin(2.87*t+phase+.75*sin(t*1.023));
+   float burst=(.48+.52*g)*pulse;
+   return float2(-14.-burst*(89.+39.*sin(.72*t)),24.*dir+burst*334.*dir)+float2(14.,31.)*eddy;
+  }
+ };
+ RavineAir air;
+ float phase=.003*y-.004*x;
+ float2 v0=air.wind(s-dt,gust,side,phase);
+ float2 vm=air.wind(s-.5*dt,gust,side,phase);
+ float2 v=air.wind(s,gust,side,phase);
+ float2 center=anchor+dt*(v0+4.*vm+v)/6.;
+ float shelter=max(smoothstep(39.,96.,center.x),smoothstep(245.,303.,center.y));
+ float width=clamp(.00077*depth+.104,.17,2.8)*(.86+.26*seed);
+ float dz=(Tex.y-.5)*(speed*.019+depth*.0018)*(.72+.55*seed);
+ float3 pos=float3(center+edge*width-v*dz/speed,z+dz);
+ float life=smoothstep(-620.,-346.,z)*(1.-smoothstep(636.,865.,z));
+ float pack=.5+.5*sin(.0071*y+.0031*x+.0018*z-2.93*Clock+.76*sin(Clock*1.13-.004*y));
+ float lane=.01*(y+.23*x)-3.15*s+11.7*cos(3.*frontAngle-.8)+2.2*sin(5.*frontAngle);
+ float wave=.5+.5*sin(lane*.24+.66*sin(.31*s+.071*lane)+z*.001);
+ float alive=step(age,elapsed)*(1.-smoothstep(.1,1.48,age));
+ float mask=keep*shelter*life*alive*(.42+.82*squall)*(.58+.8*pack);
+ float brightness=lerp(.31,.105,far)*(.52+.85*seed*seed)*lerp(1.,.42+1.17*wave,far);
+ return float4(pos-P,mask*brightness);"""
 alpha="""float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
  if(RainDensity<=.0001||age>2.)return 0.;
- [branch]if(Tex.x<1.5){
- """+storm("Clock-.45")+fall+"""
- float drive=RainDensity*lerp(.32,1.12,squall);
- float keep=smoothstep(-.036,.021,drive-frac(initial*17.71))*saturate(100.*drive);
- float life=smoothstep(.035,.14,z)*(1.-smoothstep(.8,.97,z));
- float tip=1.-abs(Tex.y*2.-1.);
- float edge=1.-.57*abs(Tex.x*2.-1.);
- return keep*(.095+seed*.095)*(.65+.45*squall)*tip*edge*life*(1.-smoothstep(.01,.17+seed*.33,age));
+ [branch]if(Tex.x<1.5 || Tex.x>5.5){
+  float x=Tex.x-2.*floor(.5*Tex.x);
+  float edge=1.-abs(x*2.-1.);
+  float tip=1.-abs(Tex.y*2.-1.);
+  if(Tex.x>15.5)edge*=.32+.68*smoothstep(.1,.6,1.-edge);
+  return Bright*tip*(.28+.72*edge);
  }
  float farBand=step(3.5,Tex.x);
  float r=lerp(118.,405.,farBand);
@@ -61,13 +121,15 @@ alpha="""float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
  float base=lerp(.148,.113,farBand)*(.71+.45*squall);
  return edge*window*bank*base*(.36+.59*rib*fall)*(.88+.18*curl+.32*field.g)
   *RainDensity*(1.-smoothstep(.08,1.7,age));"""
-tint="""float band=step(1.5,Tex.x);
+tint="""float band=step(1.5,Tex.x)*step(Tex.x,5.5);
  float h=saturate(.49+.00006*P.z);
  return lerp(float3(.204,.353,.409),lerp(float3(.106,.194,.201),float3(.19,.315,.346),h),band);"""
 pane="""float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
 
  // Canopy drainage
- float2 q=Tex*float2(395.,192.);
+ // Physical centimetres, with an independent seed on the short return.
+ float2 q=Tex*float2(395.,281.);
+ q.x+=step(208.,Position.y)*537.;
  float px=max(.018,length(fwidth(q))*.52);
  float frontAngle=(Clock-age-2.75-.0019*q.x)*.0556034098;
  float cover=.51+.23*cos(2.*frontAngle-.63)+.145*sin(3.*frontAngle+.68)+.088*cos(5.*frontAngle-1.2);
@@ -83,11 +145,11 @@ pane="""float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
  float nonce=frac(sin(stamp+lane*105.9)*3845.);
  float x0=lane*10.+1.3+nonce*7.4;
  float drift=.31*sin(stamp*.61+seed*2.5);
- float path=x0+drift*smoothstep(14.,174.,q.y)+.31*sin(.31*q.y+lane)+.12*sin(.87*q.y+seed*19.);
+ float path=x0+drift*smoothstep(14.,252.,q.y)+.31*sin(.31*q.y+lane)+.12*sin(.87*q.y+seed*19.);
  float dx=q.x-path;
  float start=32.+nonce*70.;
  float fall=saturate((t-.21)*1.55);
- float head=start+(202.-start)*(.46*fall+.54*fall*fall)+.63*sin(fall*31.+seed)*fall;
+ float head=start+(291.-start)*(.46*fall+.54*fall*fall)+.63*sin(fall*31.+seed)*fall;
  float behind=head-q.y;
  float trail=smoothstep(0.,3.,q.y-start)*smoothstep(-.2,1.,behind)*(1.-smoothstep(4.,61.,behind));
  float pathMask=1.-smoothstep(.10,.46+px,abs(dx));
@@ -124,9 +186,9 @@ pane="""float age=DryStart>.5?60.:(StopAt<0.?0.:max(0.,Clock-StopAt));
   float rim=exp(-pow(abs(length(n)-.74)*4.,2.))*smoothstep(-.23,.61,n.y);
   float a=coverage*vis;
   shade+=a*(.004+.63*glint+.21*rim);
-  alpha+=a*.64;
+  alpha+=a*(.13+.51*saturate(dot(n,n)));
  }
- float ledge=smoothstep(185.,192.,q.y)*(1.-smoothstep(12.,31.,age))*RainDensity;
+ float ledge=smoothstep(274.,281.,q.y)*(1.-smoothstep(12.,31.,age))*RainDensity;
  float3 sheen=float3(.49,.73,.89);
  float lamp=exp(-.033*abs(q.x-27.5)-.026*abs(q.y-160.));
  float3 color=lerp(sheen,float3(1.16,.54,.145),lamp);
@@ -143,6 +205,11 @@ def edit(k):
   custom_node=next(v for v in M.get_inputs_for_material_expression(m,c) if isinstance(v,u.MaterialExpressionCustom))
   assert 'RainDensity' in str(custom_node.get_editor_property('code'))
   custom_node.modify()
+  pins=list(custom_node.get_editor_property('inputs'))
+  if 'Position' not in [str(v.get_editor_property('input_name')) for v in pins]:
+   pins.append(setp(u.CustomInput(),input_name='Position'))
+   setp(custom_node,inputs=pins)
+   api['send'](expr(m,'WorldPosition',-1280,440),custom_node,'Position')
   setp(custom_node,code=pane)
  else:
   assert k=='ValleyRain'
@@ -153,10 +220,17 @@ def edit(k):
   Tex=add('TextureCoordinate')
   Clock=add('Time')
   body=add('TextureObject',texture=u.load_asset('/Game/Verdant/Textures/T_Patina'),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
-  pins=dict(Tex=Tex,P=P,Clock=Clock)
-  wire(m,custom(m,offset,pins),'WORLD_POSITION_OFFSET')
+  pins=dict(Tex=Tex,P=P,Clock=Clock,RainDensity=scalar('RainDensity',1.),DryStart=scalar('DryStart',0.),StopAt=scalar('StopAt',-1.))
+  path=custom(m,offset,dict(**pins,Seeds=add('TextureCoordinate',coordinate_index=1)),4)
+  xyz=add('ComponentMask',r=True,g=True,b=True,a=False)
+  level=add('ComponentMask',r=False,g=False,b=False,a=True)
+  interp=add('VertexInterpolator')
+  for dest in (xyz,level):api['send'](path,dest,'')
+  api['send'](level,interp,'')
+  wire(m,xyz,'WORLD_POSITION_OFFSET')
   wire(m,custom(m,tint,dict(Tex=Tex,P=P)),'EMISSIVE_COLOR')
-  wire(m,custom(m,alpha,dict(**pins,Body=body,RainDensity=scalar('RainDensity',1.),DryStart=scalar('DryStart',0.),StopAt=scalar('StopAt',-1.)),1),'OPACITY')
+  wire(m,custom(m,alpha,dict(**pins,Body=body,Bright=interp),1),'OPACITY')
+  setp(m,two_sided=True)
  M.recompile_material(m)
  assert E.save_loaded_asset(m,False)
  return k

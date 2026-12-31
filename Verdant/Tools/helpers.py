@@ -39,8 +39,8 @@ layers={
  'LeftEave':('EaveWest',(110,-178,125),.26,90,455,7400,13.,'Drips'),
  'RightEave':('EaveEast',(-54,277,114),.23,90,475,7400,16.,'Drips'),
  'Splash':('RunoffWest',(-120,245,21),.19,85,410,6300,14.,'Drips')}
-# The built-in mixer routes by short asset name. Separate packages preserve
-# the rain layers. Two storm-fed sources sit at the visible plunge pools.
+# The mixer routes the two plunge pools by package path. Their short asset
+# names are shared with the distant rain and runoff recordings.
 layers.update({
  'Falls main':('BasinRain',(5670,5400,-1090),.21,4300,7400,1740,3.3,'Forest'),
  'Falls lower':('RunoffWest',(510,4100,-5260),.135,2700,6700,2650,14.,'Drips')})

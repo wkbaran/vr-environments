@@ -7,12 +7,14 @@ A=u.get_editor_subsystem(u.EditorActorSubsystem)
 ed=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 assert not ed.get_game_world() and ed.get_editor_world().get_name()=='L_Verdant'
 cache={}
+placements=[]
 beds=[[],[]]
 for a in sorted(A.get_all_level_actors(),key=lambda a:a.get_actor_label()):
  label=a.get_actor_label()
  if not label.startswith('Verdant | Frond ') or int(label[-3:])>=31:continue
  c=a.get_component_by_class(u.StaticMeshComponent)
  mesh=c.get_editor_property('static_mesh')
+ placements.append((label,mesh.get_name(),a.get_actor_location().to_tuple(),a.get_actor_rotation().yaw,a.get_actor_scale3d().x))
  if mesh not in cache:
   xyz,triangles,normals,uv,_=u.ProceduralMeshLibrary.get_section_from_static_mesh(mesh,0,0)
   cache[mesh]=list(xyz)
@@ -44,3 +46,5 @@ for side,points in enumerate(beds):
    tips.append([round(v,4) for v in (x,y,z,h)])
 assert len(tips)>=8,len(tips)
 (root/'Saved/Exchange/LeafTips.json').write_text(json.dumps(tips))
+
+(root/'Saved/Exchange/Fronds.json').write_text(json.dumps(placements))

@@ -11,10 +11,6 @@ def oval(m,x,y,z,a,b,c,power=1,fold=0):
    q=k*tau/40
    dx=a*f(cos(q)*cos(t));dy=b*f(sin(q)*cos(t))
    dz=c*f(sin(t))+fold*sin(7*q+2*t)*cos(t)**2
-   if m=='Pillow':
-    tuck=.0045*(.5+.5*cos(19*q+4*sin(7*q)+3*t))**4*math.exp(-2.9*abs(t))
-    dx-=cos(q)*tuck;dy-=sin(q)*tuck
-    dz-=.014*math.exp(-5*(dx*dx/a**2+dy*dy/b**2))*max(0.,sin(t))
    ring.append(batch.point((x+dx,y+dy,z+dz)))
   if last:batch.connect(last,ring)
   else:batch.face(*ring[::-1])

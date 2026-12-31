@@ -132,7 +132,49 @@ def bend(name,air):
  float2 lateral=drift*flex+reach*shear*float2(cos(key*39.),sin(key*39.));
  """
  if shrub:
-  code+="lateral=drift*smoothstep(0.,31.,P.z-Base.z)+.35*lateral;\n"
+  code+="""
+ // Each shrub actor is rooted at the tip of a woody shoot or in the soil.
+ // Include the wood (unweighted leaf UVs) in the same bend as its leaves.
+ float shoot=frac(dot(Base,float3(.0390625,.109375,.0615234375)));
+ float lever=smoothstep(0.,31.,P.z-Base.z);
+ // Sample the wind once per passing shower in each patch. A mid-sweep
+ // reversal affects the next shower, never a shoot already in recovery.
+ float2 patchCentre=(floor(Base.xy/240.)+.5)*240.;
+ float patchShift=frac(dot(patchCentre-120.,float2(.00179,.00317)));
+ float sweepTime=t+patchShift;
+ float eventId=floor(sweepTime/1.26);
+ float startTime=eventId*1.26;
+ float2 gustAir=air.wind(startTime-patchShift+.36,patchCentre.y,patchCentre.x);
+ float direction=gustAir.y<0.?-1.:1.;
+ float pace=frac(eventId*.381966+patchShift+.31);
+ float sweepSpan=lerp(.49,.34,saturate(abs(gustAir.y)/280.))*(.91+.09*pace);
+ // A slant across the bank and a small height lead put upper twigs first.
+ float2 localPos=Base.xy-patchCentre;
+ float crossBank=direction*localPos.y-.36*localPos.x;
+ float along=saturate(.5+.5*crossBank/(64.+.34*abs(crossBank)));
+ float stagger=.065*frac(shoot*43.3+eventId*.413);
+ float arrival=.17*frac(eventId*.7183+patchShift+.18)+sweepSpan*along+
+               .042*saturate((180.-Base.z)/100.)+stagger;
+ float dt=sweepTime-startTime-arrival;
+ float strength=frac(shoot*17.71+eventId*.618034);
+ // Start at maximum bend with zero velocity. Lighter shoots ring faster.
+ // The next two extrema are about -26% and +18% of the initial dip.
+ float releaseAge=max(0.,dt-.064);
+ float phase=releaseAge*lerp(22.,27.,frac(shoot*19.73));
+ float spring=exp(-.27*phase)*(cos(phase)+.27*sin(phase));
+ // Ease the upward overshoot only. Zero slope at 0, pi and 2*pi keeps
+ // both the impact and the smaller follow-up dip at their original peaks.
+ float rebound=saturate(1.-abs(phase*.318309886-1.));
+ spring+=.17*smoothstep(0.,1.,rebound);
+ // Latest onset (.17 + .49 + .042 + .065) plus .48 s recovery fits in 1.26 s.
+ float press=smoothstep(0.,.064,dt)*spring*(1.-smoothstep(.35,.48,dt));
+ float exposed=lerp(.34,1.,smoothstep(57.,120.,Base.x));
+ float hit=storm*exposed*smoothstep(.78-.53*storm,.94-.53*storm,strength);
+ float nod=lever*close*hit*press*(.69+.82*strength);
+ float lean=frac(shoot*67.31)-.5;
+ down=.39*down+nod;
+ lateral=drift*lever+.14*lateral+nod*(.33*wind+float2(.24*lean,.55*lean));
+ """
  if name=='Fern':code+="down=min(down,max(0.,(P.z-Base.z)*.72));\n"
  if broad:
   code+="""

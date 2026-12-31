@@ -42,7 +42,6 @@ void AVerdantPawn::SetupLounge()
         C->SetCollisionObjectType(ECC_PhysicsBody);
         C->SetCollisionResponseToAllChannels(ECR_Ignore);
         C->SetCollisionResponseToChannel(ECC_PhysicsBody,ECR_Block);
-        C->SetCollisionResponseToChannel(ECC_WorldStatic,ECR_Block);
         C->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
         C->SetPhysMaterialOverride(Linen);
         C->SetMassOverrideInKg(NAME_None,.68f,true);
@@ -62,7 +61,9 @@ void AVerdantPawn::SetupLounge()
         C->SetWorldLocation(FVector(X,Y,Z));
         C->SetWorldRotation(FRotator(0,Yaw,0));
         C->InitBoxExtent(.5*FVector(Dx,Dy,Dz));
-        C->SetCollisionObjectType(ECC_WorldStatic);
+        // Only the supports and loose throws share this channel. Static scenery
+        // can have large auto-generated hulls that would push a throw off its seat.
+        C->SetCollisionObjectType(ECC_PhysicsBody);
         C->SetCollisionResponseToAllChannels(ECR_Ignore);
         C->SetCollisionResponseToChannel(ECC_PhysicsBody,ECR_Block);
         C->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
@@ -159,8 +160,9 @@ bool AVerdantPawn::TestPillows()
     if(T>1.8*Pillows.Num()+.4) {
         for(int I=0;I<Pillows.Num();++I) {
             auto* C=Pillows[I].Get();
-            UE_LOG(LogTemp,Display,TEXT("Throw %d simulated=%d height=%.2f speed=%.2f"),I,int(C->IsSimulatingPhysics()),C->GetComponentLocation().Z,C->GetPhysicsLinearVelocity().Size());
-            TestGrabbed &= C->IsSimulatingPhysics() && C->GetComponentLocation().Z>54. && C->GetPhysicsLinearVelocity().Size()<12.;
+            UE_LOG(LogTemp,Display,TEXT("Throw %d simulated=%d height=%.2f speed=%.2f drift=%.2f"),I,int(C->IsSimulatingPhysics()),C->GetComponentLocation().Z,C->GetPhysicsLinearVelocity().Size(),FVector::Dist(C->GetComponentLocation(),Homes[I].GetLocation()));
+            TestGrabbed &= C->IsSimulatingPhysics() && FVector::Dist(C->GetComponentLocation(),Homes[I].GetLocation())<4.
+                && C->GetPhysicsLinearVelocity().Size()<12.;
         }
         for(auto& G:Grips) TestGrabbed &= !G.Spring->GetGrabbedComponent();
         ResetPillows();
