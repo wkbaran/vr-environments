@@ -34,5 +34,6 @@ if __name__ in ('__main__','<run_path>'):
  material=runpy.run_path(str(root/'Tools/reading_materials.py'),run_name='tea')['material']
  material('Tea')
  material('Pot')
+ material('Metal')
  g['bake']()
  runpy.run_path(str(root/'Tools/verify_map.py'),init_globals={'LIVE':True})

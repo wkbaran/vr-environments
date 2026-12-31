@@ -15,14 +15,14 @@ def prop(obj,**kw):
  return obj
 def bake():
  actors=A.get_all_level_actors()
- center=u.Vector(-140.,-22.,54.)
- rt=prop(u.TextureRenderTargetCube(),size_x=256,hdr=True)
+ center=u.Vector(-141.9,-22.65,51.55)
+ rt=prop(u.TextureRenderTargetCube(),size_x=512,hdr=True)
  tmp=A.spawn_actor_from_class(u.SceneCaptureCube,center,transient=True)
  try:
   c=tmp.get_component_by_class(u.SceneCaptureComponentCube)
   prop(c,capture_every_frame=False,capture_on_movement=False,capture_source=u.SceneCaptureSource.SCS_SCENE_COLOR_HDR,texture_target=rt)
   for o in actors:
-   if o.get_actor_label().split(' | ')[-1] in ('Tea','Glass','Pane','Drizzle','Shuttle','Glow') or o.actor_has_tag('LoosePillow'):
+   if o.get_actor_label().split(' | ')[-1] in ('Tea','Pot','Metal','Seal','TipRain','Glass','Pane','Drizzle','Shuttle','Glow') or o.actor_has_tag('LoosePillow'):
     c.hide_actor_components(o)
   c.capture_scene()
   if E.does_asset_exist(probe):

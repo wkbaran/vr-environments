@@ -10,6 +10,8 @@ Open `Amayadori.uproject` with UE 5.9. Both map defaults point to `/Game/Amayado
 
 With SteamVR running, use **Amayadori VR.lnk** in the local `Amayadori VR` release folder. It starts `Windows/Amayadori.exe` with `-vr -dx12`. Launch the executable directly for desktop play. The editor and Shipping build keep separate local preferences. The package is separate from the source checkout.
 
+Copper1231 is the current Win64 Shipping build. Its 30 files matched D:/workspace/Amayadori-Copper1231/archive.csv by SHA-256. All 243 project entries were retained. The three tea materials, two reflection cubes and two shader archives changed from Sweep1231. The cook reported zero errors and three cache deprecation warnings. The installed build ran for 20 seconds in an offscreen DX12 startup check with the headset and audio disabled. The previous build is in Amayadori VR/Windows-20261231-before-copper.
+
 ## Movable pillows
 
 With the settings panel closed, reach to a pillow and hold that hand’s Vive trigger. Release it to drop the pillow. Either hand can hold one. A seat change, snap turn, teleport, menu or loss of tracking releases the affected grip. Press **P** on the keyboard to return all four pillows to their starting places without changing settings. A new session also restores the pillows. Reset defaults restores both pillows and room settings.
@@ -55,7 +57,7 @@ Small shrubs now sample the wind at the start of each passing shower. Its latera
 
 Use `Tools/Review.ps1 -GardenRain 100 -ShrubReview` for a five-second offscreen take at 30 fps. Compare Saved/BranchReview/SprigsSoft and SprigsSweep. In the 1600 x 900 capture, downward motion peaked in the left, center and right crown around frames 29, 33 and 37, then 64, 67 and 69. For map checks use the full DX12 editor with -ExecutePythonScript and -RenderOffscreen. The Python commandlet lacks StaticMeshEditorSubsystem and the full editor failed to start with -nullrhi. The DX12 audit passed with 615 actors and all four foliage materials matching their source.
 
-The active Shipping build is Sweep1231. Only L_Amayadori, M_Shrub and the two shader archives differed from Soft1231 among 243 cooked project entries. All 30 installed files matched D:/workspace/Amayadori-Sweep1231/archive.sha256. Soft1231 is preserved in Amayadori VR/Windows-20261231-before-sweep. Spring1231 is preserved in Amayadori VR/Windows-20261231-before-soft-rebound. Branch1231 is preserved in Amayadori VR/Windows-20261231-before-rebound and ForestHours in Amayadori VR/Windows-20261231-before-branches. The installed build ran for 20 seconds with rendering and the HMD disabled. The motion capture used the DX12 editor at a fixed simulated 30 fps. High GPU load during recording prevents any inference about real-time performance. Headset review remains open.
+Sweep1231 preceded the tea update. Only L_Amayadori, M_Shrub and the two shader archives differed from Soft1231 among 243 cooked project entries. All 30 installed files matched D:/workspace/Amayadori-Sweep1231/archive.sha256. Soft1231 is preserved in Amayadori VR/Windows-20261231-before-sweep. Spring1231 is preserved in Amayadori VR/Windows-20261231-before-soft-rebound. Branch1231 is preserved in Amayadori VR/Windows-20261231-before-rebound and ForestHours in Amayadori VR/Windows-20261231-before-branches. The installed build ran for 20 seconds with rendering and the HMD disabled. The motion capture used the DX12 editor at a fixed simulated 30 fps. High GPU load during recording prevents any inference about real-time performance. Headset review remains open.
 
 ### Forest lighting, canopy rain and room controls
 
@@ -107,11 +109,13 @@ AmayaRoom handles the slider in `AmayaPanel.cpp` and applies the result in `Amay
 
 The isolated native test stepped down from 100% in 5% increments, checked the three material parameters, saved and restored 40%, stopped and reloaded dry, and recovered the prior intensity. It retained the old 70% lantern preference. In desktop Play, the same paused window view showed progressively fewer drops at 100%, 25% and dry. Check both triggers, the independent audio mix and stereo rain on hardware.
 
-### Tea reflections, revision 9
+### Tea service, December 31, 2026
 
-Both cups still use the same celadon and the original open liquid surfaces. M_ReadTea now uses the length of the refracted ray inside the cup to tint the tea. The surface reflects a 256 px HDR cubemap captured at the tray, with softened window and light highlights and a partial reflection of the porcelain rim. Highlights move with the eye. Moving hands and changes in lamp brightness are absent from the static capture.
+The [tea service](../VRWorkflow/rain-fire-tea.md#celadon-and-sencha) pairs speckled teal celadon on both cups, the pot and hollow spout with a warm copper lid and knob. A mask separates the lid from the other metal in the room. If the tray moves, update the lid center, cup coordinates, capture origin, reflection projection and review camera together. The tea, glaze and copper share one 512 px per face HDR capture. Lamp highlights follow the dimmer. The capture stays static as the weather changes.
 
-After changing the room or lighting, run `Tools/tea_reflection.py` in the lit editor with Play stopped. Wait for shader compilation and streaming, then refresh the window capture. For a cup reposition, match the two center offsets in `reading_materials.py` to `tea_service.py` first. Compare Review/Views-wv3aetri/bill.png and Review/Views-x01qigbc/bill.png. Check the far cup while leaning in VR. The backup is in Saved/BeforeTeaReflection.
+With L_Amayadori loaded and Play stopped, run `Tools/tea_reflection.py` in the lit editor with synchronous shader compilation. It captures T_TeaRoom, updates M_ReadTea, M_ReadPot and M_ReadMetal, refreshes T_Room for the glass and audits the map.
+
+Review with `-game -AmayaReview -TeaReview -UseFixedTimeStep -FPS=30 -NoHMD` in the editor build. Check the eight frames in Saved/TeaPair for the seat, close, low, overhead, offset, lights-out and daytime views. The 1600 x 1000 desktop review covers both cups and the change in reflections. Confirm stereo highlights and speckle stability while leaning in the headset.
 
 ### Quilt and reduced mist, revision 8
 
@@ -149,7 +153,7 @@ Revision 5 had 570 actors, 60 mesh names and 53 material names. Use Tools/verify
 
 - SteamVR's xrclient_UnrealEditor log for 11:18:44 to 11:22:47 local recorded both projection views at 3560 by 3560. Unreal fell back to an 8-bit swapchain and skipped the visibility mask. The session reached Focused and exited normally. No per-frame timing sample was recorded.
 - Keep the wall panels recessed 4 cm behind each jamb return. Previously the pale wall and dark post occupied the same plane at Y -230 and +165. Window distortion now tapers away at the perimeter. With rain hidden and all other materials held fixed, compare local Review/Views-v1d2iidr and Views-1b_me0n3, 1440 by 810, at X -35 and -35.15 cm, Y -196 or 131, Z 144, yaw -45 or 45. Align the planar wood strip before comparing. Mean absolute 8-bit channel differences changed from 13.6 to 0.86 on the left and 12.7 to 0.91 on the right. The measurements cover the returns only. Recheck in VR with a slow lean from the window seat.
-- See revision 9 for the current tea shader and capture order.
+- See the tea service section for the current capture order.
 - UV1 on SM_Forest and SM_Sprays carries the tone per stem and relative height. Preserve both channels on import and update the east and west copies. The CPU litter bake uses existing Shrub 04 photo cutouts, Tree Bark 03 and Mossy Rock from the staged cache. It produces a wrapping 3.2 m tile with 3450 layered leaves, color, DirectX normals and packed occlusion, roughness and leaf mask. Retain the folded geometry above it.
 - Previous matched views are in Review/Views-7korrywy. Saved/Detail/Play00000.png shows the actual saved lantern level. Saved/BeforeVRDetail keeps rollback sources, materials, probe and map. The original meshes remain available. For this targeted update run bake_litter.mjs, then pass `-- --detail` after each of the wet_meshes.py and reading.py Blender commands below. Run Tools/detail.py with Play stopped. Its importer skips existing assets, so reimport changed FBXs and maps explicitly. Refresh T_Room as described in Planning/Storm.md after shader compilation. Check Tools/verify_map.py before saving the map.
 
@@ -208,7 +212,7 @@ _ = runpy.run_path(str(tools / 'canopy.py'))
 _ = runpy.run_path(str(tools / 'patina.py'))
 # Wait for shader compilation and texture streaming before each capture.
 _ = runpy.run_path(str(tools / 'tea_reflection.py'))
-# Wait for M_ReadTea to finish compiling.
+# Wait for M_ReadTea, M_ReadPot and M_ReadMetal to finish compiling.
 glass = runpy.run_path(str(tools / 'window_glass.py'),run_name='final')
 glass['bake']()
 glass['install']()

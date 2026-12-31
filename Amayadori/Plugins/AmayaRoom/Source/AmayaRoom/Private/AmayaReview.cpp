@@ -37,6 +37,33 @@ bool AAmayaPawn::Review(float Dt)
     static const bool Motion=FParse::Param(FCommandLine::Get(),TEXT("ForestMotion"));
     static int Frame=0;
     Age+=Dt;
+    if(FParse::Param(FCommandLine::Get(),TEXT("TeaReview"))){
+        const int Tick=++Frame;
+        const FVector Tray(-159.5,-49.88,44.45);
+        auto Inspect=[&](FVector Offset,double Height){
+            const FVector Eye=Tray+Offset;
+            const FRotator Look=(Tray+FVector(0,0,Height)-Eye).Rotation();
+            SetActorLocationAndRotation(FVector(Eye.X,Eye.Y,0),FRotator(0,Look.Yaw,0));
+            Camera->SetRelativeLocationAndRotation(FVector(0,0,Eye.Z),FRotator(Look.Pitch,0,0));
+        };
+        if(Tick==1){SetHour(1125); Choose(0);}
+        if(Tick==64)Inspect(FVector(-34,18,27),7.);
+        if(Tick==89)Inspect(FVector(-36,-16,12),8.);
+        if(Tick==114)Inspect(FVector(-5,1,48),6.);
+        if(Tick==139)Inspect(FVector(-27,-2,26),6.);
+        if(Tick==164)Inspect(FVector(-27,4.4,26),6.);
+        if(Tick==189)ToggleLights();
+        if(Tick==214){ToggleLights();SetHour(720);}
+        if(Tick==60 || (Tick>=85 && Tick<=235 && (Tick-85)%25==0)){
+            auto Dest=FPaths::ProjectSavedDir()/TEXT("TeaPair")/FString::Printf(TEXT("Tea%03d.png"),Tick);
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dest),false,false);
+        }
+        if(Tick==240){
+            UE_LOG(LogTemp,Display,TEXT("TEA CHECK complete"));
+            FPlatformMisc::RequestExit(false);
+        }
+        return true;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("HourTour"))){
         // Only the editor review drives the clock automatically. Exercise the
         // same minute setter and light switch as the room controls.

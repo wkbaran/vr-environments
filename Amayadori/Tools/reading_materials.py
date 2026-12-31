@@ -140,7 +140,7 @@ def material(key):
    float rings=sin(35.*P.z+.16*sin(4.*P.y));
    return (speck-.048*rings)*(1.-smoothstep(.25,1.55,d));
   """,dict(P=P),1,-260)
-  send(h(m,'return float3(.267,.39,.365)*(1.-.61*S+.04*sin(P.z*3.));',dict(P=P,S=grain)),'BASE_COLOR')
+  send(h(m,'return float3(.182,.395,.376)*(1.-.61*S+.04*sin(P.z*3.));',dict(P=P,S=grain)),'BASE_COLOR')
   send(h(m,'return clamp(.37+.13*S,.29,.50);',dict(S=grain),1,255),'ROUGHNESS')
   fixed(.39,'SPECULAR')
   env=reflection_ray('float3 R=reflect(-V,N);',dict(P=P,V=V,N=N),3.07)
@@ -167,18 +167,18 @@ def material(key):
    float3 N=normalize(float3(-axis*edge*edge*.61,1.));
    float3 R=reflect(-V,N);
    float facing=saturate(dot(V,N));
-   float f=.022+.978*pow(1.-facing,5.);
+   float f=.021+.979*pow(1.-facing,5.);
   """
   reflection=reflection_ray(common,params,.95)
   level=node(m,'ScalarParameter',-900,590,parameter_name='Lanterns',default_value=1.)
   # Refract into liquid (IOR 1.33). Compute distance to the inside
   # porcelain and the base, including where a ray exits near the rim.
   common+="""
-   float3 T=refract(-V,N,.7519);
+   float3 T=refract(-V,N,.7502);
    float a=max(dot(T.xy,T.xy),.0001);
    float b=dot(xy,T.xy);
    float pathLen=min(4.5/max(.12,-T.z),(sqrt(max(0.,b*b+a*max(0.,14.44-r*r)))-b)/a);
-   float absorb=1.-exp(-.31*pathLen);
+   float absorb=1.-exp(-.315*pathLen);
    float2 lip=xy+R.xy*(8.4-q.z)/max(.02,R.z);
    float wall=smoothstep(3.2,5.6,length(lip));
    float spec=saturate(f*1.18+.048);
@@ -253,6 +253,34 @@ def material(key):
  if key in 'Russet Bottle Ink Claret Ochre Indigo Brass Metal Pen Wicker Shoji Glaze Pages Edge Notebook'.split():
   import runpy
   runpy.run_path(str(root/'Tools/patina_shader.py'))['finish'](m,key,node,h,send,plug)
+ if key=='Metal':
+  # The tray, lid and other hardware share this batch. Isolate the entire
+  # spun lid and knob at the fixed teapot center, in world centimetres.
+  pp=node(m,'WorldPosition',-1940,2360)
+  normal=node(m,'PixelNormalWS',-1940,2600)
+  eye=node(m,'CameraVectorWS',-1940,2840)
+  level=node(m,'ScalarParameter',-1940,3080,parameter_name='Lanterns',default_value=1.)
+  lid=h(m,"""
+   float3 q=P-float3(-153.8,-47.68,56.35);
+   float r=length(q.xy);
+   float brush=sin(46.*r+q.z)*(1.-smoothstep(.018,.092,fwidth(r)));
+   return float2(step(r,5.52)*step(abs(q.z-1.45),1.7),brush);
+  """,dict(P=pp),2,2510)
+  def fit(port,expr,size,y,**pins):
+   original=M.get_material_property_input_node(m,getattr(u.MaterialProperty,'MP_'+port))
+   if original is None:original=node(m,'Constant3Vector',-1200,y,constant=u.LinearColor(0,0,0,1))
+   send(h(m,'return lerp(Source,'+expr+',Lid.x);',dict(Source=original,Lid=lid,**pins),size,y),port)
+  fit('BASE_COLOR','float3(.83,.322,.136)*(1.+.026*Lid.y)',3,2750)
+  fit('ROUGHNESS','.302+.025*Lid.y',1,3010)
+  fit('METALLIC','.91',1,3280)
+  env=reflection_ray('float3 R=reflect(-V,N);',dict(P=pp,N=normal,V=eye),2.64)
+  shine=h(m,"""
+   float3 r=reflect(-V,N);
+   float warm=pow(saturate(dot(r,normalize(float3(-80.,-197.,104.)-P))),32.);
+   float3 room=min(Env.rgb,1.8)*.53*lerp(.49,1.,Power);
+   return float3(.86,.348,.135)*(room+.028+Power*(.086+.39*warm));
+  """,dict(P=pp,N=normal,V=eye,Power=level,Env=env),3,3570)
+  fit('EMISSIVE_COLOR','Shine',3,3880,Shine=shine)
  errs=M.recompile_material(m)
  if errs:raise ValueError((key,list(errs)))
  assert E.save_loaded_asset(m,False)

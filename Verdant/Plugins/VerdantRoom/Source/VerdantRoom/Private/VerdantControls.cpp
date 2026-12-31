@@ -271,7 +271,7 @@ void AVerdantPawn::InitRoom(APlayerController* PC){
             continue;
         }
         const bool Wet=N=="M_PaneRain" || N=="M_ValleyRain" || N=="M_Cascade";
-        const bool Lit=N=="M_Glow" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass";
+        const bool Lit=N=="M_Glow" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass" || N=="M_Tea" || N=="M_Pot" || N=="M_Metal";
         if(Wet||Lit)if(auto* M=C->CreateDynamicMaterialInstance(0)){
             if(Wet) RainMats.Add(M);
             if(Lit) Lamps.Add(M);
@@ -471,6 +471,33 @@ void AVerdantPawn::Tick(float Dt){
     if(!Stereo && FParse::Param(FCommandLine::Get(),TEXT("VerdantReview")) && !GIsEditor){
         static int Frame=0;
         ++Frame;
+        if(FParse::Param(FCommandLine::Get(),TEXT("TeaReview"))){
+            const int Tick=Frame;
+            const FVector Tray(-134.,-22.,44.45);
+            auto Inspect=[&](FVector Offset,double Height){
+                const FVector Eye=Tray+Offset;
+                const FRotator Look=(Tray+FVector(0,0,Height)-Eye).Rotation();
+                SetActorLocationAndRotation(FVector(Eye.X,Eye.Y,0),FRotator(0,Look.Yaw,0));
+                Camera->SetRelativeLocationAndRotation(FVector(0,0,Eye.Z),FRotator(Look.Pitch,0,0));
+            };
+            if(Tick==1){Daylight=0;ApplyDaylight(); Choose(0);}
+            if(Tick==64)Inspect(FVector(-34,18,27),7.);
+            if(Tick==89)Inspect(FVector(-36,-16,12),8.);
+            if(Tick==114)Inspect(FVector(-5,1,48),6.);
+            if(Tick==139)Inspect(FVector(-27,-2,26),6.);
+            if(Tick==164)Inspect(FVector(-27,4.4,26),6.);
+            if(Tick==189)ToggleLights();
+            if(Tick==214){ToggleLights();Daylight=2;ApplyDaylight();}
+            if(Tick==60 || (Tick>=85 && Tick<=235 && (Tick-85)%25==0)){
+                auto Dest=FPaths::ProjectSavedDir()/TEXT("TeaPair")/FString::Printf(TEXT("Tea%03d.png"),Tick);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dest),false,false);
+            }
+            if(Tick==240){
+                UE_LOG(LogTemp,Display,TEXT("TEA CHECK complete"));
+                FPlatformMisc::RequestExit(false);
+            }
+            return;
+        }
         if(FParse::Param(FCommandLine::Get(),TEXT("VerdantDrape"))){
             auto View=[this](double X,double Y,double Z,double Pitch,double Yaw){
                 SetActorLocationAndRotation(FVector(X,Y,0),FRotator(0,Yaw,0));

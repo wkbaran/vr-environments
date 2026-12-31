@@ -26,6 +26,21 @@ def surface(k,color):
  def multiply(one,two):
   x=node(m,'Multiply',-470,0);plug(one,x,'A');plug(two,x,'B');return x
  def levelpin():return node(m,'ScalarParameter',-980,350,parameter_name='Lanterns',default_value=1.)
+ def reflection_ray(direction,params,mip):
+  # Project into the actual enclosure. The ravine is effectively at infinity.
+  ray=h(m,direction+"""
+   float3 bounds=lerp(float3(-395,-281,0),float3(0,202,299),step(0.,R));
+   float3 dist=(bounds-P)/(R+1.e-6);
+   float3 hit=P+max(0.,min(dist.x,min(dist.y,dist.z)))*R;
+   float garden=max(smoothstep(-3.,0.,hit.x),smoothstep(199.,202.,hit.y)*step(-110.,hit.x));
+   return normalize(lerp(normalize(hit-float3(-141.9,-22.65,51.55)),R,garden));
+  """,params,3,-412)
+  path=base+'Textures/T_TeaRoom'
+  if not E.does_asset_exist(path):return vec((.02,.024,.027))
+  env=node(m,'TextureSample',-990,-412,texture=u.load_asset(path),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR,mip_value_mode=u.TextureMipValueMode.TMVM_MIP_LEVEL)
+  plug(ray,env,'UVs')
+  plug(node(m,'Constant',-1350,-210,r=mip),env,'MipLevel')
+  return env
  def clock():return node(m,'Time',-1200,200)
  def uv():return node(m,'TextureCoordinate',-1200,0)
  def pos():return node(m,'WorldPosition',-1200,-220)
@@ -112,25 +127,17 @@ def surface(k,color):
    float3 N=normalize(float3(-axis*edge*edge*.61,1.));
    float3 R=reflect(-V,N);
    float facing=saturate(dot(V,N));
-   float f=.022+.978*pow(1.-facing,5.);
+   float f=.021+.979*pow(1.-facing,5.);
   """
-  ray=h(m,common+'return R;',params,3,-412)
-  ray.set_editor_property('material_expression_editor_x',-1500)
-  path=base+'Textures/T_TeaRoom'
-  if E.does_asset_exist(path):
-   reflection=node(m,'TextureSample',-990,-412,texture=u.load_asset(path),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
-   plug(ray,reflection,'UVs')
-  else:
-   # Initial room construction precedes the final table capture.
-   reflection=vec((.02,.024,.027))
+  reflection=reflection_ray(common,params,.95)
   # Refract into liquid (IOR 1.33). Compute distance to the inside
   # porcelain and the base, including where a ray exits near the rim.
   common+="""
-   float3 T=refract(-V,N,.7519);
+   float3 T=refract(-V,N,.7502);
    float a=max(dot(T.xy,T.xy),.0001);
    float b=dot(xy,T.xy);
    float pathLen=min(4.5/max(.12,-T.z),(sqrt(max(0.,b*b+a*max(0.,14.44-r*r)))-b)/a);
-   float absorb=1.-exp(-.31*pathLen);
+   float absorb=1.-exp(-.315*pathLen);
    float2 lip=xy+R.xy*(8.4-q.z)/max(.02,R.z);
    float wall=smoothstep(3.2,5.6,length(lip));
    float spec=saturate(f*1.18+.048);
@@ -144,7 +151,7 @@ def surface(k,color):
   """,dict(**params,EyeDepth=node(m,'PixelDepth',-1480,735)),2,704),'REFRACTION')
   send(h(m,common+"""
    float3 brew=lerp(float3(.185,.211,.014),float3(.076,.112,.003),absorb);
-   float3 room=min(Env*2.35,1.23);
+   float3 room=min(Env*2.35,1.23)*lerp(.43,1.,Power);
    float3 hit=P+R*max(0.,(2.-P.x)/max(.01,R.x));
    float2 w=abs(hit.yz-float2(-40.,149.))-float2(244.,139.);
    float window=(1.-smoothstep(-3.,3.,max(w.x,w.y)))*step(0.,R.x);
@@ -163,14 +170,14 @@ def surface(k,color):
    float edgeLight=1.-smoothstep(.001,.006,abs(st.x+.043));
    float glow=exp(-st.x*st.x*74.);
    room+=box*((1.75*streak+.55*edgeLight)*(.42+.58*smoothstep(-.085,.05,st.y))+.32*glow)*float3(.81,.96,1.);
-   float3 key=normalize(float3(-15.,46.,211.)-P);
+   float3 key=normalize(float3(-134.,3.,236.)-P);
    float acrossKey=dot(R,normalize(float3(-key.z,0.,key.x)));
    float spill=smoothstep(.90,.985,dot(key,R))*(1.-smoothstep(.018,.045,abs(acrossKey)));
-   room+=spill*float3(1.12,1.45,1.55);
+   room+=Power*spill*float3(1.12,1.45,1.55);
    // Diffuse overhead bounce and a narrower curved glint on the meniscus.
    float2 sky=R.xy/max(.08,R.z);
    float ceiling=smoothstep(.86,.97,R.z)*(1.-smoothstep(.026,.045,abs(sky.x-.058-.08*sky.y)));
-   room+=float3(.83,.94,1.1)*ceiling*(1.-smoothstep(.19,.33,abs(sky.y)));
+   room+=Power*float3(.96,.81,.61)*ceiling*(1.-smoothstep(.19,.33,abs(sky.y)));
    float3 reflected=lerp(room,float3(.08,.097,.077),wall*.54);
    reflected=lerp(reflected,float3(.12,.135,.1),smoothstep(.36,.99,edge)*.84);
    // The reflected porcelain lip is an arc clipped to the surface,
@@ -185,9 +192,9 @@ def surface(k,color):
    float shine=pow(saturate(dot(axis,normalize(V.xy+float2(.11,-.34)))),9.);
    float3 glints=arc*exposure*float3(.15,.179,.17)*(1.-edge);
    glints+=crest*(.018+.37*shine)*float3(1.,.98,.81);
-   float3 result=brew*film*(1.-spec)+reflected*spec+glints;
+   float3 result=brew*lerp(.22,1.,saturate(Power))*film*(1.-spec)+reflected*spec+glints;
    return result/max(.01,alpha);
-  """,dict(**params,Env=reflection)),'EMISSIVE_COLOR')
+  """,dict(**params,Env=reflection,Power=levelpin())),'EMISSIVE_COLOR')
  elif k=='Lantern':
   unlit()
   send(h(m,"""float d=length(Loc.xy);
@@ -602,6 +609,67 @@ return float3(1.45,.68,.23);"""),dict(Tex=uv(),T=clock(),P=pos())),'EMISSIVE_COL
   if k in ('Throw','Creeper'):prop(m,two_sided=True)
   if k=='Hide':send(multiply(sample('T_Flax_N','NORMAL'),vec((.066,.066,1.))),'NORMAL')
   send(multiply(n,vec((.051,.056,.061))),'EMISSIVE_COLOR')
+ if k=='Pot':
+  P=node(m,'WorldPosition',-1910,200)
+  V=node(m,'CameraVectorWS',-1910,470)
+  N=node(m,'PixelNormalWS',-1910,710)
+  grain=h(m,"""
+   float3 q=P*4.13;
+   float d=length(fwidth(q));
+   float3 cell=floor(q);
+   float3 j=frac(cell*float3(.103,.124,.151));
+   j+=dot(j,j.yzx+26.7);
+   j=frac((j.xxy+j.yzz)*j.zyx);
+   float pore=length(frac(q)-.5-(j-.5)*.5);
+   float speck=smoothstep(.68,.96,j.x)*(1.-smoothstep(.14,.29+.16*d,pore));
+   float rings=sin(35.*P.z+.16*sin(4.*P.y));
+   return (speck-.048*rings)*(1.-smoothstep(.25,1.55,d));
+  """,dict(P=P),1,-260)
+  # Shelf vases share M_Pot. Retain their original finish off the tray.
+  mask=h(m,'return step(length(P.xy-float2(-134.,-22.)),21.)*step(abs(P.z-52.),8.);',dict(P=P),1)
+  def blend(port,finish,size,default):
+   original=M.get_material_property_input_node(m,getattr(u.MaterialProperty,'MP_'+port))
+   if original is None:original=scalar(default)
+   send(h(m,'return lerp(Old,Finish,Tray);',dict(Old=original,Finish=finish,Tray=mask),size,1400),port)
+  blend('BASE_COLOR',h(m,'return float3(.182,.395,.376)*(1.-.61*S+.04*sin(P.z*3.));',dict(P=P,S=grain)),3,0.)
+  blend('ROUGHNESS',h(m,'return clamp(.37+.13*S,.29,.50);',dict(S=grain),1,255),1,.23)
+  blend('SPECULAR',scalar(.39),1,.5)
+  env=reflection_ray('float3 R=reflect(-V,N);',dict(P=P,V=V,N=N),3.07)
+  level=node(m,'ScalarParameter',-900,590,parameter_name='Lanterns',default_value=1.)
+  blend('EMISSIVE_COLOR',h(m,"""
+   float rim=pow(1.-saturate(abs(dot(N,V))),4.);
+   float3 r=reflect(-V,N);
+   float warm=pow(saturate(dot(r,normalize(float3(-134.,3.,236.)-P))),38.);
+   return float3(.182,.395,.376)*(.019+.044*Power)*(1.-.55*grain)+min(Env.rgb,1.5)*(.077+.19*rim)*lerp(.42,1.,Power)+Power*warm*float3(.087,.045,.019);
+  """,dict(V=V,N=N,P=P,Env=env,Power=level,grain=grain),3,590),3,0.)
+ if k=='Metal':
+  # The tray, lid and other hardware share this batch. Isolate the entire
+  # spun lid and knob at the fixed teapot center, in world centimetres.
+  pp=node(m,'WorldPosition',-1940,2360)
+  normal=node(m,'PixelNormalWS',-1940,2600)
+  eye=node(m,'CameraVectorWS',-1940,2840)
+  level=node(m,'ScalarParameter',-1940,3080,parameter_name='Lanterns',default_value=1.)
+  lid=h(m,"""
+   float3 q=P-float3(-128.3,-19.8,56.35);
+   float r=length(q.xy);
+   float brush=sin(46.*r+q.z)*(1.-smoothstep(.018,.092,fwidth(r)));
+   return float2(step(r,5.52)*step(abs(q.z-1.45),1.7),brush);
+  """,dict(P=pp),2,2510)
+  def fit(port,expr,size,y,**pins):
+   original=M.get_material_property_input_node(m,getattr(u.MaterialProperty,'MP_'+port))
+   if original is None:original=node(m,'Constant3Vector',-1200,y,constant=u.LinearColor(0,0,0,1))
+   send(h(m,'return lerp(Source,'+expr+',Lid.x);',dict(Source=original,Lid=lid,**pins),size,y),port)
+  fit('BASE_COLOR','float3(.83,.322,.136)*(1.+.026*Lid.y)',3,2750)
+  fit('ROUGHNESS','.302+.025*Lid.y',1,3010)
+  fit('METALLIC','.91',1,3280)
+  env=reflection_ray('float3 R=reflect(-V,N);',dict(P=pp,N=normal,V=eye),2.64)
+  shine=h(m,"""
+   float3 r=reflect(-V,N);
+   float warm=pow(saturate(dot(r,normalize(float3(-134.,3.,236.)-P))),32.);
+   float3 room=min(Env.rgb,1.8)*.53*lerp(.49,1.,Power);
+   return float3(.86,.348,.135)*(room+.028+Power*(.086+.39*warm));
+  """,dict(P=pp,N=normal,V=eye,Power=level,Env=env),3,3570)
+  fit('EMISSIVE_COLOR','Shine',3,3880,Shine=shine)
  assert E.save_loaded_asset(m,False)
  return m
 mats={k:surface(k,v) for k,v in dict(scene['materials'],Fern=[],Shrub=[],FernWild=[],ShrubWild=[]).items()}

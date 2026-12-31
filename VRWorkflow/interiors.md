@@ -31,6 +31,8 @@ Try standard lit materials first. Test more elaborate layering such as Substrate
 
 ## Tea service
 
+The preferred set pairs a **subtle teal celadon glaze** on the teapot body, spout and both cups with a **warm copper lid**. Keep this color pairing consistent across worlds. Check it in daylight and under the room lamps.
+
 For the current finish, use [the shared celadon and sencha reflection](rain-fire-tea.md#celadon-and-sencha). Leave the inner glaze exposed above the liquid. Match the tray capture to the room and use different mip levels for the tea and speckled porcelain. Recheck both materials when the player dims the lamps or extinguishes the burner.
 
 Use the [Amayadori service](../Amayadori/Tools/tea_service.py) as a recurring object and a check on physical scale across worlds. Keep the hollow spout, lid, paired cups, saucers, tray and celadon glaze. Give the tray a stable surface and leave the player's real seat clear. Include green tea in both cups and wooden saucers. Add a notebook and pen or varied leather-bound books where they fit. Reuse the source geometry in each project and keep its materials local.

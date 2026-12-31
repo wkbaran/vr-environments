@@ -292,7 +292,7 @@ void AAmayaPawn::InitRoom(APlayerController* PC){
         const FName N=C->GetMaterial(0)->GetFName();
         if(N=="M_Sky" || N=="M_WetRidge")if(auto* M=C->CreateDynamicMaterialInstance(0))Horizon.Add(M);
         const bool Wet=N=="M_PaneRain" || N=="M_ForestRain" || N=="M_Cascade";
-        const bool Lit=N=="M_ReadLamp" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass" || N=="M_ReadTea" || N=="M_ReadPot";
+        const bool Lit=N=="M_ReadLamp" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass" || N=="M_ReadTea" || N=="M_ReadPot" || N=="M_ReadMetal";
         const bool Ground=N=="M_WetForest" || N=="M_WetBog" || N=="M_WetLeaves";
         const bool Near=N=="M_Fern" || N=="M_Shrub" || N=="M_WetSaplings";
         if(Ground || Near || N=="M_WetSprays" || N=="M_WetUnderwood" || N=="M_WetCanopy"){
