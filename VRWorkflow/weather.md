@@ -32,7 +32,9 @@ For an open terrace, use [Rain City 2’s wind, runoff and exposure settings](ra
 
 For a rain slider, use the approved storm as 100%. At lower intensities keep individual drops legible. Select fewer streaks, glass beads and runoff sources using stable per-drop or per-lane values. Keep the clock running when the setting changes. Use one decision for a roof drop, its impact spray and its ring, so a splash always has a source.
 
-Drive the rain mix with the same setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level.
+Give roof impacts, exterior rain and eaves or runoff their own [sound controls](controls.md#rain-and-sound) when present. Keep dry ambience, wind, passing engines, surf and fire on separate channels. To test the routing, mute just the exterior rain and listen for roof impacts, drains and passing vehicles.
+
+Drive the rain mix with the same intensity setting, leaving the player's master and channel gains intact. At zero, hold the last wet density while stopping new rainfall. Let existing streaks finish first, then eaves and glass. A saved dry launch starts after drainage. Test a low setting, full rain, a partial storm stopped halfway and a return to the remembered level.
 
 ## Give a storm depth
 

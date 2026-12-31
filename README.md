@@ -106,29 +106,28 @@ git lfs pull
 
 ## Controls
 
-The controller layout uses the original Vive wands. Close the settings panel before moving or changing seats.
+Press **M** or Menu on either Vive wand to open or close settings. Point and squeeze the trigger to select or drag. On desktop use Tab or ↑/↓ to focus, ←/→ to adjust and Enter to select. Close the panel and release held buttons before moving.
 
-| Action | Vive | Keyboard |
+| Action | Vive | Desktop |
 | --- | --- | --- |
-| Move | Click and hold the left pad in the direction of travel | W A S D |
-| Snap turn | Click the left or right edge of the right pad | Q or E |
-| Change seats | Click the center of the right pad | C |
-| Return home | Click the bottom of the right pad | Home |
-| Teleport | Hold the top of the right pad to aim, then release | |
-| Open or close settings | Menu on either wand | M |
-| Adjust settings | Point and squeeze the trigger | Arrows and Enter |
+| Glide when enabled | Click and hold the left pad off center | WASD |
+| Teleport when enabled | Hold the top of the right pad, then release over a valid target | Use a view shortcut or WASD |
+| Snap turn | Right pad left or right | Q / E |
+| Cycle views or go home | Right pad center or bottom | C or Home |
+| Recenter the selected view where available | Recenter in settings | F |
+| Move or reset loose pillows where available | Hold a trigger near a pillow, then release to drop | P resets pillows in the newer worlds |
 
-In Amayadori, drag **Rain intensity** from 0% to 100% in 5% steps. **R** pauses the rain and restores the last nonzero intensity. The sound sliders keep their own levels. With the menu closed, squeeze a Vive trigger to pick up a pillow.
+**Rain intensity** changes the storm. **Rain volume** and its individual layers change what you hear. To watch silent rain, mute the rain channels and leave intensity up. In the original Rain City and both Tideglass projects the rain switch is on/off and the slider controls sound. See the [per-world controls table](VRWorkflow/controls.md#current-implementations) for fire, lighting, movement and audio differences.
 
-In Sidereal, press **M** for Location, Travel, lighting and ship audio. **B** cycles the four fields when Settings is closed. **1** through **5** select views, **P** resets all four pillows and **F** recenters.
+| World | Shortcuts with settings closed |
+| --- | --- |
+| Rain City 2 | F1–F4 select Home, Left sofa, Rail and Right sofa. R toggles rain and N toggles lamps. 1/2 adjust the three rain volumes together, 3/4 fire and 5/6 breeze. Mix Roof rain, Exterior rain, Eaves & runoff, City ambience and Cab motors separately in [settings](RainCity2/README.md#player-controls). |
+| Rain City, both Tideglass projects and Xpedition | Number pairs adjust sound channels. Use C and Home for views. |
+| Amayadori, Verdant and Solenne | 1–4 select seats. R pauses and restores rain. Verdant and Solenne start in Teleport mode on a fresh VR profile. |
+| Undercroft | 1–4 select seats, 5 selects the fixed railing view and R toggles rain. |
+| Sidereal | 1–5 select views including the fixed Port position. B cycles locations, N toggles Lights out and 6–9 toggle ship audio layers. |
 
-In Undercroft, use **1** through **4** for the seats and **5** for the fixed standing view. Press **M** for weather, audio and movement settings, **F** to recenter and **P** to reset pillows.
-
-In Solenne, use **1** through **4** to change seats, **F** to recenter, **P** to reset the loose pillows and **M** for weather and sound. VR starts in teleport mode.
-
-In Verdant, use either Vive menu button or **M**. Drag the rain slider, use **R** to pause or resume, and use **1** through **4** to switch seats. VR starts in teleport mode.
-
-Opening the SteamVR dashboard cancels an active gesture. Release held controls before resuming. In VR, the mixer looks for a Beyond Audio Strap and falls back to the default output if the strap disconnects. Windows playback settings stay unchanged.
+If a dashboard interrupts a gesture, release the controls before resuming. The TerraceMotion projects look for the Beyond Audio Strap in VR and fall back to the default output. Windows playback settings stay unchanged.
 
 ## Development
 

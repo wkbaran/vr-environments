@@ -9,7 +9,7 @@ foreach ($asset in $report.fixed) {
   throw "Missing saved material usage in $asset"
  }
 }
-$checks=@('PanelTest','LoungeTest','TerraceTest','WeatherTest')
+$checks=@('PanelTest','LoungeTest','TerraceTest','WeatherTest','TerraceVRCheck')
 foreach ($mode in $checks){
  & "$PSScriptRoot\Review.ps1" -Pass $Pass -Mode $mode -Width 960 -Height 540
  $log="$root\Saved\Review\$Pass\$mode.log"

@@ -97,6 +97,8 @@ return center+card-q;
 DROP_LIGHT=DRIP_TIME+"""
 float3 q=P-float3(20000.,0.,-15000.);
 float flight=q.x>312.?sqrt(2.*496.55/981.):sqrt(2.*413.55/981.);
+// After shutoff only drops already airborne may finish their descent and impact.
+if (DrainAge >= 0. && age < DrainAge) return float3(0.,0.,0.);
 float p=saturate((age-flight)/.43);
 float d=(length(2.*UV-1.)-.88*p)/.078;
 float impact=exp2(-d*d)*(1.-p);
@@ -130,6 +132,13 @@ def update(name,move,light=None):
    i=u.CustomInput();i.set_editor_property('input_name',key);inputs.append(i)
    node.set_editor_property('inputs',inputs)
    assert M.connect_material_expressions(M.create_material_expression(m,cls),'',node,key)
+  if 'DrainAge' in code and not any(str(i.get_editor_property('input_name'))=='DrainAge' for i in inputs):
+   scalar=M.create_material_expression(m,u.MaterialExpressionScalarParameter,-560,430)
+   scalar.set_editor_property('parameter_name','DrainAge')
+   scalar.set_editor_property('default_value',-1.)
+   pin=u.CustomInput(); pin.set_editor_property('input_name','DrainAge'); inputs.append(pin)
+   node.set_editor_property('inputs',inputs)
+   assert M.connect_material_expressions(scalar,'',node,'DrainAge')
   if not M.get_material_property_input_node(m,output):assert M.connect_material_property(node,'',output)
  errors=list(M.recompile_material(m))
  assert not errors,(name,errors)

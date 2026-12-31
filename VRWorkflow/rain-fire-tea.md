@@ -2,6 +2,8 @@
 
 Use these Rain City 2 settings as a measured starting point for a sheltered seat in UE 5.9. Copy the technique into the destination project. Refit the distances, light directions and enclosure to the new room. The settings below are authoring values except where a player control is named.
 
+Rain City 2 uses the [standard controls](controls.md). Mix Roof rain, Exterior rain and Eaves & runoff independently of Rain intensity. Set Fire volume independently of Fire, Room lighting and Lights out.
+
 ## Wind and runoff
 
 [Terrace rain](../RainCity2/Tools/terrace_rain.py) uses centimetres and seconds. Check the view from the couch, both side seats and the furthest permitted standing and leaning positions.
@@ -13,9 +15,11 @@ Use these Rain City 2 settings as a measured starting point for a sheltered seat
 | Wind | Evaluate the front at time minus 0.00105 × Y minus 0.00018 × X. Layer a 1.43 rad/s pulse and faster eddies over the slow front. The lateral gust term peaks at 334 cm/s. | Integrate velocity along each fall. A gust should reach successive parts of the view, with a visible lull between bursts. Match the direction of sheets, fronds and audio. |
 | Shelter | From the main eye at X −205, Z 135, the lip at X 365, Z 399 subtends about 25°. The rail is at X 184. | For a new seat use atan2(edge height − eye height, horizontal distance). Extend and raise the eave together. Keep drips beyond the furthest eye, over a receiver. |
 | Impact | Roughly 1 s from the lip to the channel in this scene | Follow a drop all the way into its expanding ring. Limit lateral drift to the trough, avoid the grate and keep the covered deck dry. |
-| Player control | Rain starts at 100%, steps by 5%, and remembers the previous value when toggled. | Drive all five local rain materials, runoff, wet surfaces and the rain mix together. Keep channel volume independent. Test 0%, 50%, 100%, off, restore and a restart. |
+| Player control | Rain starts at 100%. Drag continuously or use 5 percentage point keyboard steps. Toggle to resume the last positive value. | Drive all five local rain materials, runoff, wet surfaces and the rain mix together. Keep channel volume independent. Test 0%, 50%, 100%, off, restore and a restart. |
 
 With the editor closed, use `Tools/Review.ps1 -EaveCheck -RainMotion -Pass StormReview` from RainCity2 for a 16 s desktop sequence. Inspect the couch, sides, roof and channel in motion. Repeat through the lenses to judge streak width and peripheral coverage.
+
+On a live stop, let airborne eave drops land. In Rain City 2 the material uses DrainAge in seconds, with -1 during rain. Fade roof sound over 0.32 s, exterior over 0.65 s and drainage over 1.5 s. Skip the tail on a dry start. Check the muted and dry states independently.
 
 ## Baked gas ring
 

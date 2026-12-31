@@ -33,9 +33,22 @@ private:
         float LastSample=-1.f;
     };
     TArray<FLayer> Layers;
-    int32 Levels[4]={10,10,10,10};
+    // Gains use 5 percentage points per tick. Split buses retain the inherited 200% range.
+    enum { RoofBus, FireBus, BreezeBus, CityBus, ExteriorBus, RunoffBus, CabBus, BusCount };
+    static bool IsRainBus(int32 I) { return I==RoofBus || I==ExteriorBus || I==RunoffBus; }
+    int32 Levels[BusCount]={20,20,20,20,20,20,20};
     int32 Effects=15;
-    int32 RainSteps=20;
+    int32 RainPermille=1000;
+    double DrainStart=-1., SaveAt=0., ConfirmUntil=0.;
+    bool RainRunning=false, PersistMix=false;
+    TWeakObjectPtr<class UStaticMeshComponent> DripMesh;
+    TWeakObjectPtr<class UMaterialInstanceDynamic> DripMaterial;
+    void UpdateDrain(double Now);
+    void ResetPillows();
+    void CheckExitTimeout(double Now);
+    void MarkMixDirty();
+    void AdjustShortcut(int32 Channel,int32 Direction);
+    int32 SliderValue(int32 Index) const;
     // Preserve the legacy channel levels and defaults when loading older saves.
     int32 Turn=1, Glide=1, Master=20, Lamp=20, Night=0;
     bool ExitArmed=false, DesktopPanel=false;
@@ -118,6 +131,13 @@ private:
     TSharedPtr<struct FTerraceAudioRoute,ESPMode::ThreadSafe> VRRoute;
     double NextDeviceCheck=0.;
     bool WasVR=false;
+    bool LostPad[2]={};
+    bool PadReady(int Hand,bool Pressed,bool Tracked)
+    {
+        if(!Pressed) LostPad[Hand]=false;
+        else if(!Tracked) LostPad[Hand]=true;
+        return Pressed && !LostPad[Hand];
+    }
     int32 NeutralFrames=0;
     void UpdateVRAudio(bool Active);
     void CancelVRGesture();

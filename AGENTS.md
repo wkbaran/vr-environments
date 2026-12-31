@@ -23,7 +23,7 @@ For a new world follow the sequence below. For a revision, capture the reported 
 | 5 | Light the static scene and [establish natural detail](VRWorkflow/nature.md) | Materials, planting, contact, wear, shadows and reflections hold up close and at normal viewing distance. |
 | 6 | Research and prototype the defining motion, e.g. [water](VRWorkflow/water.md) | One complete event reads from the seat through onset, contact, aftermath and recovery. |
 | 7 | Connect [weather, light and sound](VRWorkflow/weather.md) | The same event affects nearby surfaces, vegetation and audio with appropriate timing, shelter and decay. |
-| 8 | Finish [the occupied space](VRWorkflow/interiors.md) and [controls](VRWorkflow/unreal.md#settings-menu-for-each-world) | The real seat stays clear. Reach, supported movement, props, recentering and saved controls work. |
+| 8 | Finish [the occupied space](VRWorkflow/interiors.md) and [player controls](VRWorkflow/controls.md) | The real seat stays clear. Reach, supported movement, props, recentering and saved controls work. |
 | 9 | [Profile and optimize](VRWorkflow/performance.md) | Matched measurements identify the cost and the visual tradeoffs. Preserve clarity where the viewer can look or move. |
 | 10 | [Review matched views](VRWorkflow/unreal.md#reproducible-captures) against the source and annotations | Inspect actual frames and motion, isolate defects and check each fix for regressions. |
 | 10a (optional) | [Ask a subagent for an independent final review](VRWorkflow/references.md#optional-independent-review) | Separate source fidelity and realism grades guide the main agent's next pass. Repeat while useful improvements remain. |
@@ -31,6 +31,8 @@ For a new world follow the sequence below. For a revision, capture the reported 
 | 12 | [Package and verify](VRWorkflow/release.md) and [leave a handoff](VRWorkflow/handoff.md) | The launcher resolves to the intended build, results are documented and publication follows the user's scope. |
 
 ## Quality and evidence
+
+Follow the [player control standard](VRWorkflow/controls.md) for new worlds and revisions. Separate rain intensity from roof, exterior and runoff volumes. Keep fire state, fire volume, room lighting and lights out independent. Use consistent view, recenter, teleport, glide, pillow and exit controls. Record differences in the world handoff and test saved settings before and after upgrading.
 
 For recurring props, start with the [tested rain, fire and tea settings](VRWorkflow/rain-fire-tea.md). Fit the rain shelter from the furthest eye position, compare live and baked fire at the same screen size, and share one local reflection between speckled porcelain and tea. Exercise lamp, burner, rain and volume controls independently after material changes. Check motion and both side views in the headset.
 

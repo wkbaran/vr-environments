@@ -1,5 +1,5 @@
 param([ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Pass='baseline',
-      [ValidateSet('RainCityReview','TerraceTest','PanelTest','LoungeTest','WeatherTest')][string]$Mode='RainCityReview',
+      [ValidateSet('RainCityReview','TerraceTest','PanelTest','LoungeTest','WeatherTest','TerraceVRCheck')][string]$Mode='RainCityReview',
       [int]$Width=1600,[int]$Height=900,[switch]$RainMotion,[switch]$EaveCheck,[switch]$TrimCheck,[switch]$TeaCheck)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path

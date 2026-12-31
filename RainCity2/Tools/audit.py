@@ -69,6 +69,10 @@ tp,te=trough.get_actor_bounds(False)
 assert abs(ep.x-tp.x)+ee.x+16<te.x and abs(ep.y-tp.y)+ee.y+20<te.y
 assert abs(ep.z-ee.z+15000-399.)<.5
 assert sum(lab(a).startswith('Terrace weather / Rafter') for a in actors())==9
+drips=next(a for a in actors() if lab(a)=='Canopy edge drips').static_mesh_component.get_material(0)
+drip_light=M.get_material_property_input_node(drips,u.MaterialProperty.MP_EMISSIVE_COLOR)
+assert 'DrainAge' in drip_light.get_editor_property('code')
+assert any(isinstance(n,u.MaterialExpressionScalarParameter) and str(n.get_editor_property('parameter_name'))=='DrainAge' for n in M.get_inputs_for_material_expression(drips,drip_light))
 for obj,pattern in [('Canopy edge drips','float flight='),('Rain impact rings','former exposed deck')]:
  m=next(c.get_material(0) for a in actors() if lab(a)==obj for c in comps(a))
  assert pattern in M.get_material_property_input_node(m,u.MaterialProperty.MP_WORLD_POSITION_OFFSET).get_editor_property('code')

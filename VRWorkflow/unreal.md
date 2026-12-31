@@ -41,16 +41,16 @@ The helper moves the camera. Control time, weather, FOV and exposure separately 
 ## Movement and seating
 
 - Derive seats, forward vectors, safe exits, teleport exclusions and floor bounds from the furniture layout. Default to grounded teleport. Reject walls, furniture, gaps, water, drops and unsupported edges with a clearance margin. A scenic destination needs a real support and a way back.
-- Keep a valid floor anchor independent of tracked head movement. Leaning past the boundary must allow recovery without pushing the camera. Where glide is requested, permit sliding along and backing away from walls. Test tight corners, diagonal approaches, exits, turning and recentering from every seat.
+- Keep a valid floor anchor independent of tracked head movement. Leaning past the boundary must allow recovery without pushing the camera. Support deliberate left-pad glide alongside teleport on walkable floors. Allow motion along and away from walls while blocking travel through them. Preserve existing movement preferences and fixed observation points. Test tight corners, diagonal approaches, exits, turning and recentering from every seat.
 - Filter the tracked origin and direction together. Use one trace for preview and landing, then revalidate on release. Reset filtering on a new press, tracking recovery or discontinuity. Check for ghost trails, blocked landings and release while turning. Separate button edges from axis direction with a dead zone and hysteresis. Log raw and processed axes before changing mappings.
 
 ## Settings menu for each world
 
-Keep the implementation, inputs, panel material and save file local to the new world. Test the following in Play, VR Preview and the installed build with the editor closed.
+Use the [player control standard](controls.md) for panel layout, bindings, ranges, mixer routing and save migration. Check [existing differences](controls.md#current-implementations) before adopting another world's plugin. Keep the implementation, inputs, panel material and save file local to the new world. Test the following in Play, VR Preview and the installed build with the editor closed.
 
 - Use either Vive menu button or M to open and close. The panel should appear near the current line of sight, remain stable while pointing and pause movement. Release held props and cancel teleport before opening. Require a fresh press before resuming gameplay.
 - Support either trigger, desktop clicks and drags, Tab or up and down for focus, and left and right for adjustment. Keep the hand and row that began the drag until release or tracking loss. Derive the pointer mapping from the same track endpoints used for drawing.
-- Keep seat, recenter, available movement options, snap turn, environment intensity, independent mixer channels, light level, reset and confirmed exit easy to find. Put sound and light controls in the same place across worlds. Give effects a useful range and a quiet endpoint.
+- Use View, Recenter view, Snap turn and Glide speed consistently. Keep weather and fire switches separate from sound sliders. Use a dedicated sound page if all controls cannot fit legibly. Keep Reset pillows separate from Reset defaults and require confirmation for Exit.
 - Drive the light-strength slider from stored base intensities and the matching emissive, spill and reflection controls. Repeated adjustments must return to the original brightness at unity. Keep fire and other switches independent. Change environmental intensity at the source. Mixer gains adjust sound only. See [rainfall](weather.md#adjustable-rainfall).
 - Save after a short pause, on release, on close and on shutdown. Clamp saved values and migrate old switches explicitly. Preserve preferences between sessions while starting on the designated seat. Test a fresh launch, a partial value, zero, a relaunch, reset and a canceled exit. Check editor and packaged saves separately.
 

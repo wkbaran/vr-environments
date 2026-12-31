@@ -1,9 +1,9 @@
-param([ValidateSet('build','cook','stage','native')][string]$Phase='build',[string]$Engine='C:\Program Files\Epic Games\UE_5.9\Engine',[string]$StageRoot='C:\UE59Stage')
+param([ValidateSet('build','cook','stage','native')][string]$Phase='build',[string]$Engine='C:\Program Files\Epic Games\UE_5.9\Engine',[string]$StageRoot='C:\UE59Stage',[ValidatePattern('^[A-Za-z0-9_-]+$')][string]$ReleaseName='ReleaseVR')
 $ErrorActionPreference='Stop'
 $proj=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 if(!(Test-Path -LiteralPath "$proj\RainCity2.uproject")){throw 'Run from RainCity2'}
 
-$out="$proj\Saved\ReleaseVR"
+$out="$proj\Saved\$ReleaseName"
 New-Item -ItemType Directory -Path $out -Force|Out-Null
 $env:TMP=$out
 $env:TEMP=$out

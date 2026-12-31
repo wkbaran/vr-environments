@@ -104,6 +104,7 @@ void UTerraceMovement::UpdateVRAudio(bool Active)
 
 void UTerraceMovement::Deinitialize()
 {
+    if(PanelDirty) SaveMix();
     UpdateVRAudio(false);
     Super::Deinitialize();
 }
@@ -147,7 +148,7 @@ bool UTerraceMovement::VRInputBlocked(bool Active,bool Focused,UEnhancedPlayerIn
     bool Held=Down(MenuLeft)||Down(MenuRight)||Down(LeftPress)||Down(RightPress)||
               Down(GrabLeft)||Down(GrabRight)||Down(MixLeft)||Down(MixRight);
     for (const FKey& Key : {EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::Q,EKeys::E,EKeys::C,EKeys::Home,
-        EKeys::F,EKeys::P,EKeys::N,EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
+        EKeys::F,EKeys::P,EKeys::N,EKeys::R,EKeys::SpaceBar,EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::M,EKeys::Tab,EKeys::Enter,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,
         EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight})
         Held |= PC->IsInputKeyDown(Key);
     NeutralFrames=Held ? 2 : NeutralFrames-1;
@@ -166,6 +167,9 @@ void UTerraceMovement::TestVRGuard(UEnhancedPlayerInput* Input,APlayerController
     if (++Step<8) return;
     if (Step==8)
     {
+        for(int Hand=0;Hand<2;++Hand)
+            Expect(PadReady(Hand,true,true) && !PadReady(Hand,true,false) && !PadReady(Hand,true,true)
+                && !PadReady(Hand,false,true) && PadReady(Hand,true,true),TEXT("lost pad requires fresh press"));
         Expect(!VRRoute && !VRInputBlocked(false,false,Input,PC),TEXT("desktop bypass"));
         Blocked(true); Blocked(true); Blocked(true);
         Expect(!Blocked(true),TEXT("focused input"));
@@ -427,6 +431,10 @@ void UTerraceMovement::Tick(float Seconds)
         auto& XR=*GEngine->XRSystem;
         AlignStart(XR.IsHeadTrackingAllowedForWorld(*W) && XR.HasValidTrackingPosition());
     }
+    const double Now=W->GetTimeSeconds();
+    if(DrainStart>=0.) UpdateDrain(Now);
+    if(PanelDirty && Now>=SaveAt) SaveMix();
+    if(ExitArmed) CheckExitTimeout(Now);
     if (W->GetTimeSeconds()>=NextWeather) UpdateWeather(W->GetTimeSeconds());
     const bool Stereo=GEngine && GEngine->XRSystem.IsValid() && GEngine->IsStereoscopic3D()
         && !FParse::Param(FCommandLine::Get(),TEXT("nohmd"));
@@ -434,7 +442,7 @@ void UTerraceMovement::Tick(float Seconds)
 #if !UE_BUILD_SHIPPING
     if (!Stereo && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("RainCityReview")) && FParse::Param(FCommandLine::Get(),TEXT("nohmd"))) { UpdateLounge(nullptr);ReviewTerrace(Camera,[this](int I){
         Effects=I==23?14:I==24?13:15;
-        RainSteps=I==22?10:20;
+        RainPermille=I==22?500:1000;
         Night=I==26;
         if(I==26)ShowPanel(false);
         ApplyVisuals();
@@ -455,7 +463,7 @@ void UTerraceMovement::Tick(float Seconds)
 #if !UE_BUILD_SHIPPING
     if (TestingPanel) TestPanel(Input);
 #endif
-    UpdateLounge(Input);
+    UpdateLounge(InPanel?nullptr:Input);
     FVector2D L=Input->GetActionValue(LeftAxis).Get<FVector2D>();
     FVector2D R=Input->GetActionValue(RightAxis).Get<FVector2D>();
     bool Click=Input->GetActionValue(RightPress).Get<bool>();
@@ -463,20 +471,26 @@ void UTerraceMovement::Tick(float Seconds)
 #if !UE_BUILD_SHIPPING
     if (TestingMix) TestMix(Input);
 #endif
-    if (!InPanel && Mix(Input,PC,L,R,Move,Click))
+    if(Stereo){
+        Move=PadReady(0,Move,LeftAim && LeftAim->IsTracked());
+        const bool Tracked=HasAim();
+        if(!Tracked || LostPad[1]) CanLand=false;
+        Click=PadReady(1,Click,Tracked);
+    }
+    const bool Mixing=!InPanel && Mix(Input,PC,L,R,Move,Click);
+    if (Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;
     }
     // Keyboard equivalents are also useful in desktop Play.
     const auto Held=[&](FKey Key){return PC->IsInputKeyDown(Key);};
-    if (!InPanel)
+    if (!InPanel && !Mixing)
     {
         if (PC->WasInputKeyJustPressed(EKeys::F)) Choose(View);
         const FKey Keys[]={EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4};
         for(int I=0;I<4;++I) if(PC->WasInputKeyJustPressed(Keys[I])) Choose(I);
-        if (PC->WasInputKeyJustPressed(EKeys::P))
-            for (int I=0;I<Pillows.Num();++I) Restore(I);
+        if (PC->WasInputKeyJustPressed(EKeys::P)) ResetPillows();
         if (PC->WasInputKeyJustPressed(EKeys::N)) {Night=!Night;ApplyVisuals();SaveMix();}
         if (!Stereo)
         {
@@ -499,7 +513,7 @@ void UTerraceMovement::Tick(float Seconds)
     {
         Click=true;R=FVector2D(int(Held(EKeys::E))-int(Held(EKeys::Q)),-int(Held(EKeys::Home)));
     }
-    if (InPanel)
+    if (InPanel || Mixing)
     {
         CanLand=false;Trail->SetVisibility(false);Pad=EPad::Idle;
         Click=false;Move=false;

@@ -110,6 +110,11 @@ void UTerraceMovement::Drop(FGrip& Hand)
     Body->SetPhysicsAngularVelocityInDegrees(Body->GetPhysicsAngularVelocityInDegrees().GetClampedToMaxSize(215.));
 }
 
+void UTerraceMovement::ResetPillows()
+{
+    for (int I=0;I<Pillows.Num();++I) Restore(I);
+}
+
 void UTerraceMovement::Restore(int32 I)
 {
     if (auto* C=Pillows[I].Get())
