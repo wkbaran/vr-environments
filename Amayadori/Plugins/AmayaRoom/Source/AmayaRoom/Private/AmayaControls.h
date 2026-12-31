@@ -46,11 +46,37 @@ private:
     struct FLight {TWeakObjectPtr<class UPointLightComponent> C; float Base;};
     TArray<FSound> Sounds;
     TArray<FLight> Lights;
+    struct FDaySource {TWeakObjectPtr<class ULightComponent> C; float Base; FLinearColor Color;};
+    TArray<FDaySource> DaySources;
+    TWeakObjectPtr<class UExponentialHeightFogComponent> Mist;
+    FLinearColor MistBase;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> Horizon;
+    static constexpr int Dusk=18*60+45;
+    int Minutes=Dusk;
+    void SetHour(int Value);
+    void ApplyDaylight();
+    void ApplySpill(float Bright);
     TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> RainMats, Lamps;
     // Master, roof, forest, eaves, lanterns. Unit steps of five percent.
     int Levels[5]={20,20,20,20,20};
     int Seat=0, Speed=1, Turn=1, Mode=0;
-    int Rain=20, LastRain=20;
+    // Per mille keeps a fine drag independent of the old five-percent save format.
+    int Rain=1000, LastRain=1000;
+    bool LightsOut=false, BlockGlide=false;
+    struct FFilm {
+        TWeakObjectPtr<UMaterialInstanceDynamic> Mat;
+        float Absorb, Drain;
+        bool bLeaf;
+        float Initial=0, Goal=0, Epoch=0;
+    };
+    TArray<FFilm> Films;
+    // Rain exposure at the last slider change, in seconds of full rainfall.
+    float LeafExposure=0.f;
+    void ToggleLights();
+    void ResetDefaults();
+#if WITH_EDITOR
+    bool Review(float Dt);
+#endif
     bool Ready=false, Stereo=false, Seated=true;
     bool Open=false, MenuHeld=false, Block=false, KeyFocus=true, Confirm=false;
     bool Trigger[2]={}, HeldClick=false, Aiming=false, CanLand=false;

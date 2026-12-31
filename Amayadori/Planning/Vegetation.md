@@ -2,6 +2,10 @@
 
 **The first pass costs $0 in new assets.** Start with the [verified inventory](Assets.md), original trunk and branch geometry and one study of a glossy shrub. The species below are design choices inspired by the [forest video](https://youtu.be/PxA1NnGunMY). They are not botanical identifications from the image.
 
+## Window evergreen
+
+Revision 11 uses the four local Shrub 04 variations in 40 sprays on a new, rooted five-stem frame. The stem base is at (102, 119, 8) cm on the 13 cm bank. The sprays start at 89–179 cm height, leaving the warm opening to the left of center visible from the daybed. The reference suggests a broadleaf bush. The precise species is unknown. See [the rain bake](Storm.md) before changing the closest crowns or ground mesh.
+
 ## What the viewer should see
 
 | Distance from glass | Planting | What to test |

@@ -41,7 +41,7 @@ def sounds():
   snd=u.load_asset(base+'Audio/A_'+src)
   assert snd and snd.get_editor_property('looping')
   c.set_sound(snd)
-  prop(c,auto_activate=True,volume_multiplier=gain,allow_spatialization=bool(outer),override_attenuation=bool(outer))
+  prop(c,auto_activate=False,volume_multiplier=gain,allow_spatialization=bool(outer),override_attenuation=bool(outer))
   if outer:
    att=c.get_editor_property('attenuation_overrides')
    prop(att,attenuate=True,spatialize=True,attenuation_shape=u.AttenuationShape.SPHERE,

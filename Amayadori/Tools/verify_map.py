@@ -8,8 +8,6 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 assert not editor.get_game_world()
 world=editor.get_editor_world() if globals().get('LIVE') else u.EditorLoadingAndSavingUtils.load_map(layout['map'])
 assert world and world.get_path_name().split('.')[0]==layout['map']
-# Python commandlets can load the mesh utilities without initializing their editor subsystem.
-mesh_checks=u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.get_default_object(u.StaticMeshEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()
 ours=[a for a in actors if a.get_actor_label().startswith('Amayadori | ')]
 a={o.get_actor_label().split(' | ')[1]:o for o in ours}
@@ -39,7 +37,7 @@ if 'Drape' in a:
    if layout['revision']>=4:
     if layout['revision']>=5:
      if layout['revision']>=6:
-      assert (len(ours),len(meshes),len(mats))==((574,62,55) if layout["revision"]>=7 else (573,61,54))
+      assert (len(ours),len(meshes),len(mats))==((615,63,55) if layout["revision"]>=11 else (574,62,55) if layout["revision"]>=7 else (573,61,54))
       def part(k):return a[k].get_component_by_class(u.StaticMeshComponent)
       for side in ('','East ','West '):
        k=side+'Canopy'
@@ -67,7 +65,7 @@ if 'Drape' in a:
        if layout['revision']>=8:
         density=.235
         assert '/Silhouettes/UV/' in ridge.static_mesh.get_path_name()
-        assert mesh_checks.get_num_uv_channels(ridge.static_mesh,0)==2
+        assert u.get_editor_subsystem(u.StaticMeshEditorSubsystem).get_num_uv_channels(ridge.static_mesh,0)==2
         quilt=a['Drape']
         center,extent=quilt.get_actor_bounds(False)
         assert center.x+extent.x < -300 and center.z+extent.z > 78
@@ -86,7 +84,7 @@ if 'Drape' in a:
       c=o.get_component_by_class(u.StaticMeshComponent)
       assert c.mobility==u.ComponentMobility.MOVABLE
       assert c.static_mesh.get_name()=='SM_ReadPillow'
-      assert mesh_checks.get_simple_collision_count(c.static_mesh)==1
+      assert u.get_editor_subsystem(u.StaticMeshEditorSubsystem).get_simple_collision_count(c.static_mesh)==1
       origin,ext=o.get_actor_bounds(False)
       assert abs(origin.z-ext.z-49.53)<.2
      for side in ('','West ','East '):
@@ -115,7 +113,7 @@ if 'Drape' in a:
     for name in ('Bark','Crown'):
      models=[a[side+name].get_component_by_class(u.StaticMeshComponent).get_editor_property('static_mesh') for side in ('','West ','East ')]
      assert all(mesh==models[0] for mesh in models)
-     assert mesh_checks.get_num_uv_channels(models[0],0)==2
+     assert u.get_editor_subsystem(u.StaticMeshEditorSubsystem).get_num_uv_channels(models[0],0)==2
     assert sum('AmayaLantern' in o.get_editor_property('tags') for o in ours)==4
     assert u.load_asset('/Game/Amayadori/Materials/M_AmayaPanel')
     assert u.load_asset('/Game/Retreat/Movement/IMC_Terrace')
@@ -131,7 +129,7 @@ if 'Drape' in a:
     c=actor.get_component_by_class(u.AudioComponent)
     sound=c.get_editor_property('sound')
     assert sound.get_path_name().startswith('/Game/Amayadori/Audio/')
-    assert sound.get_editor_property('looping') and c.get_editor_property('auto_activate')
+    assert sound.get_editor_property('looping') and c.get_editor_property('auto_activate')==(layout['revision']<11)
     assert c.get_editor_property('override_attenuation')==(name!='Distant')
    for name in ('Paper lamp','Window spill','Tea bounce'):
     assert a[name].get_component_by_class(u.PointLightComponent).get_editor_property('cast_shadows')
@@ -167,7 +165,39 @@ for name in ['M_Fern','M_Shrub']:
  m=u.load_asset('/Game/Amayadori/Materials/'+name)
  assert m.get_editor_property('blend_mode')==u.BlendMode.BLEND_MASKED
  assert m.get_editor_property('two_sided')
+if layout['revision']>=11:
+ for label in ('Cloud cover','Forest mist','Window spill','Linen bounce','Sill bounce','Wet foliage','Understory'):
+  tags=set(map(str,a[label].get_editor_property('tags')))
+  assert 'AmayaDaylight' in tags and 'AmayaLantern' not in tags,label
+ for key in ('Sky','WetRidge','WetForest','WetCanopy','WetSprays','WetBog','WetLeaves','Fern','Shrub','WetUnderwood','WetSaplings','ForestRain','PaneRain','Cascade'):
+  mat=u.load_asset('/Game/Amayadori/Materials/M_'+key)
+  assert 'ForestSky' in map(str,u.MaterialEditingLibrary.get_vector_parameter_names(mat)),key
+  if key in ('Fern','Shrub','WetUnderwood','WetSaplings','ForestRain','PaneRain','Cascade'):
+   assert 'WindowPower' in map(str,u.MaterialEditingLibrary.get_scalar_parameter_names(mat)),key
+ sub=u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
+ weighted={}
+ for actor in a.values():
+  if not isinstance(actor,u.StaticMeshActor):continue
+  component=actor.get_component_by_class(u.StaticMeshComponent)
+  sm=component.static_mesh
+  key=sm.get_name()
+  if key not in ('SM_FernA','SM_FernB','SM_FernC','SM_FernD','SM_ShrubA','SM_ShrubB','SM_ShrubC','SM_ShrubD','SM_Underwood','SM_Catchment','SM_Saplings'):continue
+  assert '/LeafWater/' in sm.get_path_name(),key
+  if key not in weighted:assert sub.get_num_uv_channels(sm,0)==4,key
+  weighted[key]=weighted.get(key,0)+1
+ assert len(weighted)==11 and sum(weighted.values())==525,weighted
+ c=part('Drizzle')
+ assert '/Throughfall/' in c.static_mesh.get_path_name()
+ assert u.get_editor_subsystem(u.StaticMeshEditorSubsystem).get_num_uv_channels(c.static_mesh,0)==3
+ for i in range(40):
+  assert part('Evergreen %02d'%i).get_material(0).get_name()=='M_Shrub'
+ for name in ['Fern','Shrub','WetCanopy','WetForest','WetBog','WetUnderwood','WetSaplings','WetSprays','WetLeaves']:
+  mat=u.load_asset('/Game/Amayadori/Materials/M_'+name)
+  assert {'FilmFrom','FilmTo','FilmAt'}<=set(map(str,u.MaterialEditingLibrary.get_scalar_parameter_names(mat))),name
+  if name in ('Fern','Shrub','WetSaplings','WetUnderwood'):
+   assert {'LeafExposure','LeafRate'}<=set(map(str,u.MaterialEditingLibrary.get_scalar_parameter_names(mat))),name
 plants=[n for n in a if n.startswith(('Shrub','Fern'))]
 assert len(plants)==227
 plants.extend(n for n in a if n.startswith(("Bank fern ","Edge fern ")))
+if layout["revision"]>=11:plants.extend("Evergreen %02d"%i for i in range(40))
 print('AMAYA READ',len(ours),'actors',len(meshes),'meshes',len(mats),'materials',len(plants),'plants',len(layout['views']),'cameras')

@@ -5,6 +5,8 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/StaticMesh.h"
@@ -35,7 +37,12 @@ bool Free(FVector2D P,double R) {
     for(auto& Z:Zones) if(Z.Contains(P,R))return false;
     return true;
 }
-FString File() {return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AmayadoriSettings.ini"));}
+FString File() {
+#if WITH_EDITOR
+    if(FParse::Param(FCommandLine::Get(),TEXT("AmayaReview")))
+        return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Weather11/Test.ini"));
+#endif
+    return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("AmayadoriSettings.ini"));}
 constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Forest"),TEXT("Runoff"),TEXT("Lanterns")};
 inline FVector2D Slide(FVector2D From,FVector2D Delta)
 {
@@ -127,9 +134,13 @@ void AAmayaPawn::Load(){
     FConfigFile Config;
     Config.Read(Amaya::File());
     auto Read=[&](const TCHAR* K,int V,int Hi){int N=V; Config.GetInt(TEXT("Room"),K,N);return FMath::Clamp(N,0,Hi);};
-    // Old saves only have Rain=0/1. The new keys use five-percent steps.
-    Rain=Read(TEXT("RainSteps"),20*Read(TEXT("Rain"),1,1),20);
-    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainSteps"),20,20));
+    const int Legacy=50*Read(TEXT("RainSteps"),20,20);
+    const int Level=Read(TEXT("RainPermille"),Legacy,1000);
+    Rain=Read(TEXT("Rain"),Level>0,1)?Level:0;
+    LastRain=Rain?Rain:Read(TEXT("LastRainPermille"),50*Read(TEXT("LastRainSteps"),Legacy/50,20),1000);
+    if(!LastRain)LastRain=1000;
+    LightsOut=Read(TEXT("LightsOut"),0,1)!=0;
+    Minutes=Read(TEXT("TimeOfDayMinutes"),Dusk,1435);
     for(int i=0;i<5;++i) Levels[i]=Read(Amaya::Items[i],20,i==4?30:20);
     Seat=0; Mode=Read(TEXT("Movement"),0,2);
     Speed=Read(TEXT("Speed"),1,2);Turn=Read(TEXT("Turn"),1,2);
@@ -138,7 +149,11 @@ void AAmayaPawn::Save(){
     FConfigFile Config;
     auto Write=[&](const TCHAR* K,int N){Config.SetString(TEXT("Room"),K,*FString::FromInt(N));};
     Write(TEXT("Rain"),Rain>0?1:0);
-    Write(TEXT("RainSteps"),Rain);Write(TEXT("LastRainSteps"),LastRain);
+    Write(TEXT("RainSteps"),Rain?FMath::Max(1,(Rain+25)/50):0);
+    Write(TEXT("LastRainSteps"),FMath::Max(1,(LastRain+25)/50));
+    Write(TEXT("RainPermille"),Rain);Write(TEXT("LastRainPermille"),LastRain);
+    Write(TEXT("LightsOut"),LightsOut);
+    Write(TEXT("TimeOfDayMinutes"),Minutes);
     for(int i=0;i<5;++i)Write(Amaya::Items[i],Levels[i]);
     Write(TEXT("Movement"),Mode);Write(TEXT("Speed"),Speed);Write(TEXT("Turn"),Turn);
     const FString Path=Amaya::File();
@@ -155,12 +170,60 @@ void AAmayaPawn::EndPlay(const EEndPlayReason::Type Reason){
 }
 void AAmayaPawn::ApplyLevels(){
     for(auto& S:Sounds)if(auto* C=S.C.Get())C->SetVolumeMultiplier(S.Base*Levels[0]*Levels[S.Index]/400.f);
-    const float Bright=Levels[4]/20.f;
+    const float Bright=LightsOut?0.f:Levels[4]/20.f;
     for(auto& L:Lights)if(auto* C=L.C.Get())C->SetIntensity(L.Base*Bright);
     for(auto& L:Lamps)if(auto* M=L.Get())M->SetScalarParameterValue(TEXT("Lanterns"),Bright);
+    ApplySpill(Bright);
+}
+void AAmayaPawn::ApplySpill(float Bright){
+    for(auto& F:Films)if(F.bLeaf)if(auto* M=F.Mat.Get())M->SetScalarParameterValue(TEXT("WindowPower"),Bright);
+    for(auto& R:RainMats)if(auto* M=R.Get())M->SetScalarParameterValue(TEXT("WindowPower"),Bright);
+}
+void AAmayaPawn::SetHour(int Value){
+    Value=FMath::Clamp(Value,0,1435);
+    if(Value==Minutes)return;
+    Minutes=Value;
+    ApplyDaylight();Changed();
+}
+void AAmayaPawn::ApplyDaylight(){
+    // Overcast art direction. The scene stays at the selected local time.
+    // Scale the authored sky fill in linear space, keeping lamp emission independent.
+    struct FKeyLight {float Hour; FLinearColor Sky; float Pitch,Yaw;};
+    static const FKeyLight Keys[]={
+        {0,   {.118f,.198f,.315f},-38,170},
+        {4.5f,{.153f,.235f,.35f},-32,194},
+        {6,   {.48f,.46f,.59f},-21,218},
+        {7.5f,{1.52f,1.17f,1.06f},-29,211},
+        {12,  {2.92f,2.07f,1.78f},-64,174},
+        {16,  {2.26f,1.61f,1.29f},-48,151},
+        {17.75f,{1.51f,.96f,.75f},-30,135},
+        {18.75f,{.36f,.46f,.61f},-28,127},
+        {20,  {.18f,.267f,.393f},-32,138},
+        {24,  {.118f,.198f,.315f},-38,170}};
+    const float Hour=Minutes/60.f;
+    int I=1;
+    while(Hour>Keys[I].Hour)++I;
+    const auto& A=Keys[I-1];const auto& B=Keys[I];
+    const float W=FMath::SmoothStep(A.Hour,B.Hour,Hour);
+    const FLinearColor Sky=FMath::Lerp(A.Sky,B.Sky,W);
+    for(const auto& Source:DaySources)if(auto* L=Source.C.Get()){
+        const FLinearColor C=Sky*Source.Color;
+        const float Peak=FMath::Max3(C.R,C.G,C.B);
+        L->SetIntensity(Source.Base*Peak);
+        L->SetLightColor(FLinearColor(C.R/Peak,C.G/Peak,C.B/Peak));
+        if(auto* Sun=Cast<UDirectionalLightComponent>(L))
+            Sun->SetWorldRotation(FRotator(FMath::Lerp(A.Pitch,B.Pitch,W),FMath::Lerp(A.Yaw,B.Yaw,W),0));
+    }
+    if(auto* Fog=Mist.Get())Fog->SetFogInscatteringColor(MistBase*Sky);
+    for(auto& F:Films)if(auto* M=F.Mat.Get())M->SetVectorParameterValue(TEXT("ForestSky"),Sky);
+    for(auto& R:RainMats)if(auto* M=R.Get())M->SetVectorParameterValue(TEXT("ForestSky"),Sky);
+    for(auto& H:Horizon)if(auto* M=H.Get())M->SetVectorParameterValue(TEXT("ForestSky"),Sky);
+}
+void AAmayaPawn::ToggleLights(){
+    LightsOut=!LightsOut;ApplyLevels();Changed();
 }
 void AAmayaPawn::SetRain(int Value){
-    const int Next=FMath::Clamp(Value,0,20);
+    const int Next=FMath::Clamp(Value,0,1000);
     if(Next==Rain)return;
     Rain=Next;
     if(Rain)LastRain=Rain;
@@ -168,7 +231,7 @@ void AAmayaPawn::SetRain(int Value){
 }
 void AAmayaPawn::ApplyRain(bool Initial){
     // Preserve the last density while drops already on the roof and glass drain.
-    const float Density=LastRain/20.f;
+    const float Density=LastRain/1000.f;
     const float Gain=Rain?FMath::Pow(Density,.72f):.00001f;
     const float Now=GetWorld()->GetTimeSeconds();
     for(auto& Ref:RainMats)if(auto* M=Ref.Get()){
@@ -176,8 +239,27 @@ void AAmayaPawn::ApplyRain(bool Initial){
         M->SetScalarParameterValue(TEXT("DryStart"),!Rain && Initial?1.f:0.f);
         M->SetScalarParameterValue(TEXT("StopAt"),Rain?-1.f:Now);
     }
+    // Integrate only at transitions. Materials advance the clock between changes.
+    if(Initial)LeafExposure=0.f;
+    else if(!Films.IsEmpty())LeafExposure+=Films[0].Goal*FMath::Max(0.f,Now-Films[0].Epoch);
+    for(auto& F:Films)if(auto* M=F.Mat.Get()){
+        // Sample the prior curve when interrupted, including consecutive drag events.
+        float Tau=F.Goal>F.Initial?F.Absorb:F.Drain;
+        F.Initial=Initial?Rain/1000.f:F.Goal+(F.Initial-F.Goal)*FMath::Exp(-(Now-F.Epoch)/Tau);
+        F.Goal=Rain/1000.f;
+        F.Epoch=Now;
+        M->SetScalarParameterValue(TEXT("FilmFrom"),F.Initial);
+        M->SetScalarParameterValue(TEXT("FilmTo"),F.Goal);
+        M->SetScalarParameterValue(TEXT("FilmAt"),Now);
+        if(F.bLeaf){
+            M->SetScalarParameterValue(TEXT("LeafExposure"),LeafExposure);
+            M->SetScalarParameterValue(TEXT("LeafRate"),Density);
+        }
+    }
     for(auto& S:Sounds)if(auto* C=S.C.Get()){
-        C->AdjustVolume(Initial?.01f:(Rain?.45f:S.Tail),Gain);
+        if(!Rain && Initial){C->Stop();continue;}
+        if(Rain && !C->IsPlaying())C->FadeIn(.45f,Gain);
+        else if(C->IsPlaying())C->AdjustVolume(Rain?.45f:S.Tail,Gain);
     }
 }
 void AAmayaPawn::InitRoom(APlayerController* PC){
@@ -185,23 +267,43 @@ void AAmayaPawn::InitRoom(APlayerController* PC){
     Load();
     PC->bAutoManageActiveCameraTarget=false;
     PC->SetViewTarget(this);
+    TMap<UMaterialInterface*,UMaterialInstanceDynamic*> Shared;
     for(TActorIterator<AActor> It(GetWorld());It;++It){
         if(It->GetClass()->GetName()==TEXT("BP_Rain_C")||It->GetClass()->GetName()==TEXT("BP_SeatViews_C")) It->DisableInput(PC);
         if(auto* C=It->FindComponentByClass<UAudioComponent>()){
             if(auto* Sound=C->GetSound()){
                 const FName N=Sound->GetFName();
                 int Index=N=="A_CanopyRain"?1:(N=="A_BasinRain"||N=="A_RainExterior"?2:3);
-                float Tail=N=="A_CanopyRain"?1.55f:N=="A_BasinRain"?3.3f:N=="A_RainExterior"?1.25f:
-                           N=="A_EaveWest"?13.f:N=="A_EaveEast"?16.f:N=="A_RunoffWest"?14.f:0.f;
-                if(Tail>0)Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
+                // The sheltered bed lingers as the last cedar drops land.
+                const float Tail=Index==1?.32f:Index==2?(N=="A_BasinRain"?3.3f:1.1f):1.5f;
+                if(Index!=3 || N=="A_EaveWest" || N=="A_EaveEast" || N=="A_RunoffWest")
+                    Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
             }
         }
         if(It->ActorHasTag(TEXT("AmayaLantern")))if(auto* L=It->FindComponentByClass<UPointLightComponent>())Lights.Add({L,L->Intensity});
+        if(It->ActorHasTag(TEXT("AmayaDaylight"))){
+            if(auto* L=It->FindComponentByClass<ULightComponent>())DaySources.Add({L,L->Intensity,L->GetLightColor()});
+            if(auto* Fog=It->FindComponentByClass<UExponentialHeightFogComponent>()){
+                Mist=Fog;MistBase=Fog->FogInscatteringLuminance;
+            }
+        }
         auto* C=It->FindComponentByClass<UStaticMeshComponent>();
         if(!C || !C->GetStaticMesh() || !C->GetMaterial(0))continue;
         const FName N=C->GetMaterial(0)->GetFName();
+        if(N=="M_Sky" || N=="M_WetRidge")if(auto* M=C->CreateDynamicMaterialInstance(0))Horizon.Add(M);
         const bool Wet=N=="M_PaneRain" || N=="M_ForestRain" || N=="M_Cascade";
-        const bool Lit=N=="M_ReadLamp" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass";
+        const bool Lit=N=="M_ReadLamp" || N=="M_ReadWashi" || N=="M_ReadShoji" || N=="M_WindowGlass" || N=="M_ReadTea" || N=="M_ReadPot";
+        const bool Ground=N=="M_WetForest" || N=="M_WetBog" || N=="M_WetLeaves";
+        const bool Near=N=="M_Fern" || N=="M_Shrub" || N=="M_WetSaplings";
+        if(Ground || Near || N=="M_WetSprays" || N=="M_WetUnderwood" || N=="M_WetCanopy"){
+            // One instance per parent, including all 482 individually placed plants.
+            auto* Parent=C->GetMaterial(0);
+            if(auto** Existing=Shared.Find(Parent))C->SetMaterial(0,*Existing);
+            else if(auto* Film=C->CreateDynamicMaterialInstance(0)){
+                Shared.Add(Parent,Film);
+                Films.Add({Film,Ground?9.f:Near?1.85f:3.f,Ground?48.f:Near?12.f:17.f,Near||N=="M_WetUnderwood"});
+            }
+        }
         if(Wet||Lit)if(auto* M=C->CreateDynamicMaterialInstance(0)){
             if(Wet) RainMats.Add(M);
             if(Lit) Lamps.Add(M);
@@ -219,9 +321,9 @@ void AAmayaPawn::InitRoom(APlayerController* PC){
     Trail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
     Trail->SetCastShadow(false);Trail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Trail->SetCanEverAffectNavigation(false);Trail->SetVisibility(false);Trail->RegisterComponent();
-    ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
-    UE_LOG(LogTemp,Display,TEXT("Amayadori ready: seat %d, rain %d%%, %d sounds, %d lights, %d shaders, %d weather"),
-        Seat,Rain*5,Sounds.Num(),Lights.Num(),Lamps.Num(),RainMats.Num());
+    ApplyDaylight();ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
+    UE_LOG(LogTemp,Display,TEXT("Amayadori ready: seat %d, rain %.1f%%, %d sounds, %d lights, %d shaders, %d weather, %d films"),
+        Seat,Rain*.1,Sounds.Num(),Lights.Num(),Lamps.Num(),RainMats.Num(),Films.Num());
 }
 void AAmayaPawn::Preview(float Seconds)
 {
@@ -394,6 +496,9 @@ void AAmayaPawn::Tick(float Dt){
         if(!Ready)InitRoom(PC);else Choose(Seat);
         Align=Stereo?6:0;
     }
+#if WITH_EDITOR
+    if(!Stereo && FParse::Param(FCommandLine::Get(),TEXT("AmayaReview")) && Review(Dt))return;
+#endif
     if(Dirty&&GetWorld()->GetTimeSeconds()>=SaveAt)Save();
     if(Confirm&&GetWorld()->GetTimeSeconds()>ConfirmUntil){Confirm=false;Redraw();}
     const bool Lost=Stereo && ((FApp::UseVRFocus()&&!FApp::HasVRFocus())||!GEngine->XRSystem->HasValidTrackingPosition());
@@ -421,7 +526,7 @@ void AAmayaPawn::Tick(float Dt){
         }
     }
 #endif
-    if(Lost){
+    if(Lost || (!Stereo && !FApp::HasFocus())){
         if(Align)Align=6;
         ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
     }
@@ -434,8 +539,11 @@ void AAmayaPawn::Tick(float Dt){
     const bool Click=Down(3);
     if(LostFocus){
         for(int i=2;i<=7;i++)if(Down(i))return;
+        if(Held(EKeys::W)||Held(EKeys::A)||Held(EKeys::S)||Held(EKeys::D)||Held(EKeys::LeftMouseButton)||Held(EKeys::M))return;
         LostFocus=HeldClick=false;return;
     }
+    if(!Down(2))BlockGlide=false;
+    else if(Open || !LeftAim->IsTracked())BlockGlide=true;
     if(PanelInput(PC,Down(6),Down(7),Down(4),Down(5))){ReleasePillows();HeldClick=Click;return;}
 #if WITH_EDITOR
     if(TestPillows())return;
@@ -446,6 +554,7 @@ void AAmayaPawn::Tick(float Dt){
         auto* Wand=G.Wand.Get();
         Grip(G,Down(4+I),Stereo&&Wand&&Wand->IsTracked(),Wand?Wand->GetComponentTransform():FTransform::Identity);
     }
+    if(Just(EKeys::N))ToggleLights();
     if(Just(EKeys::R))SetRain(Rain?0:LastRain);
     for(int i=0;i<3;i++)if(Just(i==0?EKeys::Five:i==1?EKeys::Six:EKeys::Seven))
         Slider(i+1,Levels[i+1]>5?5:20);
@@ -466,7 +575,7 @@ void AAmayaPawn::Tick(float Dt){
         if(Yaw!=0.)Place(Eyes(),Yaw);
         if(Pitch!=0.){FRotator R=Camera->GetRelativeRotation();R.Pitch=FMath::Clamp(R.Pitch+Pitch,-82.,82.);Camera->SetRelativeRotation(R);}
     }
-    if(Click&&!HeldClick){
+    if(Click&&!HeldClick&&Pointer->IsTracked()){
         using Amaya::EPad;
         EPad P=Amaya::Gesture(Axis(1));
         if(P==EPad::Aim && Mode!=1)Aiming=true;
@@ -484,5 +593,5 @@ void AAmayaPawn::Tick(float Dt){
         CancelMotion();return;
     }
     FVector2D Keys(int(Held(EKeys::D))-int(Held(EKeys::A)),int(Held(EKeys::W))-int(Held(EKeys::S)));
-    if(!Click)Glide(Keys.IsNearlyZero()?(Down(2)?Axis(0):FVector2D::ZeroVector):Keys,Dt);
+    if(!Click)Glide(Keys.IsNearlyZero()?(Down(2)&&!BlockGlide?Axis(0):FVector2D::ZeroVector):Keys,Dt);
 }

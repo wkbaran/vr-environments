@@ -47,6 +47,22 @@ def material(key):
   fixed(rough,'ROUGHNESS')
   fixed(spec,'SPECULAR')
  def color(rgb):return node(m,'Constant3Vector',-850,-350,constant=u.LinearColor(*rgb,1))
+ def reflection_ray(direction,params,mip):
+  # Project into the actual enclosure. The garden is effectively at infinity.
+  ray=h(m,direction+"""
+   float3 bounds=lerp(float3(-460,-280,0),float3(0,280,265),step(0.,R));
+   float3 dist=(bounds-P)/(R+1.e-6);
+   float3 hit=P+max(0.,min(dist.x,min(dist.y,dist.z)))*R;
+   float garden=smoothstep(-2.,-.02,hit.x)*smoothstep(64.,68.,hit.z)*(1.-smoothstep(225.,229.,hit.z))
+             *smoothstep(-230.,-226.,hit.y)*(1.-smoothstep(161.,165.,hit.y));
+   return normalize(lerp(normalize(hit-float3(-167.4,-50.53,51.55)),R,garden));
+  """,params,3,-412)
+  path=base+'Textures/T_TeaRoom'
+  if not E.does_asset_exist(path):return color((.02,.024,.027))
+  env=node(m,'TextureSample',-990,-412,texture=u.load_asset(path),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR,mip_value_mode=u.TextureMipValueMode.TMVM_MIP_LEVEL)
+  plug(ray,env,'UVs')
+  plug(node(m,'Constant',-1350,-210,r=mip),env,'MipLevel')
+  return env
  if key in scene['dyes']:
   prop(uv,u_tiling=3.3333,v_tiling=3.3333)
   alb=sample('leather_white_diff_4k',uv)
@@ -109,9 +125,32 @@ def material(key):
   prop(uv,u_tiling=1.2,v_tiling=1.2)
   lit(h(m,'return Moss*float3(.39,.49,.27);',dict(Moss=sample('mossy_rock_diff_4k',uv))),.54,.14)
  elif key=='Pot':
-  prop(uv,u_tiling=12.,v_tiling=12.)
-  c=sample('mossy_rock_diff_4k',uv)
-  lit(h(m,'return lerp(float3(.228,.328,.261),float3(.394,.475,.329),saturate(2.5*A.r));',dict(A=c)),.235,.48)
+  P=node(m,'WorldPosition',-1910,200)
+  V=node(m,'CameraVectorWS',-1910,470)
+  N=node(m,'PixelNormalWS',-1910,710)
+  grain=h(m,"""
+   float3 q=P*4.13;
+   float d=length(fwidth(q));
+   float3 cell=floor(q);
+   float3 j=frac(cell*float3(.103,.124,.151));
+   j+=dot(j,j.yzx+26.7);
+   j=frac((j.xxy+j.yzz)*j.zyx);
+   float pore=length(frac(q)-.5-(j-.5)*.5);
+   float speck=smoothstep(.68,.96,j.x)*(1.-smoothstep(.14,.29+.16*d,pore));
+   float rings=sin(35.*P.z+.16*sin(4.*P.y));
+   return (speck-.048*rings)*(1.-smoothstep(.25,1.55,d));
+  """,dict(P=P),1,-260)
+  send(h(m,'return float3(.267,.39,.365)*(1.-.61*S+.04*sin(P.z*3.));',dict(P=P,S=grain)),'BASE_COLOR')
+  send(h(m,'return clamp(.37+.13*S,.29,.50);',dict(S=grain),1,255),'ROUGHNESS')
+  fixed(.39,'SPECULAR')
+  env=reflection_ray('float3 R=reflect(-V,N);',dict(P=P,V=V,N=N),3.07)
+  level=node(m,'ScalarParameter',-900,590,parameter_name='Lanterns',default_value=1.)
+  send(h(m,"""
+   float rim=pow(1.-saturate(abs(dot(N,V))),4.);
+   float3 r=reflect(-V,N);
+   float warm=pow(saturate(dot(r,normalize(float3(-80.,-197.,104.)-P))),38.);
+   return min(Env.rgb,1.5)*(.066+.19*rim)*lerp(.42,1.,Power)+Power*warm*float3(.087,.045,.019);
+  """,dict(V=V,N=N,P=P,Env=env,Power=level),3,590),'EMISSIVE_COLOR')
  elif key=='Tea':
   # The liquid is one open surface per cup, 14 mm below its lip. Separate
   # the view through the tea from the specular return on that surface.
@@ -130,15 +169,8 @@ def material(key):
    float facing=saturate(dot(V,N));
    float f=.022+.978*pow(1.-facing,5.);
   """
-  ray=h(m,common+'return R;',params,3,-412)
-  ray.set_editor_property('material_expression_editor_x',-1500)
-  path=base+'Textures/T_TeaRoom'
-  if E.does_asset_exist(path):
-   reflection=node(m,'TextureSample',-990,-412,texture=u.load_asset(path),sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
-   plug(ray,reflection,'UVs')
-  else:
-   # Initial room construction precedes the final table capture.
-   reflection=color((.02,.024,.027))
+  reflection=reflection_ray(common,params,.95)
+  level=node(m,'ScalarParameter',-900,590,parameter_name='Lanterns',default_value=1.)
   # Refract into liquid (IOR 1.33). Compute distance to the inside
   # porcelain and the base, including where a ray exits near the rim.
   common+="""
@@ -160,7 +192,9 @@ def material(key):
   """,dict(**params,EyeDepth=node(m,'PixelDepth',-1480,735)),2,704),'REFRACTION')
   send(h(m,common+"""
    float3 brew=lerp(float3(.117,.142,.016),float3(.042,.067,.002),absorb);
-   float3 room=min(Env*8.2,1.36);
+   float3 room=min(Env*6.8,1.36)*lerp(.43,1.,Power);
+   float lantern=pow(saturate(dot(R,normalize(float3(-80.,-197.,104.)-P))),112.);
+   room+=Power*lantern*float3(1.35,.64,.24);
    float3 hit=P+R*max(0.,(2.-P.x)/max(.01,R.x));
    float2 w=abs(hit.yz-float2(-32.5,146.))-float2(197.5,82.);
    float window=(1.-smoothstep(-3.,3.,max(w.x,w.y)))*step(0.,R.x);
@@ -203,7 +237,7 @@ def material(key):
    glints+=crest*(.018+.37*shine)*float3(1.,.98,.81);
    float3 result=brew*film*(1.-spec)+reflected*spec+glints;
    return result/max(.01,alpha);
-  """,dict(**params,Env=reflection)),'EMISSIVE_COLOR')
+  """,dict(**params,Env=reflection,Power=level)),'EMISSIVE_COLOR')
  elif key=='Pages':
   prop(uv,u_tiling=4.,v_tiling=4.)
   c=sample('T_Twill_C',uv)

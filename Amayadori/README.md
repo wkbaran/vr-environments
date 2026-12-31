@@ -1,6 +1,6 @@
 # Amayadori
 
-[![The tea table and lanterns beside a rainy cedar forest](../docs/images/Amayadori.png)](../docs/images/Amayadori.png)
+[![The tea table and lanterns overlooking a rainy cedar forest at dusk](../docs/images/Amayadori.png)](../docs/images/Amayadori.png)
 
 Inspired by [Cozy Bedroom Ambience for Night time Relaxation by Aura Flow Ambience](https://www.youtube.com/watch?v=PxA1NnGunMY). The daybed faces the forest, with a second seat built into the window and a tea service between them.
 
@@ -18,9 +18,13 @@ With the settings panel closed, reach to a pillow and hold that hand’s Vive tr
 
 Press **M** or either controller's menu button during Play. Point and squeeze to select a row or drag a slider. On desktop, click and drag, or use Tab / up / down to focus a row and left / right or Enter to change it. Use M or the upper-right close button to resume. Exit requires a second selection within five seconds.
 
-**Rain intensity** adjusts the number of forest streaks, drops on glass and roof drips from 0% to 100%. The original storm is 100%. Each step changes the weather by five percentage points. The sound mix follows the storm while the individual volume controls keep their settings. At zero, watch the last drops drain. **R** switches between dry and the last nonzero intensity with the menu closed.
+**Rain** pauses the storm. Drag **Rain intensity** continuously or use five percentage point steps on the keyboard. Zero stops new rain. A positive adjustment resumes it. Press **R** with the menu closed to restore the last wet level. Watch the gaps between cedar crowns from the window seat. Heavy drops keep falling from wet branches for a few seconds after the faster streaks stop.
 
-Each launch starts at the center of the main daybed. Seat changes last for the current session. Rain, movement, speed, snap angle, master volume, roof, ground and forest, eaves and runoff, and lantern brightness save locally in `Saved/AmayadoriSettings.ini`. Sliders step by 5%. Lanterns can reach 150%. Rain can stop while the last drips finish. Loading a dry room skips that tail. Recenter returns to the selected seat. Reset defaults restores rain, full levels, daybed, both movement modes, normal speed and 30 degree turns.
+**Master volume** scales the mix. **Roof rain** controls overhead impacts. **Exterior rain** controls nearby forest rain and the distant bed. **Eaves & runoff** controls the left and right drips and low splashes. Muting these layers leaves the weather visible. **Room lighting** ranges from 0% to 150%. **Lights out** or **N** temporarily switches off the lamps. Use Lights on or N to restore the previous level. Moving the lighting slider also restores the lamps.
+
+**Time of day** under Lighting sets the forest from 00:00 to 23:55. Drag in five-minute steps or use the left and right arrows for 15-minute steps. The scene holds the selected time until you change it. The default is dusk at 18:45. From the window seat, use **N** to compare the warm reflections on nearby wet leaves and glass while the distant trees stay cool.
+
+Each launch starts on the daybed. Rain, mix, lighting, time of day, lights-out state, movement, speed and snap turn save locally to each build's own `Saved/AmayadoriSettings.ini`. Older preferences load automatically. **Reset pillows** leaves settings alone. **Reset defaults** restores full rain, original mix and lamps, 18:45, the daybed, both movement modes, normal speed and 30 degree turns.
 
 For glide, click and hold the left pad or stick and steer. Click right in the center to cycle seats, down for home, or to either side to turn. Hold a forward right click and release on a valid floor marker to teleport. The first glide from a seat steps into the adjacent aisle. Movement is suspended in the menu.
 
@@ -36,22 +40,54 @@ For glide, click and hold the left pad or stick and steer. Click right in the ce
 | 3 | Pillow |
 | 4 | Tea bench |
 | R | Pause rain or resume the previous intensity. |
+| N | Toggle lights out and restore the chosen level |
 | 5 | Toggle roof sound between full and quarter volume |
 | 6 | Toggle ground and distant forest between full and quarter volume |
 | 7 | Toggle eaves and splashes between full and quarter volume |
 
 ## Current handoff
 
+### Forest lighting, canopy rain and room controls
+
+The saved map has 615 named actors, 63 mesh names, 55 materials and eight cameras. The 482 original plant placements remain. Forty additional Shrub 04 sprigs share five branching stems outside the right side of the window. See [storm timing, asset generation and checks](Planning/Storm.md). Rain City 2 and Tideglass2 informed the air field, Verdant the material response. All runtime assets remain local.
+
+After rebuilding native code with the editor closed, run `Tools/Review.ps1` and then `Tools/Review.ps1 -Motion` for the isolated desktop tests. Use `Tools/Review.ps1 -Hours` for 16 lighting comparisons. See `Saved/Weather11` for the frames, logs and test INI. Use `Tools/Package.ps1 -Phase build` followed by `-Phase stage` on this machine with a fresh matching `-ReleaseName` for both phases.
+
+#### Desktop verification, December 31
+
+UE 5.9 CL 61469031, forward DX12, 4× MSAA, RTX 3090. Offscreen editor game runs used the actual L_Amayadori at 1600 × 900. The saved map SHA-256 is `8DC65E11536DFC2C303573F9710CFA86E1DBF5CB7AB155DE566552DBA18EDC0E`.
+
+From the window, watch the light green tip above the central fern. A bead grows as the blade cups, then falls as the tip lifts. Above 70% rain, irregular strikes press the outside of the leaf more often and harder. The earlier and updated 100% captures are under `Saved/RainBeats/shed` and `Saved/RainBeats/Downpour/Garden`. The corresponding 30% captures are in `softRain` and `gentle`. At 1440 × 810 and 30 fps over five seconds, one central leaf patch travelled about 54 px vertically in the previous downpour and 124 px in this pass, summing the absolute frame changes. The stem base stayed fixed within the 2 px tracking resolution. At 30% the same patch followed the previous motion. Use `Tools/Review.ps1 -GardenRain 100` to repeat the view.
+
+| Daybed startup | GPU samples | Median | 95th percentile |
+| --- | ---: | ---: | ---: |
+| 18:45, full rain, 70% room lighting | 240 | 6.491 ms | 7.974 ms |
+| 06:10, dry, lights out | 240 | 6.037 ms | 7.493 ms |
+
+The lighting differs, so these timings do not isolate rain cost. The wet and dry runs passed 56 assertions covering the daylight curve, lamp independence, restoring 06:10 after restart, leaf accumulation, continuous slider changes, pausing the leaf clock, bindings, old settings, 63.7% intensity round trip, solos, muted mix, lamp restoration, restart at zero, channel retention at 25/0/75, restore at 60% and defaults. The original editor INI was unchanged. Visual checks included the daybed, window and garden. The earlier 225-frame recording with a stop at frame 120 predates the leaf response. The offline layout test covered eight views and twelve walking segments.
+
+Pending hardware checks include both controllers, focus loss during a drag, the window glass in each eye, headset audio and device reconnection, sustained comfort and full SteamVR resolution with 4× MSAA. The desktop checks exercised the component gains and playback states. They do not demonstrate what a listener hears in the headset.
+
+#### Windows release, December 31
+
+Win64 Shipping was built and staged with `Tools/Package.ps1` using release name ForestHours. The cook completed with zero errors and three file-cache deprecation warnings. UnrealPak listed 2,272 IoStore entries. Both SM5 and SM6 archives were retained. The manifest check covered the startup map, Throughfall rain, all eleven weighted LeafWater meshes, weather and tea materials, six local audio assets, menu, controller and input assets. All 30 installed files matched the staged archive by SHA-256.
+
+Both the local and personal desktop shortcuts and the dashboard resolve to `D:/Projects/VR Environments/Amayadori VR/Windows/Amayadori.exe` with `-vr -dx12`. The previous downpour build is in `Amayadori VR/Windows-20261231-before-hours` (1,097,775,984 bytes). The pre-lighting backup is in `Saved/ForestHours/backup`. The leaf shedding build is in `Amayadori VR/Windows-20261231-before-downpour` (1,097,737,060 bytes). The previous impact build is in `Amayadori VR/Windows-20261231-before-shedding` (1,097,237,353 bytes). The previous canopy build is preserved in `Amayadori VR/Windows-20261231-before-hits` (1,095,865,799 bytes). The December 24 rollback is `Amayadori VR/Windows-20261224-before-forest` (1,089,253,253 bytes). The pre-downpour backup is in `Saved/RainBeats/Downpour/backup`. The leaf water source backup is in `Saved/RainBeats/Loading/backup`. The earlier foliage pass backup is in `Saved/RainBeats/backup` and the earlier backup is in `Saved/Weather11/backup`. Archive, logs, container lists and hashes are under `D:/workspace/Amayadori-ForestHours`.
+
+The archive and installed inner Shipping executable each stayed active through a 20 s offscreen DX12 smoke test with isolated user data, sound and HMD disabled. The harness stopped its own test processes. This does not verify rendered frames, interactive settings, normal exit or stereo startup in Shipping. No synced desktop files were modified.
+
+### Earlier layout and inspection notes
+
 - The usable daybed is 76 by 24 inches, 19.5 inches above the floor. The low back and pillows are separate from the seating area. Home faces the opening from the cushion center. The eight camera actors have the prefix `Amayadori | View`. The room overview is at (-406, 162, 179) cm with pitch -16 and yaw -31 degrees.
-- The current editor map has 574 actors, including 482 fern and shrub placements and eight cameras. It uses 62 meshes and 55 materials. The project retains the original layout assets for rebuilding. All runtime packages stay in Amayadori.
-- The window faces an irregular stand of trunks with root flares, paired stems and thinner saplings. A rising bank carries 157 groups of understory plants out to 21 m and 17,930 folded fallen leaves. There are 3,400 animated exterior rain streaks. The original 227 foreground plants remain in place.
+- The revision 10 editor map had 574 actors, including 482 fern and shrub placements and eight cameras. It uses 62 meshes and 55 materials. The project retains the original layout assets for rebuilding. All runtime packages stay in Amayadori.
+- The window faces an irregular stand of trunks with root flares, paired stems and thinner saplings. A rising bank carries 157 groups of understory plants out to 21 m and 17,930 folded fallen leaves. Revision 10 used 3,400 exterior streaks. The original 227 foreground plants remain in place.
 - The folded quilt hangs over the backrest, leaving the seat clear. Blender checks both layers for overlap with each other and the upholstery. The flax, wool and timber materials use color, normal and roughness maps. Keep fabric colors in sRGB BC7. The automatic importer previously misclassified the flax color as a normal map.
 - The windowsill extends 78 cm into the room. The 253 by 61 cm cushion has a 49.53 cm seat height. The 124 by 58 cm coffee table is 44.45 cm high. Its right edge matches the daybed cushion at Y 36.52 cm. Both aisles are 52.5 cm wide before allowing for the 24 cm player radius. Eight views and twelve walking segments pass the offline checks.
 - Compare `Review/Views-5p76vcla` with `Review/Views-6jn1vpot` and see the local `Review/Amayadori-Window-Seat.html` gallery. Preserve the editor camera and restore background throttling after capturing.
 - The [storm and lighting pass](Planning/Storm.md) adds glazed openings, runoff and impacts, six rain loops and shadowed window, tea and reading lights. The local Play recording is in `Review/Amayadori-Rain.mp4`. Compare `Review/Views-uthrhph3` and `Review/Views-6s8ir4cw` for the room and table.
 - The AmayaRoom runtime plugin owns the camera, controls and floor boundaries. Legacy camera and rain Blueprints stay in the level for rollback with their input disabled during native Play. The saved room preview is in `Review/Views-vd2fj5_g`. Check the masked foliage, rain, weave and shadows in stereo and profile the bank and shrub LODs in motion before treating this as a VR build.
 
-### Verified in desktop Play
+### Earlier desktop Play checks
 
 Changing all ten settings and ending Play restored the selected window seat, 85% lanterns, dry glass, movement, speed, turn and individual mixer gains on the next Play. Both simulated Vive menu buttons toggled the panel. Reset, the desktop daybed exit, recenter and confirmed Exit were checked. The editor was returned to the room overview with defaults restored. Check real trigger pointing, tracked height, both eyes and frame delivery in VR Preview.
 

@@ -9,13 +9,13 @@ def bake():
  editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
  assert not editor.get_game_world() and editor.get_editor_world().get_path_name().split('.')[0]=='/Game/Amayadori/Maps/L_Amayadori'
  center=a['Reading Tea'].get_actor_bounds(False)[0]
- rt=prop(u.TextureRenderTargetCube(),size_x=256,hdr=True)
+ rt=prop(u.TextureRenderTargetCube(),size_x=512,hdr=True)
  actor=A.spawn_actor_from_class(u.SceneCaptureCube,center+u.Vector(0,0,2.4),transient=True)
  try:
   c=actor.get_component_by_class(u.SceneCaptureComponentCube)
   prop(c,capture_every_frame=False,capture_on_movement=False,capture_source=u.SceneCaptureSource.SCS_SCENE_COLOR_HDR,texture_target=rt)
   # Keep the reflection independent of transient rain, loose pillows and switchable bulbs.
-  for key in ('Reading Tea','Window glass','PaneRain','Drizzle','Cascade','Reading Lamp','Reading Washi','Reading Shoji'):
+  for key in ('Reading Tea','Ceramic','Reading Metal','Reading Seal','Glow','Window glass','PaneRain','Drizzle','Cascade','Reading Lamp','Reading Washi','Reading Shoji'):
    if key in a:c.hide_actor_components(a[key])
   for o in a.values():
    if 'LoosePillow' in o.get_editor_property('tags'):c.hide_actor_components(o)
@@ -31,4 +31,8 @@ def bake():
   A.destroy_actor(actor)
 if __name__ in ('__main__','<run_path>'):
  bake()
- runpy.run_path(str(root/'Tools/reading_materials.py'),run_name='tea')['material']('Tea')
+ material=runpy.run_path(str(root/'Tools/reading_materials.py'),run_name='tea')['material']
+ material('Tea')
+ material('Pot')
+ g['bake']()
+ runpy.run_path(str(root/'Tools/verify_map.py'),init_globals={'LIVE':True})

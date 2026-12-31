@@ -42,7 +42,7 @@ def pane():
  float x0=lane*10.+1.3+nonce*7.4;
  float path=x0+.31*sin(.31*q.y+lane)+.12*sin(.87*q.y+seed*19.);
  float dx=q.x-path;
- float start=32.+nonce*70.;
+ float start=41.+nonce*76.;
  float fall=saturate((t-.21)*1.55);
  float head=start+(202.-start)*(.46*fall+.54*fall*fall)+.63*sin(fall*31.+seed)*fall;
  float behind=head-q.y;
@@ -50,7 +50,7 @@ def pane():
  float pathMask=1.-smoothstep(.10,.46+px,abs(dx));
  // Thin stable lanes and cells. Keep full-sized drops and uninterrupted time.
  float laneWet=saturate(1.+(RainDensity-frac(lane*.75487766+.39))*20.);
- float wet=(1.-smoothstep(12.,31.,age))*laneWet;
+ float wet=(1.-smoothstep(12.,31.,age))*laneWet*saturate(RainDensity*50.);
  float rivulet=trail*(1.-smoothstep(.035,.094+px,abs(dx)))*wet;
  float shade=0., alpha=0.;
  for(int i=0;i<3;i++){
@@ -79,25 +79,31 @@ def pane():
   float2 n=v/max(radius,.01);
   float glint=exp(-dot(n+float2(.32,.43),n+float2(.32,.43))*14.);
   float rim=exp(-pow(abs(length(n)-.74)*4.,2.))*smoothstep(-.23,.61,n.y);
-  float a=coverage*vis;
+  float a=coverage*vis*smoothstep(.32,.96,radius/px);
+  // Preserve the view through each drop and collect light at a single rim.
+  float meniscus=smoothstep(.19,.84,length(n));
   shade+=a*(.004+.85*glint+.28*rim);
-  alpha+=a*.79;
+  alpha+=a*(.095+.47*meniscus+.29*glint);
  }
  float ledge=smoothstep(185.,192.,q.y)*(1.-smoothstep(12.,31.,age))*RainDensity;
  float3 sheen=float3(.49,.73,.89);
- float lamp=exp(-.033*abs(q.x-27.5)-.026*abs(q.y-160.));
- float3 color=lerp(sheen,float3(1.16,.54,.145),lamp);
- float haze=.009+.024*ledge;
+ // forest_hours adds the lamp term from the live room level after this layer.
+ float3 color=sheen;
+ float haze=.023*ledge;
  float strength=saturate(alpha+.26*rivulet+haze);
  return float4(color*((shade+.065*rivulet+haze*.067)/max(.001,strength)),strength);
  """,p)
  finish(m)
 def shower():
  m,p=surface('M_ForestRain')
- eq='float seed=frac(Tex.x*43.17); float z=frac(Tex.x-Clock*(.77+seed*.54)); '
- send(h(m,eq+'return float3(0.,(z-Tex.x)*7.,(z-Tex.x)*550.);',dict(Tex=p['Tex'],Clock=p['Clock'])),'WORLD_POSITION_OFFSET')
- send(h(m,elapsed+eq+"""float keep=saturate(1.+(RainDensity-frac(Tex.x*17.71))*20.); return keep*(.19+seed*.16)*(.83+.17*sin(Clock*.46+seed))*saturate(1.-abs(Tex.y*2.-1.))*smoothstep(.04,.18,z)*(1.-smoothstep(.77,.97,z))*(1.-smoothstep(.01,.22+seed*.51,age));""",p,1,275),'OPACITY')
- send(node(m,'Constant3Vector',-240,570,constant=u.LinearColor(.26,.44,.56,1)),'EMISSIVE_COLOR')
+ air=runpy.run_path(str(root/'Tools/forest_air.py'))
+ geom=dict(Tex=p['Tex'],Clock=p['Clock'],
+           P=node(m,'WorldPosition',-1650,-340,world_position_shader_offset=u.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS),
+           Seeds=node(m,'TextureCoordinate',-1650,-530,coordinate_index=1),
+           Path=node(m,'TextureCoordinate',-1650,-710,coordinate_index=2))
+ send(h(m,air['FALL'],geom),'WORLD_POSITION_OFFSET')
+ send(h(m,elapsed+air['LIGHT'],dict(p,Seeds=geom['Seeds'],Path=geom['Path'],P=node(m,'WorldPosition',-1670,-90)),1,280),'OPACITY')
+ send(node(m,'Constant3Vector',-240,570,constant=u.LinearColor(.32,.51,.63,1)),'EMISSIVE_COLOR')
  finish(m)
 def cascade():
  m,p=surface('M_Cascade')
@@ -114,18 +120,21 @@ def cascade():
  float cycle=floor(beat);
  float jitter=frac(sin(cycle*7.81+i*17.7)*716.);
  float t=frac(beat)*period-.33*jitter;
- float limit=1.+15.*frac(i*.34373);
- float enabled=(age-t<limit && jitter>.12)?1.:0.;
+ float limit=0.;
+ float enabled=((StopAt<0. || age<=t+limit) && jitter>.12)?1.:0.;
  float dt=t-duration;
  float angle=k*2.4+i*1.73;
+ float wind=.5+.5*sin(1.43*(Clock-t-.00105*(i*8.2-316.)));
+ float2 drift=float2(-1.6,4.8)*wind*float(fmod(i,7.)!=3.);
+ float u=saturate(t/duration);
  """
  send(h(m,eq+"""
- if(k<.5)return float3(0.,0.,max(0.,height-490.*max(t,0.)*max(t,0.))+xy.y*(1.12-1.84*saturate(t/duration)));
+ if(k<.5)return float3(drift*u*u,max(0.,height-490.*max(t,0.)*max(t,0.))+xy.y*(1.12-1.84*saturate(t/duration)));
  if(k<4.5){
   float s=clamp(dt,0.,.24);
-  return float3(cos(angle)*48.*s,sin(angle)*48.*s,max(0.,s*(64.+k*12.-490.*s)));
+  return float3(drift+float2(cos(angle),sin(angle))*48.*s,max(0.,s*(64.+k*12.-490.*s)));
  }
- return float3(0.,0.,0.);
+ return float3(drift,0.);
  """,p,3,40),'WORLD_POSITION_OFFSET')
  send(h(m,eq+"""
  float d=length(xy);
