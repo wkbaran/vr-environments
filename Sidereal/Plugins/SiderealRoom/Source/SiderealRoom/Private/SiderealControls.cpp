@@ -1,4 +1,5 @@
 #include "SiderealControls.h"
+#include "Misc/FileHelper.h"
 #include "Engine/Texture2D.h"
 #include "UnrealClient.h"
 #include "Components/StaticMeshComponent.h"
@@ -168,10 +169,11 @@ void ASiderealPawn::ApplyLevels(){
     }
     UpdateLight();
 }
-void ASiderealPawn::Dimmer(int I,int Value){
-    int& V=I==0?Sky:Cabin;
+void ASiderealPawn::Dimmer(bool IsSky,int Value){
+    int& V=IsSky?Sky:Cabin;
     int Next=FMath::Clamp(Value,0,1000);
-    if(V==Next)return;
+    if(V==Next && (IsSky || !Night))return;
+    if(!IsSky)Night=false;
     V=Next;
     UpdateLight();Changed();
 }
@@ -455,6 +457,12 @@ void ASiderealPawn::Choose(int I){
     Place(Anchor,S.Yaw-Camera->GetComponentRotation().Yaw);
     if(Stereo)Align=6;
 }
+bool ASiderealPawn::AllowGlide(bool Down,bool Tracked){
+    // A held pad must return to neutral after tracking loss.
+    if(!Down)GlideBlocked=false;
+    else if(!Tracked)GlideBlocked=true;
+    return Down && Tracked && !GlideBlocked;
+}
 void ASiderealPawn::Glide(FVector2D Axis,float Dt){
     if(Seat==Port || Axis.ContainsNaN() || Axis.Size()<=.26 || Dt<=0 || Dt>.15f)return;
     if(Seated){
@@ -497,7 +505,10 @@ void ASiderealPawn::Tick(float Dt){
     if(!Stereo && FParse::Param(FCommandLine::Get(),TEXT("SiderealReview")) && FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))){
         static int32 Frame=0;
         ++Frame;
-        if(Frame==1){Destination=0;SetSky(0);Passage=0;Transit=2;Night=false;Fade=0;Cabin=Sky=800;ApplyLevels();}
+        if(Frame==1){
+            const FString Start=FString::Printf(TEXT("Site=%d Travel=%d Night=%d Sky=%d Cabin=%d Master=%d Speed=%d Turn=%d"),Destination,Transit,int(Night),Sky,Cabin,Levels[0],Speed,Turn);
+            FFileHelper::SaveStringToFile(Start,*(FPaths::ProjectSavedDir()/TEXT("ReviewStart.txt")));
+            Destination=0;SetSky(0);Passage=0;Transit=2;Night=false;Fade=0;Cabin=Sky=800;ApplyLevels();}
 #if WITH_EDITOR
         // Render the actual port view at 24 samples per second, independent of disk speed.
         if(FParse::Param(FCommandLine::Get(),TEXT("SiderealMotionStudy"))){
@@ -522,6 +533,9 @@ void ASiderealPawn::Tick(float Dt){
         if(Frame==140){Choose(0);ShowPanel(true);}
         if(Frame==157){ShowPanel(false);Camera->SetRelativeRotation(FRotator(-38,39,0));}
         if(Frame==174){
+            const bool ControlsOK=ReviewControls();
+            FFileHelper::SaveStringToFile(ControlsOK?TEXT("PASS"):TEXT("FAIL"),*(FPaths::ProjectSavedDir()/TEXT("ReviewControls.txt")));
+            UE_LOG(LogTemp,Display,TEXT("Sidereal controls test %s"),ControlsOK?TEXT("PASS"):TEXT("FAIL"));
             Choose(0);
             bool GoodPose=true;
             for(const FVector& Head:{FVector(167,-63,122),FVector(-108,213,0),FVector(0,0,163)}){
@@ -641,7 +655,7 @@ void ASiderealPawn::Tick(float Dt){
 #endif
     if(Lost){
         if(Align)Align=6;
-        ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
+        GlideBlocked=true;ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
     }
     if(Stereo)AlignStart();
     auto* Input=Cast<UEnhancedPlayerInput>(PC->PlayerInput);
@@ -664,7 +678,7 @@ void ASiderealPawn::Tick(float Dt){
         auto* Wand=G.Wand.Get();
         Grip(G,Down(4+I),Stereo&&Wand&&Wand->IsTracked(),Wand?Wand->GetComponentTransform():FTransform::Identity);
     }
-    if(Just(EKeys::N))Activate(4);
+    if(Just(EKeys::N))Activate(NightButton);
     if(Just(EKeys::B))Activate(DestinationButton+(Destination+1)%4);
     for(int i=0;i<4;i++)if(Just(i==0?EKeys::Six:i==1?EKeys::Seven:i==2?EKeys::Eight:EKeys::Nine))
         Slider(i+1,Levels[i+1]?0:Defaults[i+1]);
@@ -686,7 +700,8 @@ void ASiderealPawn::Tick(float Dt){
         if(Yaw!=0.)Place(Eyes(),Yaw);
         if(Pitch!=0.){FRotator R=Camera->GetRelativeRotation();R.Pitch=FMath::Clamp(R.Pitch+Pitch,-82.,82.);Camera->SetRelativeRotation(R);}
     }
-    if(Click&&!HeldClick){
+    const bool GlideReady=Stereo&&AllowGlide(Down(2),LeftAim->IsTracked());
+    if(Click&&!HeldClick&&Pointer->IsTracked()){
         using Sidereal::EPad;
         EPad P=Sidereal::Gesture(Axis(1));
         if(P==EPad::Aim && Seat!=Port)Aiming=true;
@@ -707,7 +722,7 @@ void ASiderealPawn::Tick(float Dt){
     if(!Click){
         // A deliberate pad click owns VR travel. Touch, keyboard and lost tracking cannot move the headset.
         if(Stereo){
-            if(Down(2) && LeftAim->IsTracked())Glide(Axis(0),Dt);
+            if(GlideReady)Glide(Axis(0),Dt);
         }else Glide(Keys,Dt);
     }
 }

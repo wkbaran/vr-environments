@@ -21,7 +21,7 @@ class ASiderealPawn : public APawn
 {
     GENERATED_BODY()
 public:
-    static constexpr int32 Port=4, ViewCount=5, DestinationButton=15;
+    static constexpr int32 Port=4, ViewCount=5, DestinationButton=16, NightButton=5;
     ASiderealPawn();
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -77,7 +77,9 @@ private:
     FVector2D Cursor={-1,-1}, Anchor={0,0}, Landing={0,0};
     FVector StableOrigin=FVector::ZeroVector,StableDirection=FVector::ForwardVector;
     double SaveAt=0, ConfirmUntil=0;
-    bool Dirty=false, LostFocus=false;
+    bool Dirty=false, LostFocus=false, GlideBlocked=false;
+    bool AllowGlide(bool Down,bool Tracked);
+    bool ReviewControls();
     struct FGrip
     {
         TWeakObjectPtr<UMotionControllerComponent> Wand;
@@ -106,7 +108,7 @@ private:
     void Save();
     void Changed();
     void ApplyLevels();
-    void Dimmer(int I,int Value);
+    void Dimmer(bool IsSky,int Value);
     void ShowPanel(bool Show);
     void Redraw();
     void Activate(int I,int Step=1);

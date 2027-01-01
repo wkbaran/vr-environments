@@ -24,3 +24,10 @@ The room, cushions, tea service, instrument graphics and procedural motion were 
 ## Ship audio
 
 Tools/ship_audio.py synthesizes ten original PCM sources. The room mixes four independently adjustable layers of hull noise, propulsion, circulating air and intermittent mechanical sounds. All sound comes from the ship. No samples from the references, voices or music are used.
+
+## Celadon service, R8
+
+The spout reaches 15 mm less and pours from 6 mm lower than the previous profile. A broader root tapers into a rolled lip with a recessed bore. The lid and knob have a satin copper finish with fine circular brushing. A radial mask keeps the spout in speckled teal porcelain. The glaze and tea share a single 512 px per face HDR capture from this edition of the cabin. The moving sky and loose pillows are excluded. No new third-party assets were used.
+
+The imported mesh is ready to use. To regenerate it, run Blender 5.3 in background mode with factory settings and pass Tools/export_tea.py to --python. Reimport Art/Exchange/SM_CeladonR4.fbx into SM_CeladonR4, preserving the five slots in order (Seal, Pot, Tea, Tray, Inlay). Back up the reflection and R4 materials before changing them. With the editor closed, run Tools/Author.ps1 with -Step tea_capture, then -Step tea_finish. Use the same cabin for both passes. Check the lid boundary and cup reflections after moving the tray.
+Pass -Engine with the path to your Unreal 5.9 Engine directory for both commands.

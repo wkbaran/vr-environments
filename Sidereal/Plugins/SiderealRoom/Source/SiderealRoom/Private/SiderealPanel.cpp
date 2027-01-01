@@ -29,18 +29,23 @@ namespace
 constexpr int W=1200,H=960;
 constexpr float DimX0=79,DimX1=388;
 constexpr float X0=585,X1=1004,Y0=329,Gap=111;
-constexpr int FirstLevel=7, Center=FirstLevel+5,DefaultsIndex=Center+1,ExitRoom=Center+2,FirstSite=Center+3,Close=FirstSite+4;
+enum EPanelRow : int {
+    ViewRow, RecenterRow, SnapRow, SpeedRow, LightingRow, NightRow, SkyRow, TravelRow,
+    FirstLevel, PillowRow=FirstLevel+5, DefaultsIndex, ExitRoom, FirstSite, Close=FirstSite+4
+};
+static_assert(NightRow==ASiderealPawn::NightButton);
+constexpr bool IsDimmer(int I){return I==SkyRow || I==LightingRow;}
 static_assert(FirstSite==ASiderealPawn::DestinationButton);
-constexpr float RowHeight=5*Gap/FirstLevel;
+constexpr float RowHeight=5*Gap/float(FirstLevel);
 constexpr float RoomY(int I){return Y0-Gap*.5f+(I+.5f)*RowHeight;}
 constexpr double PanelCentimetersPerPixel=.078;
 int Hit(FVector2D P){
     if(P.X<0||P.X>W||P.Y<0||P.Y>H)return -1;
     if(P.X>=1050&&P.Y<137)return Close;
     if(P.Y>=144 && P.Y<=218 && P.X>=232 && P.X<1152)return FirstSite+int((P.X-232)/230);
-    if(P.Y>=845&&P.Y<936&&P.X>48&&P.X<=1154)return P.X<414?Center:(P.X<797?DefaultsIndex:ExitRoom);
+    if(P.Y>=845&&P.Y<936&&P.X>48&&P.X<=1154)return P.X<414?PillowRow:(P.X<797?DefaultsIndex:ExitRoom);
     if(P.X>47&&P.X<525)
-        for(int I=0;I<FirstLevel;++I)if(FMath::Abs(P.Y-RoomY(I))<RowHeight*.5f-7)return I;
+        for(int I=0;I<FirstLevel;++I)if(FMath::Abs(P.Y-RoomY(I))<RowHeight*.5f-4)return I;
     if(P.X>551&&P.X<1155)
         for(int I=0;I<5;++I)if(FMath::Abs(P.Y-Y0-I*Gap)<51)return I+FirstLevel;
     return -1;
@@ -95,27 +100,27 @@ public:
         Label(56,161,TEXT("LOCATION"),21,Gold,true);
         Label(56,229,TEXT("ROOM & VIEW"),20,Teal,true);
         Label(564,229,TEXT("SHIP AUDIO"),20,Gold,true);
-        const TCHAR* Names[]={TEXT("Sky"),TEXT("View"),TEXT("Snap turn"),TEXT("Glide"),TEXT("Lights out"),TEXT("Cabin"),TEXT("Travel")};
+        const TCHAR* Names[]={TEXT("View"),TEXT("Recenter view"),TEXT("Snap turn"),TEXT("Glide speed"),nullptr,S->Night?TEXT("Lights on"):TEXT("Lights out"),nullptr,TEXT("Travel")};
         const TCHAR* Seats[]={TEXT("Daybed"),TEXT("Nook"),TEXT("Reclined"),TEXT("Desk"),TEXT("Port")};
         const TCHAR* Speeds[]={TEXT("Slow"),TEXT("Normal"),TEXT("Brisk")};
         const TCHAR* Turns[]={TEXT("15°"),TEXT("30°"),TEXT("45°")};
         const TCHAR* Rates[]={TEXT("Still"),TEXT("Drift"),TEXT("Cruise"),TEXT("Fast")};
-        const TCHAR* Values[]={nullptr,Seats[S->Seat],Turns[S->Turn],Speeds[S->Speed],S->Night?TEXT("On"):TEXT("Off"),nullptr,Rates[S->Transit]};
+        const TCHAR* Values[]={Seats[S->Seat],nullptr,Turns[S->Turn],Speeds[S->Speed],nullptr,nullptr,nullptr,Rates[S->Transit]};
         const TCHAR* Levels[]={TEXT("Master volume"),TEXT("Brown noise"),TEXT("Drive thrum"),TEXT("Airflow / whoosh"),TEXT("Hull creaks")};
         for(int I=0;I<FirstLevel;++I){
-            const float Y=RoomY(I),Height=RowHeight-18;
+            const float Y=RoomY(I),Height=RowHeight-10;
             Box(48,Y-Height*.5f,476,Height,17,S->Highlight==I?Hover:Card);
-            if(I==0 || I==5){
-                const int Value=I==0?S->Sky:S->Cabin;
-                Label(74,Y-35,I==0?TEXT("Sky brightness"):TEXT("Cabin lighting"),21,Text);
+            if(IsDimmer(I)){
+                const int Value=I==SkyRow?S->Sky:S->Cabin;
+                Label(74,Y-31,I==SkyRow?TEXT("Sky brightness"):TEXT("Room lighting"),21,Text);
                 const float Knob=DimX0+(DimX1-DimX0)*Value/1000.f;
-                Box(DimX0,Y+17,DimX1-DimX0,11,5,Hex(TEXT("49665F")));
-                if(Knob>DimX0)Box(DimX0,Y+17,Knob-DimX0,11,5,Teal);
-                Box(Knob-16,Y+6,32,32,16,S->Drag==I?Gold:Text);
+                Box(DimX0,Y+9,DimX1-DimX0,11,5,Hex(TEXT("49665F")));
+                if(Knob>DimX0)Box(DimX0,Y+9,Knob-DimX0,11,5,Teal);
+                Box(Knob-13,Y+1,26,26,13,S->Drag==I?Gold:Text);
                 Label(410,Y-11,FString::Printf(TEXT("%d%%"),(Value+5)/10),23,Teal,true);
             }else{
                 Label(74,Y-19,Names[I],22,Text);
-                Label(290,Y-19,Values[I],21,Teal,true);
+                if(Values[I])Label(290,Y-19,Values[I],21,Teal,true);
                 Line({{480,Y-10},{490,Y},{480,Y+10}},4,Sub);
             }
         }
@@ -129,10 +134,10 @@ public:
             Box(P-16,Y+6,32,32,16,S->Drag==I+FirstLevel?Teal:Text);
             Label(1040,Y-11,FString::Printf(TEXT("%d%%"),S->Levels[I]*5),23,Gold,true);
         }
-        const TCHAR* Buttons[]={TEXT("Recenter view"),TEXT("Reset defaults"),S->Confirm?TEXT("Confirm exit"):TEXT("Exit")};
+        const TCHAR* Buttons[]={TEXT("Reset pillows"),TEXT("Reset defaults"),S->Confirm?TEXT("Confirm exit"):TEXT("Exit")};
         for(int I=0;I<3;++I){
             const float X=48+376*I;
-            Box(X,849,350,82,17,S->Highlight==I+Center?Hover:Card);
+            Box(X,849,350,82,17,S->Highlight==I+PillowRow?Hover:Card);
             Label(X+(I==2?(S->Confirm?74:142):60),866,Buttons[I],24,I==2?Gold:Text,true);
         }
         const TCHAR* Sites[]={TEXT("Cygnus"),TEXT("Emberfall"),TEXT("Lacuna"),TEXT("Vesper")};
@@ -156,6 +161,30 @@ private:
     TWeakObjectPtr<ASiderealPawn> Owner;
 };
 
+bool ASiderealPawn::ReviewControls(){
+    bool Ok=true;
+    for(int I=0;I<FirstLevel;++I)Ok&=Hit({210,RoomY(I)})==I;
+    for(int I=0;I<5;++I)Ok&=Hit({650,Y0+Gap*I})==FirstLevel+I;
+    for(int I=0;I<3;++I)Ok&=Hit({220.+376*I,890.})==PillowRow+I;
+    for(int I=0;I<4;++I)Ok&=Hit({342.+230*I,181.})==FirstSite+I;
+    Ok&=Hit({1110.,75.})==Close;
+    Choose(Port);ShowPanel(true);
+    Activate(FirstSite+2);
+    Activate(NightRow);
+    Activate(SkyRow,-1);
+    Ok&=Night&&Sky==750;
+    Activate(LightingRow,-1);
+    Ok&=!Night&&Cabin==750;
+    Activate(TravelRow);
+    Slider(0,8);
+    Activate(PillowRow);
+    Ok&=!Open&&Seat==Port&&Destination==2&&Cabin==750&&Sky==750&&Transit==3&&Levels[0]==8;
+    Ok&=AllowGlide(true,true)&&!AllowGlide(true,false)&&!AllowGlide(true,true);
+    Ok&=!AllowGlide(false,true)&&AllowGlide(true,true);
+    ShowPanel(true);Activate(DefaultsIndex);
+    Ok&=Destination==0;
+    return Ok&&Seat==0&&Cabin==800&&Sky==800&&Transit==2&&Levels[0]==Defaults[0];
+}
 void ASiderealPawn::Redraw(){
     if(Panel&&Open){
         if(auto Content=Panel->GetSlateWidget())Content->Invalidate(EInvalidateWidgetReason::Paint);
@@ -209,15 +238,16 @@ void ASiderealPawn::Activate(int I,int Step){
     if(I!=ExitRoom)Confirm=false;
     if(I>=FirstSite&&I<Close)ensure(Hit(FVector2D(342+230*(I-FirstSite),181))==I);
     switch(I){
-    case 0: case 5: Dimmer(I,(I==0?Sky:Cabin)+50*Step);return;
+    case LightingRow: case SkyRow: Dimmer(I==SkyRow,(I==SkyRow?Sky:Cabin)+50*Step);return;
     case FirstSite:case FirstSite+1:case FirstSite+2:case FirstSite+3:
         Destination=I-FirstSite;break;
-    case 6: Transit=(Transit+Step+4)%4;break;
-    case 4: Night=!Night;break;
-    case 1: Choose((Seat+Step+ViewCount)%ViewCount);if(Open)ShowPanel(false);return;
-    case 2: Turn=(Turn+Step+3)%3;break;
-    case 3: Speed=(Speed+Step+3)%3;break;
-    case Center: Choose(Seat);ShowPanel(false);return;
+    case TravelRow: Transit=(Transit+Step+4)%4;break;
+    case NightRow: Night=!Night;break;
+    case ViewRow: Choose((Seat+Step+ViewCount)%ViewCount);if(Open)ShowPanel(false);return;
+    case SnapRow: Turn=(Turn+Step+3)%3;break;
+    case SpeedRow: Speed=(Speed+Step+3)%3;break;
+    case PillowRow: ResetPillows();ShowPanel(false);return;
+    case RecenterRow: Choose(Seat);ShowPanel(false);return;
     case DefaultsIndex:{
         ResetPillows();
         Speed=1;
@@ -249,7 +279,10 @@ bool ASiderealPawn::PanelInput(APlayerController* PC,bool LeftMenu,bool RightMen
     }
     if(!Open)return false;
     if(Key(EKeys::Up)||Key(EKeys::Down)||Key(EKeys::Tab)){
-        const int Order[]={FirstSite,FirstSite+1,FirstSite+2,FirstSite+3,0,1,2,3,4,5,6,7,8,9,10,11,Center,DefaultsIndex,ExitRoom,Close};
+        constexpr int Order[]={FirstSite,FirstSite+1,FirstSite+2,FirstSite+3,
+            ViewRow,RecenterRow,SnapRow,SpeedRow,LightingRow,NightRow,SkyRow,TravelRow,
+            FirstLevel,FirstLevel+1,FirstLevel+2,FirstLevel+3,FirstLevel+4,PillowRow,DefaultsIndex,ExitRoom,Close};
+        static_assert(UE_ARRAY_COUNT(Order)==Close+1);
         int Index=0;
         for(int J=0;J<=Close;++J)if(Order[J]==Highlight)Index=J;
         Highlight=Order[(Index+(Key(EKeys::Up)?Close:1))%(Close+1)];KeyFocus=true;Cursor={-1,-1};Drag=-1;Redraw();return true;
@@ -261,8 +294,8 @@ bool ASiderealPawn::PanelInput(APlayerController* PC,bool LeftMenu,bool RightMen
             if(Key(EKeys::Left)||Key(EKeys::Right))Highlight=FirstSite+(Highlight-FirstSite+D+4)%4;
             Activate(Highlight);
         }
-        else if(Highlight>=FirstLevel&&Highlight<Center)Slider(Highlight-FirstLevel,Levels[Highlight-FirstLevel]+D);
-        else if(Highlight<FirstLevel||Key(EKeys::Enter)||Key(EKeys::SpaceBar))Activate(Highlight,D);
+        else if(Highlight>=FirstLevel&&Highlight<PillowRow)Slider(Highlight-FirstLevel,Levels[Highlight-FirstLevel]+D);
+        else if((Highlight>=0&&Highlight<FirstLevel&&Highlight!=RecenterRow)||Key(EKeys::Enter)||Key(EKeys::SpaceBar))Activate(Highlight,D);
         return true;
     }
     FVector2D Aim[2]={{-1,-1},{-1,-1}};
@@ -288,11 +321,11 @@ bool ASiderealPawn::PanelInput(APlayerController* PC,bool LeftMenu,bool RightMen
         if(!Cursor.Equals(P,.5)||Highlight!=I){Cursor=P;Highlight=I;Redraw();}
     }
     if(Press[Hand]&&Drag<0){
-        if(I==0||I==5||(I>=FirstLevel&&I<Center)){Confirm=false;Drag=I;}
+        if(IsDimmer(I)||(I>=FirstLevel&&I<PillowRow)){Confirm=false;Drag=I;}
         else if(I>=0){Activate(I);return true;}
     }
-    if(Drag>=0&&P.Y>=0&&P.Y<H){
-        if(Drag==0||Drag==5)Dimmer(Drag,FMath::RoundToInt(1000.*(P.X-DimX0)/(DimX1-DimX0)));
+    if(Drag>=0&&Tracked[Hand]&&P.Y>=0&&P.Y<H){
+        if(IsDimmer(Drag))Dimmer(Drag==SkyRow,FMath::RoundToInt(1000.*(P.X-DimX0)/(DimX1-DimX0)));
         else Slider(Drag-FirstLevel,FMath::RoundToInt((20.)*(P.X-X0)/(X1-X0)));
     }
     return true;
