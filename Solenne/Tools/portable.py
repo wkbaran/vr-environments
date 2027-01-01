@@ -8,4 +8,5 @@ assert not (p/'Content/Solenne/Maps/L_Solenne.umap').exists(), 'Use a clean expo
 for name in ('CitySampleBuildings','CyberpunkUrbanEssentials','PrivateLinen'):
  assert not (p/'Content'/name).exists(),name
 runpy.run_path(str(p/'Tools/surfaces.py'),init_globals=dict(subset={'Panel','Steel','Glaze','Skin'}))
+runpy.run_path(str(p/'Tools/storm.py'))
 runpy.run_path(str(p/'Tools/scene.py'))

@@ -42,14 +42,28 @@ private:
     UPROPERTY() TObjectPtr<class UMaterialInterface> Good;
     UPROPERTY() TObjectPtr<class UMaterialInterface> Bad;
     UPROPERTY() TArray<TObjectPtr<UInputAction>> Actions;
-    struct FSound {TWeakObjectPtr<class UAudioComponent> C; float Base; int Index; float Tail;};
+    struct FSound {TWeakObjectPtr<class UAudioComponent> C; float Base; int Index; float Tail; float Response=0.f; float Prev=-1.f;};
     struct FLight {TWeakObjectPtr<class UPointLightComponent> C; float Base;};
     TArray<FSound> Sounds;
     TArray<FLight> Lights;
     TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> RainMats, Lamps;
-    // Master, roof, forest, eaves, lanterns. Unit steps of five percent.
-    int Levels[5]={20,20,20,20,20};
+    // Master, roof, outdoor rain, runoff, lamps, motors, wind and wind strength.
+    TArray<TWeakObjectPtr<AActor>> Aircraft;
+    TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> District;
+    TWeakObjectPtr<class UMaterialInstanceDynamic> Sky;
+    UPROPERTY() TObjectPtr<class UAudioComponent> WindLoop;
+    bool LightsOut=false, Traffic=true, BlockGlide=false;
+    TWeakObjectPtr<class UExponentialHeightFogComponent> RainHaze;
+    float Haze=0.f, LastDepth=-1.f;
+    float Wetness=1.f, CloudTravel=0.f, WeatherStep=0.f;
+    void UpdateWeather(float Dt,bool Initial=false);
+    void ToggleLights();
+    void ResetDefaults();
+    void CheckPanel(bool& Ok);
+    int Levels[8]={20,20,20,20,20,20,20,20};
     int Seat=0, Speed=1, Turn=1, Mode=0;
+    static constexpr int MaxRain=1250;
+    static constexpr int LevelLimit(int Index){return Index==4?30:Index==7?25:20;}
     int Rain=1000, LastRain=1000;
     bool Ready=false, Stereo=false, Seated=true;
     bool Open=false, MenuHeld=false, Block=false, KeyFocus=true, Confirm=false;

@@ -1,3 +1,4 @@
+# Review densities are 0%, 56.2% and 125% on the expanded gauge.
 # Pixel-level regression check for the daybed camera at 1536 x 864.
 $ErrorActionPreference="Stop"
 $lengths=@()

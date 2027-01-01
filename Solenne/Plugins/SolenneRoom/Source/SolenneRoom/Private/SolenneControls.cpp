@@ -6,6 +6,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/AudioComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/LocalPlayer.h"
@@ -19,11 +20,14 @@
 #include "InputMappingContext.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/Material.h"
 #include "MotionControllerComponent.h"
 #include "IXRTrackingSystem.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/App.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundWave.h"
+#include "Misc/FileHelper.h"
 
 namespace Solenne {
 struct FSeat { double X,Y,Z,Pitch,Yaw,ExitX,ExitY; };
@@ -38,7 +42,7 @@ bool Free(FVector2D P,double R) {
     return true;
 }
 FString File() {return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/(FParse::Param(FCommandLine::Get(),TEXT("SolenneReview"))?TEXT("SolenneReviewSettings.ini"):TEXT("SolenneSettings.ini")));}
-constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Forest"),TEXT("Runoff"),TEXT("Lanterns")};
+constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Exterior"),TEXT("Runoff"),TEXT("Lanterns"),TEXT("Aircraft"),TEXT("WindVolume"),TEXT("WindStrength")};
 inline FVector2D Slide(FVector2D From,FVector2D Delta)
 {
     if (!Free(From,Radius) || Delta.ContainsNaN()) return From;
@@ -130,10 +134,13 @@ void ASolennePawn::Load(){
     Config.Read(Solenne::File());
     auto Read=[&](const TCHAR* K,int V,int Hi){int N=V; Config.GetInt(TEXT("Room"),K,N);return FMath::Clamp(N,0,Hi);};
     // Keep keyboard increments at five percent. Pointer input is resolved to permille.
-    Rain=Read(TEXT("RainPermille"),1000,1000);
-    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainPermille"),1000,1000));
-    for(int i=0;i<5;++i) Levels[i]=Read(Solenne::Items[i],20,i==4?30:20);
-    Seat=0; Mode=Read(TEXT("Movement"),2,2);
+    Rain=Read(TEXT("RainPermille"),1000,MaxRain);
+    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainPermille"),1000,MaxRain));
+    const int Legacy=Read(TEXT("Forest"),20,20);
+    for(int i=0;i<8;++i) Levels[i]=Read(Solenne::Items[i],i==2||i==5?Legacy:20,LevelLimit(i));
+    LightsOut=Read(TEXT("LightsOut"),0,1)!=0;
+    Traffic=Read(TEXT("Traffic"),1,1)!=0;
+    Seat=0; Mode=Read(TEXT("Movement"),0,2);
     Speed=Read(TEXT("Speed"),1,2);Turn=Read(TEXT("Turn"),1,2);
 }
 void ASolennePawn::Save(){
@@ -141,7 +148,8 @@ void ASolennePawn::Save(){
     auto Write=[&](const TCHAR* K,int N){Config.SetString(TEXT("Room"),K,*FString::FromInt(N));};
     Write(TEXT("Rain"),Rain>0?1:0);
     Write(TEXT("RainPermille"),Rain);Write(TEXT("LastRainPermille"),LastRain);
-    for(int i=0;i<5;++i)Write(Solenne::Items[i],Levels[i]);
+    Write(TEXT("LightsOut"),LightsOut);Write(TEXT("Traffic"),Traffic);
+    for(int i=0;i<8;++i)Write(Solenne::Items[i],Levels[i]);
     Write(TEXT("Movement"),Mode);Write(TEXT("Speed"),Speed);Write(TEXT("Turn"),Turn);
     const FString Path=Solenne::File();
     Dirty=!(Config.Write(Path+TEXT(".tmp")) && IFileManager::Get().Move(*Path,*(Path+TEXT(".tmp")),true));
@@ -156,13 +164,16 @@ void ASolennePawn::EndPlay(const EEndPlayReason::Type Reason){
     Super::EndPlay(Reason);
 }
 void ASolennePawn::ApplyLevels(){
-    for(auto& S:Sounds)if(auto* C=S.C.Get())C->SetVolumeMultiplier(S.Base*Levels[0]*Levels[S.Index]/400.f);
-    const float Bright=Levels[4]/20.f;
+    for(auto& A:Aircraft)if(A.IsValid()) A->SetActorHiddenInGame(!Traffic);
+    for(auto& Ref:RainMats)if(auto* M=Ref.Get())
+        M->SetScalarParameterValue(TEXT("WindGain"),Levels[7]/20.f);
+    UpdateWeather(0.f);
+    const float Bright=LightsOut?0.f:Levels[4]/20.f;
     for(auto& L:Lights)if(auto* C=L.C.Get())C->SetIntensity(L.Base*Bright);
     for(auto& L:Lamps)if(auto* M=L.Get())M->SetScalarParameterValue(TEXT("Lanterns"),Bright);
 }
 void ASolennePawn::SetRain(int Value){
-    const int Next=FMath::Clamp(Value,0,1000);
+    const int Next=FMath::Clamp(Value,0,MaxRain);
     if(Next==Rain)return;
     Rain=Next;
     if(Rain)LastRain=Rain;
@@ -171,7 +182,7 @@ void ASolennePawn::SetRain(int Value){
 void ASolennePawn::ApplyRain(bool Initial){
     // Preserve the last density while drops already on the roof and glass drain.
     const float Density=LastRain/1000.f;
-    const float Gain=Rain?FMath::Pow(Density,.72f):.00001f;
+
     const float Now=GetWorld()->GetTimeSeconds();
     for(auto& Ref:RainMats)if(auto* M=Ref.Get()){
         // Rebase the exponential film at the instant the slider changes. A
@@ -191,13 +202,63 @@ void ASolennePawn::ApplyRain(bool Initial){
             M->SetScalarParameterValue(TEXT("FilmAt"),Now);
             continue;
         }
-        M->SetScalarParameterValue(TEXT("RainDensity"),Rain?Density:0.f);
+        const bool Air=M->GetMaterial()->GetFName()=="M_ValleyRain";
+        M->SetScalarParameterValue(TEXT("RainDensity"),Rain||(Air&&!Initial)?Density:0.f);
         M->SetScalarParameterValue(TEXT("DryStart"),!Rain && Initial?1.f:0.f);
         M->SetScalarParameterValue(TEXT("StopAt"),Rain?-1.f:Now);
     }
+    UpdateWeather(0.f,Initial);
+}
+
+// One unbroken world clock for rain, delayed drainage, wind and the sky.
+// Only the weather response is smoothed. Muting a bus is always immediate.
+void ASolennePawn::UpdateWeather(float Dt,bool Initial){
+    const float T=GetWorld()->GetTimeSeconds();
+    const float Strength=Levels[7]/20.f;
+    auto Gust=[](float U){return FMath::Clamp(.48f+.31f*FMath::Sin(.207f*U+.62f)
+        +.24f*FMath::Sin(.12f*U+1.3f)+.17f*FMath::Sin(.45f*U-.7f)+.09f*FMath::Sin(.73f*U+1.7f),0.f,1.f);};
+    const float G=Gust(T);
+    const float Phase=T*.05560341f;
+    const float Cover=.51f+.23f*FMath::Cos(2*Phase-.63f)+.145f*FMath::Sin(3*Phase+.68f)+.088f*FMath::Cos(5*Phase-1.2f);
+    CloudTravel+=Dt*Strength*(.44f+.95f*G);
+    const float Density=Rain*.001f;
+    const float Storm=FMath::Pow(Density,.72f);
+    // The airborne curtain clears faster than the wetted roofs. Keep the existing
+    // 16.3 m clear zone so even maximum rain leaves the suite and nearby glass alone.
+    const float TargetHaze=FMath::Square(FMath::Max(0.f,(Density-.35f)/.9f));
+    if(Initial) Haze=TargetHaze;
+    Haze+=(TargetHaze-Haze)*(1.f-FMath::Exp(-Dt/(TargetHaze>Haze?1.2f:2.2f)));
+    if(auto* Fog=RainHaze.Get()){
+        const float Curtain=Haze*(.82f+.18f*G);
+        const float Depth=.046f+.089f*Curtain;
+        if(Initial || FMath::Abs(Depth-LastDepth)>.00035f || (Haze<.0001f && LastDepth!=.046f)){
+            LastDepth=Haze<.0001f?.046f:Depth;
+            Fog->SetFogDensity(LastDepth);
+            Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(.056f,.067f,.089f),FLinearColor(.084f,.099f,.119f),Curtain));
+        }
+    }
+    if(Initial) Wetness=Density;
+    Wetness+=(Density-Wetness)*(1.f-FMath::Exp(-Dt/(Density>Wetness?3.5f:15.f)));
+    if(auto* M=Sky.Get()){
+        M->SetScalarParameterValue(TEXT("CloudTravel"),CloudTravel);
+        M->SetScalarParameterValue(TEXT("CloudCover"),Cover);
+    }
+    for(auto& Ref:District)if(auto* M=Ref.Get()){
+        M->SetScalarParameterValue(TEXT("CloudCover"),Cover);
+        M->SetScalarParameterValue(TEXT("DistrictWet"),Wetness);
+    }
     for(auto& S:Sounds)if(auto* C=S.C.Get()){
-        if(S.Tail<=0.f)continue; // Motor loops follow Master and City independently of the rain slider.
-        C->AdjustVolume(Initial?.01f:(Rain?.45f:S.Tail),Gain);
+        if(S.Index==5) S.Response=Traffic?1.f:0.f;
+        else if(S.Index==6) S.Response=Strength*(.28f+.86f*Gust(T-.4f));
+        else {
+            const float Age=S.Index==3?3.4f:S.Index==1?.16f:.55f;
+            const float Target=Storm*(.82f+.18f*Cover+.19f*Gust(T-Age));
+            const float Tau=Rain?(S.Index==3?1.08f:.23f):S.Tail*.19f;
+            S.Response=Initial?Target:FMath::Lerp(S.Response,Target,1.f-FMath::Exp(-Dt/Tau));
+            if(!Rain && S.Response<.005f) S.Response=0.f;
+        }
+        const float Volume=S.Base*Levels[0]*Levels[S.Index]*S.Response/400.f;
+        if(Volume!=S.Prev){ C->SetVolumeMultiplier(Volume); S.Prev=Volume; }
     }
 }
 void ASolennePawn::InitRoom(APlayerController* PC){
@@ -205,17 +266,35 @@ void ASolennePawn::InitRoom(APlayerController* PC){
     Load();
     PC->bAutoManageActiveCameraTarget=false;
     PC->SetViewTarget(this);
-    // One weather instance per surface type, including the repeated fronds.
+    // Share one dynamic instance per exterior finish across all city actors.
+    TMap<FName,UMaterialInstanceDynamic*> Coats;
+    for(const TCHAR* K:{TEXT("Panel"),TEXT("Steel"),TEXT("Skin"),TEXT("Glaze")}){
+        FString Path=FString(TEXT("/Game/Solenne/Materials/M_Storm"))+K;
+        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,*Path)){
+            auto* MI=UMaterialInstanceDynamic::Create(Base,this);
+            Coats.Add(FName(*(FString(TEXT("M_"))+K)),MI);
+            District.Add(MI);
+        }
+    }
     TMap<UMaterialInterface*,UMaterialInstanceDynamic*> Films;
     for(TActorIterator<AActor> It(GetWorld());It;++It){
+        if(auto* Fog=It->FindComponentByClass<UExponentialHeightFogComponent>()) RainHaze=Fog;
         if(It->ActorHasTag("TrainSound")){
             Rail=It->FindComponentByClass<UAudioComponent>();
             if(Rail.IsValid())RailGain=Rail->VolumeMultiplier;
         }
         if(It->ActorHasTag("Express")) Express.Emplace(TWeakObjectPtr<AActor>(*It),It->GetActorLocation());
         if(auto* Mesh=It->FindComponentByClass<UStaticMeshComponent>()){
+            if(Mesh->GetStaticMesh()){
+                if(Mesh->GetStaticMesh()->GetPathName().StartsWith(TEXT("/Game/Solenne/Airway/")))Aircraft.Add(*It);
+                const bool Outside=Mesh->Bounds.Origin.Size2D()>1050. || Mesh->Bounds.SphereRadius>1550.;
+                for(int32 J=0;J<Mesh->GetNumMaterials();++J)if(auto* Original=Mesh->GetMaterial(J)){
+                    if(Original->GetFName()=="M_Sky")Sky=Mesh->CreateDynamicMaterialInstance(J);
+                    if(Outside)if(auto* Coat=Coats.Find(Original->GetFName()))Mesh->SetMaterial(J,*Coat);
+                }
+            }
             for(int32 J=1;J<Mesh->GetNumMaterials();++J){
-                if(Mesh->GetMaterial(J) && Mesh->GetMaterial(J)->GetFName()=="M_Glow")
+                if(Mesh->GetMaterial(J) && (Mesh->GetMaterial(J)->GetFName()=="M_Glow" || Mesh->GetMaterial(J)->GetFName()=="M_Vinyl"))
                     if(auto* Mat=Mesh->CreateDynamicMaterialInstance(J)) Lamps.Add(Mat);
             }
         }
@@ -226,7 +305,7 @@ void ASolennePawn::InitRoom(APlayerController* PC){
                 int Index=N=="A_CanopyRain"?1:(N=="A_BasinRain"||N=="A_RainExterior"?2:3);
                 float Tail=N=="A_CanopyRain"?1.55f:N=="A_BasinRain"?3.3f:N=="A_RainExterior"?1.25f:
                            N=="A_EaveWest"?13.f:N=="A_EaveEast"?16.f:N=="A_RunoffWest"?14.f:0.f;
-                if(N=="A_DuctedFan")Sounds.Add({C,C->VolumeMultiplier,2,0.f});
+                if(N=="A_DuctedFan")Sounds.Add({C,C->VolumeMultiplier,5,0.f});
                 else if(Tail>0)Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
             }
         }
@@ -264,7 +343,18 @@ void ASolennePawn::InitRoom(APlayerController* PC){
     Trail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
     Trail->SetCastShadow(false);Trail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Trail->SetCanEverAffectNavigation(false);Trail->SetVisibility(false);Trail->RegisterComponent();
+    if(auto* Air=LoadObject<USoundWave>(nullptr,TEXT("/Game/Retreat/V2/Nocturne/Audio/A_TerraceAir"))){
+        WindLoop=NewObject<UAudioComponent>(this);
+        WindLoop->bAutoActivate=false;
+        WindLoop->bAllowSpatialization=false;
+        WindLoop->SetSound(Air);
+        WindLoop->RegisterComponent();
+        WindLoop->SetLowPassFilterEnabled(true);
+        WindLoop->SetLowPassFilterFrequency(720.f);
+        Sounds.Add({WindLoop.Get(),.145f,6,0.f});
+    }
     ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
+    if(WindLoop)WindLoop->Play();
     UE_LOG(LogTemp,Display,TEXT("Solenne ready: seat %d, rain %d%%, %d sounds, %d lights, %d shaders, %d weather"),
         Seat,(Rain+5)/10,Sounds.Num(),Lights.Num(),Lamps.Num(),RainMats.Num());
 }
@@ -459,12 +549,120 @@ void ASolennePawn::Tick(float Dt){
         if(!Ready)InitRoom(PC);else Choose(Seat);
         Align=Stereo?6:0;
     }
+    WeatherStep+=Dt;
+    if(WeatherStep>=.033f){UpdateWeather(WeatherStep);WeatherStep=0.f;}
     static const bool Review=!GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("SolenneReview")) &&
         (WITH_EDITOR || FParse::Param(FCommandLine::Get(),TEXT("nohmd")));
     // Opt-in automated desktop review. No player preferences are written.
     if(!Stereo && Review){
         static int Frame=0;
         ++Frame;
+        if(FParse::Param(FCommandLine::Get(),TEXT("SolenneDeluge"))){
+            // Close to the front glass, then compare the window divan, daybed and return.
+            struct FStormShot {const TCHAR* Name; int Level; double X,Y,Z,Pitch,Yaw;};
+            static constexpr FStormShot Shots[]={
+                {TEXT("Clear"),0,-36,38,154,0,0},
+                {TEXT("Shower"),500,-36,38,154,0,0},
+                {TEXT("Steady"),1000,-36,38,154,0,0},
+                {TEXT("Downpour"),1250,-36,38,154,0,0},
+                {TEXT("Divan"),1250,-41,-166,127,-6,18},
+                {TEXT("Daybed"),1250,-222,-58,129,-5,17},
+                {TEXT("Side"),1250,-72,164,151,-8,82},
+                {TEXT("Gust"),1250,-36,38,154,0,0},
+                {TEXT("DrySeat"),0,-222,-58,129,-5,17}
+            };
+            if(Frame>=90){
+                const int Id=(Frame-90)/30,Age=(Frame-90)%30;
+                if(Id>=UE_ARRAY_COUNT(Shots)){FPlatformMisc::RequestExit(false);return;}
+                const auto& Shot=Shots[Id];
+                if(!Age){
+                    LightsOut=false;Levels[4]=20;Traffic=false;Levels[7]=20;
+                    SetRain(Shot.Level);ApplyRain(true);ApplyLevels();UpdateWeather(0.f,true);
+                    SetActorLocationAndRotation(FVector(Shot.X,Shot.Y,0),FRotator(0,Shot.Yaw,0));
+                    Camera->SetRelativeLocationAndRotation(FVector(0,0,Shot.Z),FRotator(Shot.Pitch,0,0));
+                }
+                if(Age==22 || (Id==3 && Age>=23 && Age<28)){
+                    const FString Dir=FPaths::ProjectSavedDir()/TEXT("DelugeReview");
+                    IFileManager::Get().MakeDirectory(*Dir,true);
+                    FString Name=Age==22?FString(Shot.Name):FString::Printf(TEXT("Motion%d"),Age-22);
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dir/(Name+TEXT(".png"))),false,false);
+                }
+            }
+            return;
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("SolenneAtelier"))){
+            struct FRoomShot {const TCHAR* Name; double X,Y,Z,Pitch,Yaw;};
+            static constexpr FRoomShot Shots[]={
+                {TEXT("Bays"),-315,-42,156,18,0},
+                {TEXT("Corner"),-174,18,160,24,58},
+                {TEXT("Entry"),-151,-153,185,37,-90},
+                {TEXT("Cornice"),-272,39,175,34,90},
+                {TEXT("Console"),-357,-236,125,-33,-168},
+                {TEXT("Pickup"),-389,-244,110,-38,-173},
+                {TEXT("Library"),-162,-110,160,6,180},
+                {TEXT("Shelves"),-226,-124,171,10,180},
+                {TEXT("Window"),-222,-58,129,5,-20},
+                {TEXT("Return"),-113,-151,170,33,-121},
+                {TEXT("Gallery"),-118,85,202,28,135},
+                {TEXT("NightDeck"),-357,-236,125,-33,-168},
+                {TEXT("Night"),-228,-43,140,15,0}
+            };
+            if(Frame==100){LightsOut=false;Levels[4]=20;Traffic=false;SetRain(0);ApplyRain(true);ApplyLevels();}
+            if(Frame>=100){
+                const int Id=(Frame-100)/23,Age=(Frame-100)%23;
+                if(Id>=UE_ARRAY_COUNT(Shots)){FPlatformMisc::RequestExit(false);return;}
+                const auto& Shot=Shots[Id];
+                if(Age==0){
+                    if(Id==UE_ARRAY_COUNT(Shots)-2)ToggleLights();
+                    SetActorLocationAndRotation(FVector(Shot.X,Shot.Y,0),FRotator(0,Shot.Yaw,0));
+                    Camera->SetRelativeLocationAndRotation(FVector(0,0,Shot.Z),FRotator(Shot.Pitch,0,0));
+                }
+                if(Age==18){
+                    const FString Dir=FPaths::ProjectSavedDir()/TEXT("AtelierReview");
+                    IFileManager::Get().MakeDirectory(*Dir,true);
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dir/(FString(Shot.Name)+TEXT(".png"))),false,false);
+                }
+            }
+            return;
+        }
+        if(FParse::Param(FCommandLine::Get(),TEXT("SolenneFixtures"))){
+            // Match the daybed, entrance, ceiling returns and an oblique view of the lens.
+            struct FShot {const TCHAR* Name; double X,Y,Z,Pitch,Yaw;};
+            static constexpr FShot Shots[]={
+                {TEXT("Front"),-222,-58,129,5,-20},
+                {TEXT("Door"),-205,-75,143,24,-62},
+                {TEXT("Right"),-222,-58,129,34,90},
+                {TEXT("Left"),-222,-58,129,34,-90},
+                {TEXT("Lens"),-139,139,225,47,64},
+                {TEXT("Window"),-120,-20,150,8,-26},
+                {TEXT("Dark"),-205,-75,143,24,-62},
+                {TEXT("Brace"),-223,-77.5,153,45,0},
+                {TEXT("Detail"),-122,175,253,56,62},
+                {TEXT("Starboard"),-160,88,164,38,36},
+                {TEXT("Port"),-160,-173,164,38,-36},
+                {TEXT("Line"),-222,-58,129,0,-5}
+            };
+            if(Frame==100){LightsOut=false;Levels[4]=20;Traffic=false;SetRain(0);ApplyRain(true);ApplyLevels();}
+            if(Frame>=100){
+                const int Id=(Frame-100)/23;
+                const int Age=(Frame-100)%23;
+                if(Id>=UE_ARRAY_COUNT(Shots)){FPlatformMisc::RequestExit(false);return;}
+                const auto& Shot=Shots[Id];
+                if(Age==0){
+                    if(Id==6||Id==7)ToggleLights();
+                    SetActorLocationAndRotation(FVector(Shot.X,Shot.Y,0),FRotator(0,Shot.Yaw,0));
+                    Camera->SetRelativeLocationAndRotation(FVector(0,0,Shot.Z),FRotator(Shot.Pitch,0,0));
+                }
+                if(Id==11&&Age>=5)SetActorLocation(FVector(Shot.X,Shot.Y+.093*(Age-5),0));
+                if(Age==18||(Id==11&&Age>=5&&Age<18)){
+                    const FString Dir=FPaths::ProjectSavedDir()/TEXT("FixtureReview");
+                    IFileManager::Get().MakeDirectory(*Dir,true);
+                    const FString FileName=FString::Printf(TEXT("%s%02d.png"),Shot.Name,Age);
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dir/FileName),false,false);
+                }
+            }
+            return;
+        }
         if(Frame==65) Choose(1);
         if(Frame==90) Choose(2);
         if(Frame==115) Choose(3);
@@ -480,28 +678,66 @@ void ASolennePawn::Tick(float Dt){
             SetActorLocationAndRotation(FVector(-56,117,0),FRotator(0,-130,0));
             Camera->SetRelativeLocationAndRotation(FVector(0,0,154),FRotator(-12,0,0));
         }
-        if(Frame==215){Choose(0);ShowPanel(true);}
+        if(Frame==215){SetRain(MaxRain);Slider(7,25);Choose(0);ShowPanel(true);}
         if(Frame==240){ShowPanel(false);Rain=0;ApplyRain(true);}
-        if(Frame==265){Rain=450;LastRain=450;ApplyRain();}
-        if(Frame==290){Rain=1000;LastRain=1000;ApplyRain();}
-        if(Frame==60 || (Frame>=85 && (Frame-85)%25==0 && Frame<=310)){
+        if(Frame==265){Rain=562;LastRain=562;ApplyRain();}
+        if(Frame==290){Rain=MaxRain;LastRain=MaxRain;ApplyRain();}
+        if(Frame==315){Slider(4,8);ToggleLights();SetRain(600);Slider(1,5);Slider(2,0);Slider(3,15);}
+        if(Frame==340){ToggleLights();Traffic=false;Slider(7,0);ApplyLevels();}
+        if(Frame==365){Traffic=true;Slider(7,20);ApplyLevels();SetRain(0);}
+        if(Frame==390)SetRain(LastRain);
+        if(Frame==60 || (Frame>=85 && (Frame-85)%25==0 && Frame<=410)){
             const FString Folder=(WITH_EDITOR ? FPaths::ProjectDir() : FPaths::ProjectSavedDir())/TEXT("Review");
             IFileManager::Get().MakeDirectory(*Folder,true);
             const FString Dest=FPaths::ConvertRelativePathToFull(Folder/FString::Printf(TEXT("View%d.png"),Frame));
             FScreenshotRequest::RequestScreenshot(Dest,false,false);
             UE_LOG(LogTemp,Display,TEXT("Solenne view %d at %s"),Frame,*Camera->GetComponentLocation().ToString());
         }
-        if(Frame==315){
-            UE_LOG(LogTemp,Display,TEXT("Tracked %d express cars, rail audio %d"),Express.Num(),int(Rail.IsValid()));
-            bool Ok=true;
-            for(int Test:{437,0,1000}){
-                SetRain(Test);Save();Rain=-1;Load();
-                Ok=Ok&&!Dirty&&Rain==Test&&Seat==0&&(Test||LastRain==437);
+        if(Frame==415){
+            bool Ok=RainHaze.IsValid()&&Aircraft.Num()==4&&Sounds.Num()==8&&Sky.IsValid()&&District.Num()==4&&Lights.Num()==20&&RainMats.Num()==3;
+            CheckPanel(Ok);
+            Ok &= Rain==600 && Levels[4]==8 && !LightsOut && Levels[1]==5 && Levels[2]==0 && Levels[3]==15;
+            auto Silent=[&](int Bus){
+                bool Found=false;
+                for(auto& S:Sounds)if(Bus==S.Index || Bus==0){
+                    Found=true;
+                    if(!S.C.IsValid()||S.C->VolumeMultiplier!=0.f)return false;
+                }
+                return Found;
+            };
+            Ok &= Silent(2)&&!Silent(5)&&!Silent(1)&&!Silent(3)&&!Silent(6);
+            Slider(0,0);Ok &= Silent(0);Slider(0,20);
+            Slider(6,0);Ok &= Silent(6)&&Levels[7]==20;Slider(6,20);
+            Slider(5,0);Ok &= Silent(5)&&!Aircraft.IsEmpty()&&!Aircraft[0]->IsHidden();Slider(5,20);
+            Traffic=false;ApplyLevels();Ok &= Silent(5)&&!Aircraft.IsEmpty()&&Aircraft[0]->IsHidden();
+            ToggleLights();SetRain(0);Save();Load();ApplyLevels();ApplyRain(true);
+            Ok &= LastDepth==.046f && !Dirty&&!Traffic&&Rain==0&&LastRain==600&&LightsOut&&Levels[4]==8&&Silent(1)&&Silent(3);
+            for(auto& L:Lights)Ok &= L.C.IsValid()&&L.C->Intensity==0;
+            ToggleLights();SetRain(LastRain);
+            for(auto& L:Lights)Ok &= FMath::IsNearlyEqual(L.C->Intensity,L.Base*.4f);
+            // Exercise the full intensity range and its independent volume cap.
+            SetRain(1300);Slider(7,26);Slider(6,25);Save();Load();ApplyLevels();ApplyRain(true);
+            Ok &= LastDepth>.115f && Rain==1250&&LastRain==1250&&Levels[7]==25&&Levels[6]==20&&!Dirty;
+            for(auto& Ref:RainMats)if(auto* Mat=Ref.Get()){
+                const FName Name=Mat->GetMaterial()->GetFName();
+                if(Name!="M_Cascade")Ok &= Mat->K2_GetScalarParameterValue(TEXT("WindGain"))==1.25f;
+                Ok &= Mat->K2_GetScalarParameterValue(Name=="M_PaneRain"?TEXT("FilmTo"):TEXT("RainDensity"))==1.25f;
             }
+            SetRain(0);Save();Load();Ok &= Rain==0&&LastRain==1250;
+            SetRain(LastRain);Ok &= Rain==1250;
+            // Simulate a pre-upgrade profile without touching player preferences.
+            FFileHelper::SaveStringToFile(TEXT("[Room]\nForest=7\nMovement=2\nRainPermille=0\nLastRainPermille=437\n"),*Solenne::File());
+            Load();Ok &= Levels[2]==7&&Levels[5]==7&&Mode==2&&Rain==0&&LastRain==437;
+            Slider(2,1);Save();Load();Ok &= Levels[2]==1&&Levels[5]==7;
+            ResetDefaults();Save();Load();
+            Ok &= Seat==0&&!Dirty&&Mode==0&&Traffic&&Rain==1000&&Levels[4]==20&&!LightsOut;
+            FString Report=FString::Printf(TEXT("checks=%s sounds=%d aircraft=%d lamps=%d district=%d sky=%d weather=%d"),
+                Ok?TEXT("PASS"):TEXT("FAIL"),Sounds.Num(),Aircraft.Num(),Lights.Num(),District.Num(),int(Sky.IsValid()),RainMats.Num());
+            FFileHelper::SaveStringToFile(Report,*(FPaths::ProjectSavedDir()/TEXT("SolenneResults.txt")));
+            UE_LOG(LogTemp,Display,TEXT("%s"),*Report);
             if(!Ok) FPlatformMisc::RequestExitWithStatus(false,3);
-            UE_LOG(LogTemp,Display,TEXT("Solenne settings round trip %s"),Ok?TEXT("passed"):TEXT("failed"));
         }
-        if(Frame==319) FPlatformMisc::RequestExit(false);
+        if(Frame==419) FPlatformMisc::RequestExit(false);
         return;
     }
     if(Dirty&&GetWorld()->GetTimeSeconds()>=SaveAt)Save();
@@ -533,7 +769,7 @@ void ASolennePawn::Tick(float Dt){
 #endif
     if(Lost){
         if(Align)Align=6;
-        ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
+        BlockGlide=true;ReleasePillows();CancelMotion();if(Open)ShowPanel(false);LostFocus=true;return;
     }
     if(Stereo)AlignStart();
     auto* Input=Cast<UEnhancedPlayerInput>(PC->PlayerInput);
@@ -556,6 +792,7 @@ void ASolennePawn::Tick(float Dt){
         auto* Wand=G.Wand.Get();
         Grip(G,Down(4+I),Stereo&&Wand&&Wand->IsTracked(),Wand?Wand->GetComponentTransform():FTransform::Identity);
     }
+    if(Just(EKeys::N))ToggleLights();
     if(Just(EKeys::R))SetRain(Rain?0:LastRain);
     for(int i=0;i<3;i++)if(Just(i==0?EKeys::Five:i==1?EKeys::Six:EKeys::Seven))
         Slider(i+1,Levels[i+1]>5?5:20);
@@ -576,7 +813,7 @@ void ASolennePawn::Tick(float Dt){
         if(Yaw!=0.)Place(Eyes(),Yaw);
         if(Pitch!=0.){FRotator R=Camera->GetRelativeRotation();R.Pitch=FMath::Clamp(R.Pitch+Pitch,-82.,82.);Camera->SetRelativeRotation(R);}
     }
-    if(Click&&!HeldClick){
+    if(Click&&!HeldClick&&Pointer->IsTracked()){
         using Solenne::EPad;
         EPad P=Solenne::Gesture(Axis(1));
         if(P==EPad::Aim && Mode!=1)Aiming=true;
@@ -594,5 +831,8 @@ void ASolennePawn::Tick(float Dt){
         CancelMotion();return;
     }
     FVector2D Keys(int(Held(EKeys::D))-int(Held(EKeys::A)),int(Held(EKeys::W))-int(Held(EKeys::S)));
-    if(!Click)Glide(Keys.IsNearlyZero()?(Down(2)?Axis(0):FVector2D::ZeroVector):Keys,Dt);
+    if(!Down(2))BlockGlide=false;
+    else if(!LeftAim->IsTracked())BlockGlide=true;
+    const bool Move=Stereo&&Down(2)&&LeftAim->IsTracked()&&!BlockGlide;
+    if(!Click)Glide(Keys.IsNearlyZero()?(Move?Axis(0):FVector2D::ZeroVector):Keys,Dt);
 }

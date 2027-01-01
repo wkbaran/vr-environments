@@ -30,6 +30,8 @@ for k in data['palette']:
  m=u.load_asset(base+'Materials/M_'+dict(Glass='PaneRain',Rain='ValleyRain',Linen='Pillow').get(k,k))
  assert m,k
  mats[k]=m
+mats['Vinyl']=u.load_asset(base+'Materials/M_Vinyl')
+assert mats['Vinyl']
 meshes={}
 count={}
 def add(key,x=0,y=0,z=0,yaw=0,s=1,over=None):
@@ -62,7 +64,7 @@ if not low:
  add('Down',-2.22,-.58,0,over={'Pillow':'Linen','Cove':'Glow'})
  add('FloorNumber',-.767,-2.769,1.361)
  add('Trio',-3.566,1.239,3.019,10,.7)
- add('Bronze',-4.16,-1.079,1.325,127,.809)
+ add('Bronze',-4.18,-.58,2.405,127,.809)
  add('Bronze',-4.142,-1.397,1.325,59,.571)
  add('Porcelain',-4.133,-.194,1.866,33,1.165)
  add('PineSprays',-1.861,1.843,1.332,0,(1.025,-1.025,1.025))
@@ -74,7 +76,7 @@ if not low:
  add('Votive',-1.393,1.837,1.332,0,.872)
  add('Blossom',-.896,1.889,.54,8,.537)
  add('Blossom',-4.133,-.194,2.217,87,.732)
- add('Aloe',-4.12,-2.24,2.406,0,1.34)
+ add('Aloe',-4.16,-1.53,.785,0,1.34)
 add('Knot',-2.989,1.861,1.332,12,1.025)
 add('Backdrop',s=2.4);add('CrossRain')
 add('GalleryLiner')
@@ -91,8 +93,8 @@ add('Kilim2',-3.865,.909,.591,11)
 add('Lantern',-1.455,1.825,.811)
 add('CapLamp',-4.14,-1.94,.785)
 add('Fig',-.438,1.872,.339,159,.572)
-add('Fig',-4.18,-.58,2.405,34,.414)
-for i,(x,y,z,yaw) in enumerate([(-4.16,-1.08,.785,0),(-4.16,-1.53,.785,0),(-4.16,-2.21,1.325,0),(-4.16,.18,1.865,0),(-2.788,1.864,1.853,-90),(-1.919,1.864,.811,-90),(-3.76,1.864,1.853,-90)]):
+add('Fig',-4.16,-1.079,1.3206,34,.325)
+for i,(x,y,z,yaw) in enumerate([(-4.16,-1.08,.785,0),(-4.12,-2.24,2.405,0),(-4.16,-2.21,1.325,0),(-4.16,.18,1.865,0),(-2.788,1.864,1.853,-90),(-1.919,1.864,.811,-90),(-3.76,1.864,1.853,-90)]):
  add(('Editions','Monographs','Folio','Monographs','Editions','Folio','Library')[i],x,y,z,yaw,(.94,rng.uniform(.76,.99),rng.uniform(.84,1.18)),{'Petrol':rng.choice(['Rust','Petrol','Thread']),'Stone':rng.choice(['Petrol','Rust','Timber'])})
 for device in ('ForecastFrame','ForecastGlass','Selectors','Nearfields','LineStage','Airband','AccessPad'):add(device)
 add('Notebook',-3.847,1.853,1.332,-79)
@@ -103,7 +105,7 @@ add('Aloe',-4.19,.246,1.325,34,1.19)
 add('Votive',-4.038,-.533,1.325)
 add('Votive',-4.068,-.406,1.325,0,.759)
 if not low:
- add('Deck',-4.18,-2.48,.785)
+ add('Deck',-4.18,-2.48,.785,over={'Rust':'Vinyl'})
  add('Bronze',-3.73,1.818,.811,-64,.808)
  add('Notebook',-.45,-2.432,.4953,-8)
 else:
@@ -113,7 +115,7 @@ else:
  add('Balcony',0,-5.35)
  add('Stair',1.39,-3.557,0)
  add('Balcony',-1.91,-5.35,2.975,180)
-add('Shutter',-.092,.26,.146,0,(1,.77,.932))
+add('Shutter')
 if low:
  add('Balcony',0,-.4)
  add('PipeRack',-.152,1.667)

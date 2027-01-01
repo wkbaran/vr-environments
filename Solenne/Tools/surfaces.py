@@ -173,6 +173,7 @@ for k,col in data['palette'].items():
  bounce_sample=None
  send=finish_output(k,original_send,h,lambda:pos(),node,lambda:m,lambda:bounce_sample)
  name='M_'+{'Glass':'PaneRain','Rain':'ValleyRain'}.get(k,k)
+ if k in ('Steel','Skin','Glaze','Panel') and globals().get('storm_variants'):name='M_Storm'+k
  folder=base+'Materials';path=folder+'/'+name
  m=E.load_asset(path) if E.does_asset_exist(path) else tools.create_asset(name,folder,u.Material,u.MaterialFactoryNew())
  M.delete_all_material_expressions(m)
@@ -245,6 +246,8 @@ return C*lerp(shade,1.-(.056+.46*tuck)*pow(1.-shade,2.4),back);
   def send(expr,port,pin=''):
    if port=='EMISSIVE_COLOR':
     expr=h(m,screens['bounce'](root),dict(C=expr,W=node(m,'WorldPosition',-1570,-810),N=node(m,'PixelNormalWS',-1520,680),V=node(m,'CameraVectorWS',-1400,800)))
+    if globals().get('storm_variants') and k in ('Steel','Skin','Glaze','Panel'):
+     expr=h(m,weather['district'],dict(C=expr,W=node(m,'WorldPosition',-1460,-90),N=node(m,'PixelNormalWS',-1550,660),V=node(m,'CameraVectorWS',-1490,810),Wet=scalar('DistrictWet',1),Cover=scalar('CloudCover',.5)))
    return base_send(expr,port,pin)
  if k in ('Ceramic','Lagoon'):
   enamel=1. if k=='Ceramic' else 0.
@@ -305,7 +308,8 @@ float lit=1.-.38*pow(1.-saturate(face),2.);
 float glimmer=pow(saturate(.5+.5*sin(8.*V.z+3.42*V.y)),8.);
 float2 gauge=(px-float2(637.,167.))/float2(327.,16.);
 float2 edge=smoothstep(-.03,.053,min(gauge,1.-gauge));
-float fill=edge.x*edge.y*(1.-smoothstep(D-.013,D+.003,gauge.x))*step(.001,D);
+float gaugeLevel=D/1.25;
+float fill=edge.x*edge.y*(1.-smoothstep(gaugeLevel-.013,gaugeLevel+.003,gauge.x))*step(.001,D);
 rgb+=float3(.063,.79,.97)*fill;
 float channel=step(793.,px.y);
 float2 meter=(px-float2(112.,750.+channel*57.))/float2(840.,22.);
@@ -453,7 +457,7 @@ return C*float3(.037,.049,.073)+S*gloss*(.12*env+min(Env,3.4)*(.96+edge*3.3));
   # SolenneRoom rebases these parameters when the slider changes, including mid-drain.
   film=h(m,'float tau=B>A?S:R; return B+(A-B)*exp(-max(0.,T-At)/max(.01,tau));',dict(A=scalar('FilmFrom',1),B=scalar('FilmTo',1),S=scalar('SoakTime',.68),R=scalar('DrainTime',1.93),At=scalar('FilmAt',0),T=clock()),1)
   prop(m,refraction_method=u.RefractionMode.RM_2D_OFFSET)
-  lens=h(m,beads,dict(P=pos(),V=node(m,'CameraVectorWS',-831,104),T=clock(),D=film),4)
+  lens=h(m,beads,dict(P=pos(),V=node(m,'CameraVectorWS',-831,104),T=clock(),D=film,WindGain=scalar("WindGain",1)),4)
   wet=h(m,'return A.r;',dict(A=lens),1)
   send(h(m,'return A.gb;',dict(A=lens),2),'REFRACTION')
   send(wet,'OPACITY')
@@ -471,10 +475,10 @@ return tint+bounce*float3(.83,.78,.72)*(1.-.4*saturate(wet-.08))+catchLight*bead
   unlit();transparent()
   uv=node(m,'TextureCoordinate',-1470,412)
   density=scalar('RainDensity',1)
-  send(vec([.29,.56,.85]),'EMISSIVE_COLOR')
+  send(vec([.46,.58,.72]),'EMISSIVE_COLOR')
   send(h(m,weather['opacity'],dict(P=pos(),UV=uv,D=density),1),'OPACITY')
   wp=pos();prop(wp,world_position_shader_offset=u.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
-  send(h(m,weather['flight'],dict(P=wp,UV=uv,T=clock(),D=density)),'WORLD_POSITION_OFFSET')
+  send(h(m,weather['flight'],dict(P=wp,UV=uv,T=clock(),D=density,WindGain=scalar('WindGain',1),Stop=scalar('StopAt',-1))),'WORLD_POSITION_OFFSET')
  elif k in ('Warm','Lit','Dim'):
   unlit()
   send(h(m,'''
@@ -557,20 +561,79 @@ float light=(1.-smoothstep(.18,.52,abs(d-.66)))*step(.13,r);
 float3 car=float3(.84,.84,.72)*(1.-smoothstep(.17,.81,abs(z-2.)))+float3(1.,.019,.014)*(1.-smoothstep(.13,.87,abs(z+2.)));
 return float3(.012,.018,.038)+light*car*3.4;
 ''',dict(P=pos(),T=clock(),C=vec(col))),'EMISSIVE_COLOR')
+ elif k=='Cyan':
+  unlit()
+  send(h(m,"""
+// Only the three shared-edge inlays are inside this part of the room.
+float dy=P.y+281.;
+if(P.y>-179.25)dy=P.y+77.5;
+if(P.y>60.5)dy=P.y-198.5;
+float pixel=max(.025,fwidth(dy));
+if(P.x < -12.35 || P.x > -11.58 || abs(dy)>1.32 || P.z<48.9 || P.z>242.1)return C;
+// Analytic coverage of a 4.6 mm blue core plus opal shoulders.
+// Broadening the profile conserves its energy across subpixel head movements.
+float sigma=sqrt(.195*.195+.18*pixel*pixel);
+float band=(.195/sigma)*exp(-.5*dy*dy/(sigma*sigma));
+float bloom=.105*exp(-3.65*dy*dy);
+float ends=smoothstep(49.,51.,P.z)*(1.-smoothstep(237.,240.,P.z));
+float3 rim=float3(.055,.07,.087)+.058*abs(dy);
+return rim+C*(.46*band+bloom)*ends;
+""",dict(P=pos(),C=vec([v*glow[k] for v in col]))),'EMISSIVE_COLOR')
+ elif k=='Glow':
+  unlit()
+  send(h(m,"""
+// Recessed lights share the lamp dimmer but never the shelf attenuation.
+float2 q=float2(P.x+65.1+47.9*round((-P.x-65.1)/47.9),P.y-(P.y<0.?-269.9:192.1));
+float r=length(q);
+float px=max(.001,max(length(ddx(q)),length(ddy(q))));
+// Guard UVs are offset by 32 in the local soffit exporter. The normal and
+// view drive the two copper highlights. Inner faces pick up warm lamp spill.
+if(Tag.x>20.){
+ float3 copper=float3(.34,.112,.048);
+ float3 R=reflect(-V,N);
+ float edge=pow(1.-saturate(dot(N,V)),3.);
+ float polish=pow(saturate(dot(R,normalize(float3(.61,.28,-.74)))),12.);
+ float streak=pow(saturate(dot(R,normalize(float3(-.29,-.8,-.51)))),8.);
+ float wear=.95+.05*sin(P.x*11.+P.z*7.+P.y*16.);
+ float lamp=saturate(.38+.57*N.z+.32*edge);
+ return copper*wear*(.19+.12*N.y+L*(.2+1.42*lamp))+
+     float3(.86,.47,.24)*(.7*polish+.36*streak+.32*edge)*(.23+L);
+}
+if(P.z>279.0 && P.z<281.45 && r<3.78){
+ float angle=atan2(q.y,q.x+.00001);
+ float ridge=cos(r*19.55)*(1.-smoothstep(.078,.16,px));
+ float flank=cos(52.*angle)*(1.-smoothstep(.14,.26,px));
+ float frost=sin(q.x*51.5+sin(q.y*32.1))*sin(q.y*61.-sin(q.x*24.7))*(1.-smoothstep(.04,.09,px));
+ float outer=smoothstep(1.93,2.15,r);
+ float ripple=lerp(.31*ridge,.37*flank,outer);
+ float bead=exp(-pow(abs(r-2.04)/max(.075,px),2.));
+ float frame=1.-.56*smoothstep(3.19,3.67,r);
+ float lens=(1.+ripple+.06*frost-.24*bead)*(.64+.51*exp(-.32*r*r));
+ float3 glass=float3(.074,.091,.12)*(.83+.33*ripple+.1*frost);
+ float3 R=reflect(-V,N);
+ float gloss=pow(saturate(dot(R,normalize(float3(-.6,.15,-.78)))),32.);
+ return frame*(glass+C*L*.74*float3(1.,1.13,1.42)*lens)+float3(.26,.33,.48)*gloss;
+}
+float shelf=step(395.,-P.x)+step(169.,P.y); float f=lerp(.72,.214+.157*cos(P.x*.041+P.y*.033+P.z*.057),saturate(shelf));float lamp=1.-smoothstep(12.9,13.7,length(P.xy-float2(-148.,180.)));float ring=step(181.,P.y)*step(140.,P.z)*step(P.z,231.)*step(-230.,P.x)*step(P.x,-144.);return C*L*lerp(lerp(f,.67,lamp),1.19,ring);
+""",dict(Tag=node(m,'TextureCoordinate',-1470,412),N=node(m,'PixelNormalWS',-850,415),V=node(m,'CameraVectorWS',-820,305),P=pos(),C=vec([v*glow[k] for v in col]),L=scalar('Lanterns',1))),'EMISSIVE_COLOR')
  elif k in glow:
-  unlit();send(h(m,'float shelf=step(395.,-P.x)+step(169.,P.y); float f=lerp(.72,.214+.157*cos(P.x*.041+P.y*.033+P.z*.057),saturate(shelf));float lamp=1.-smoothstep(12.9,13.7,length(P.xy-float2(-148.,180.)));float ring=step(181.,P.y)*step(140.,P.z)*step(P.z,231.)*step(-230.,P.x)*step(P.x,-144.);return C*L*lerp(lerp(f,.67,lamp),1.19,ring);' if k=='Glow' else 'return C*L+0.*P;',dict(P=pos(),C=vec([v*glow[k] for v in col]),L=scalar('Lanterns',1) if k=='Glow' else constant(1))),'EMISSIVE_COLOR')
+  unlit();send(h(m,'return C*L+0.*P;',dict(P=pos(),C=vec([v*glow[k] for v in col]),L=constant(1))),'EMISSIVE_COLOR')
  elif k=='Sky':
   unlit();prop(m,two_sided=True);send(h(m,'''
 float3 R=-V;
-float2 p=R.xy*6.3;
+float2 p=R.xy*6.3+Drift*float2(-.004,.011);
+float2 q=R.xy*9.7+Drift*float2(-.012,.028);
+float bank=.5+.25*sin(q.x+sin(q.y*.87)+R.z*24.)+.25*cos(q.y*1.71+R.z*35.);
+
 float haze=exp(-abs(R.z)*5.);
 float wisps=sin(p.x*3.+R.z*29.+sin(p.y*4.))*.35+sin(p.y*1.8+R.z*47.)*.19+.51;
+wisps=lerp(wisps,bank,.33);
 float a=atan2(R.y,R.x);
 float3 scatter=lerp(float3(.34,.024,.196),float3(.021,.27,.58),.5+.5*sin(a*11.+.35));
 float3 zenith=float3(.005,.019,.063)+scatter*.47*exp(-abs(R.z-.09)*6.)*(.4+.45*wisps);
 float3 horizon=lerp(float3(.145,.072,.211),float3(.034,.211,.469),smoothstep(.0,.78,R.y));
-return zenith+haze*horizon*(.61+.37*wisps)+float3(.015,.031,.065)*saturate(-R.z);
-''',dict(V=node(m,'CameraVectorWS',-860,0))),'EMISSIVE_COLOR')
+return (1.06-.12*Cover)*(zenith+haze*horizon*(.61+.37*wisps))+float3(.015,.031,.065)*saturate(-R.z);
+''',dict(V=node(m,'CameraVectorWS',-860,0),Drift=scalar('CloudTravel',0),Cover=scalar('CloudCover',.5))),'EMISSIVE_COLOR')
  else:
   if k=='Petrol':col=[.044,.103,.119]
   if k=='Pillow':col=[.184,.052,.026]
@@ -835,4 +898,45 @@ return C*float3(.083,.119,.152)+reflection;
  if '-nullrhi' not in u.SystemLibrary.get_command_line().lower():M.recompile_material(m)
  assert E.save_loaded_asset(m,False)
  mats[k]=m
+# The deck uses its original Rust slot for a dedicated record finish.
+if not subset or 'Vinyl' in subset:
+ name='M_Vinyl'
+ folder=base+'Materials'
+ path=folder+'/'+name
+ m=E.load_asset(path) if E.does_asset_exist(path) else tools.create_asset(name,folder,u.Material,u.MaterialFactoryNew())
+ M.delete_all_material_expressions(m)
+ prop(m,shading_model=u.MaterialShadingModel.MSM_UNLIT)
+ # UV0 covers 304 mm. Fade fine grooves before the subpixel range.
+ send(h(m,"""
+float2 p=(UV-.5)*304.;
+float r=max(length(p),.001);
+float2 n=p/r;
+float aa=max(.09,fwidth(r));
+float3 ink=float3(.014,.022,.034);
+float3 pale=float3(.76,.56,.32);
+if(r<50.){
+ float2 xy=float2(-p.y,p.x);
+ float3 paper=lerp(float3(.072,.022,.015),float3(.36,.11,.049),saturate(.5+.43*n.y));
+ float arc=1.-smoothstep(.34,.34+aa,abs(r-44.));
+ float ring=1.-smoothstep(.45,.45+aa,abs(r-13.));
+ float sunrise=1.-smoothstep(7.1,7.1+aa,length(xy-float2(0.,-25.)));
+ float band=step(.5,frac(xy.y*.25))*smoothstep(-25.,-18.,xy.y);
+ float titles=step(abs(xy.y-24.),5.)*step(abs(xy.x),15.-.65*abs(xy.y-24.))*step(.62,frac(xy.y*.28));
+ return (.075+.65*L)*lerp(paper,pale,saturate(.74*arc+.55*ring+sunrise*(1.-band)+titles*.71));
+}
+float2 h=normalize(V.xy+float2(.12,.77));
+float streak=pow(abs(dot(h,n)),26.);
+float secondary=pow(abs(dot(normalize(V.xy+float2(-.36,-.49)),n)),12.);
+float bands=sin(r*.92+sin(.22*r)+.45*cos(r*.51));
+float groove=cos(r*5.6)*(1.-smoothstep(.28,.56,aa));
+float gap=min(min(abs(r-83.),abs(r-103.)),min(abs(r-122.),abs(r-139.)));
+float land=1.-smoothstep(.32,.32+aa,gap);
+float music=smoothstep(59.,61.,r)*(1.-smoothstep(147.,148.,r))*(1.-.77*land);
+float3 light=float3(.21,.145,.085)*streak+float3(.047,.086,.155)*secondary;
+float edge=1.-smoothstep(.3,.3+aa,abs(r-151.));
+return (.1+.83*L)*(ink*(.66+.58*music)+light*(.15+.85*music)*(.86+.12*bands+.14*groove)+float3(.017,.021,.029)*(.69*land+edge));
+""",dict(L=scalar('Lanterns',1),UV=node(m,'TextureCoordinate',-1470,412),V=node(m,'CameraVectorWS',-820,305))),'EMISSIVE_COLOR')
+ if '-nullrhi' not in u.SystemLibrary.get_command_line().lower():M.recompile_material(m)
+ assert E.save_loaded_asset(m,False)
+ mats['Vinyl']=m
 print('NL_SURFACES',len(mats))

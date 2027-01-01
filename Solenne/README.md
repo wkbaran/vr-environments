@@ -18,7 +18,17 @@ The sections below describe the enhanced source project and its development hist
 
 ![Floor 68](../docs/images/SolenneDaybed.png)
 
-## Packaged VR release
+## Floor 68 update, December 31
+
+Rain and wind strength reach 125%. The rain gauge covers the full range. R restores the last positive value. Adjust roof, exterior, runoff, aircraft and wind volumes independently. Airborne rain, pane drainage, visibility, surface moisture and cloud movement respond over different timescales. The exterior finish on unlit towers is neutral charcoal. Bright signage retains its color.
+
+Each window has its own blind. The ceiling braces meet banded sockets, and the light rails clear the walls and fluted trim. Copper guards surround the pressed glass. The record cabinet has a rebuilt turntable and both plants are on lower shelves. Keep the deck's Vinyl override and the shutter's identity transform when rebuilding.
+
+Regenerate the local fixture overrides from the repository root with Blender in background mode using `--factory-startup --python-exit-code 1 --python Solenne/Tools/fixtures_blender.py --`. Sync the resulting fixtures.json entries into Art/Exchange/kit.json assets. Use `Tools/Author.ps1 import_fixtures` for the standard subset and `Tools/Author.ps1 storm` for the weather materials. For a new map use the separate portable export instructions above.
+
+For matched desktop reviews add `-SolenneDeluge` or `-SolenneAtelier` to `-SolenneReview -RenderOffscreen -nohmd -dx12` with an isolated profile. The enhanced Windows build passed 15 offscreen checks at 1536 x 864. Use `Tools/CheckShipping.ps1` with a Windows folder and a new profile to repeat those checks. Headset comfort and audio still require a physical check.
+
+## Packaged VR release, December 27
 
 The December 27 enhanced build uses the Windows Shipping target. Launch the installed Windows/Solenne.exe with `-vr -dx12` and an active OpenXR runtime. The installed 30 files matched the archive by size and SHA-256. The cook completed without errors, with three cache deprecation warnings. The public source map is a separate export.
 

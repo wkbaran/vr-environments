@@ -15,7 +15,8 @@ with bpy.data.libraries.load(str(root/'Art/Glacier/Glacier.blend'),link=False) a
  pieces.objects=['SM_Octavo','SM_Dial','SM_Coffer','SM_Glacier']
 book_count=0
 def add(key,x=0,y=0,z=0,yaw=0,s=1,over=None):
- if key in ('Kilim1','Kilim2','Pane','CrossRain','Squall','Backdrop','Fig'):return
+ if key in ('Kilim1','Kilim2','Pane','CrossRain','Squall','Backdrop'):return
+ if key=='Fig' and x>-3:return
  if key=='Down' and fitted.is_file():key='Lustre'
  global book_count
  if key=='Monographs':
