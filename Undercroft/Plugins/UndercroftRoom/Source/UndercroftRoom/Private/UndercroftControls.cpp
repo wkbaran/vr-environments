@@ -1,10 +1,14 @@
 #include "UndercroftControls.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
 #include "UnrealClient.h"
 #include "Components/StaticMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/LocalPlayer.h"
@@ -31,13 +35,22 @@ struct FZone {
     bool Contains(FVector2D P,double R) const { return P.X>=X0-R && P.X<=X1+R && P.Y>=Y0-R && P.Y<=Y1+R; }
 };
 #include "RoomData.inl"
+// The glass is continuous. Only changing views can cross from room to landing.
+// Clear deck between the sill, guard feet, stair stringers and service return.
+constexpr FZone Patio={12,-126,199,281,260};
+constexpr FZone PatioProps[]={{21,129,88,204,174},{11,204,78,281,100}};
 bool Free(FVector2D P,double R) {
-    if (P.ContainsNaN() || !FloorBox.Contains(P,-R)) return false;
-    for(auto& Z:Zones) if(Z.Contains(P,R))return false;
+    if (P.ContainsNaN())return false;
+    if (Patio.Contains(P,-R)){
+        for(const auto& Z:PatioProps)if(Z.Contains(P,R))return false;
+        return true;
+    }
+    if (!FloorBox.Contains(P,-R))return false;
+    for(const auto& Z:Zones)if(Z.Contains(P,R))return false;
     return true;
 }
 FString File() {return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/(FParse::Param(FCommandLine::Get(),TEXT("UndercroftReview"))?TEXT("UndercroftReviewSettings.ini"):TEXT("UndercroftSettings.ini")));}
-constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Forest"),TEXT("Runoff"),TEXT("Lanterns")};
+constexpr const TCHAR* Items[]={TEXT("Master"),TEXT("Roof"),TEXT("Exterior"),TEXT("Runoff"),TEXT("Lanterns"),TEXT("Rail"),TEXT("WindVolume"),TEXT("WindStrength"),TEXT("City"),TEXT("Motors"),TEXT("Equipment")};
 inline FVector2D Slide(FVector2D From,FVector2D Delta)
 {
     if (!Free(From,Radius) || Delta.ContainsNaN()) return From;
@@ -67,7 +80,7 @@ struct FArc
 {
     TArray<FVector,TInlineAllocator<82>> Path;
     bool Valid=false;
-    void Trace(FVector Start,FVector Forward)
+    void Trace(FVector Start,FVector Forward,bool Outside)
     {
         Path.Reset();Valid=false;
         Path.Add(Start);
@@ -76,8 +89,9 @@ struct FArc
             const double T=I*.014;
             FVector V=Start+Forward*(460.*T)-FVector(0,0,490.*T*T);
             const FVector2D P(V);
-            bool Hit=!FloorBox.Contains(P,0) || V.Z>FloorBox.Top;
-            for (const FZone& Z: Zones)
+            const auto& Bounds=Outside?Patio:FloorBox;
+            bool Hit=!Bounds.Contains(P,0) || V.Z>Bounds.Top;
+            for (const FZone& Z: Outside?MakeArrayView(PatioProps):MakeArrayView(Zones))
                 if (V.Z<=Z.Top && Z.Contains(P,0)) {Hit=true;break;}
             if (!Hit && V.Z<=0.)
             {
@@ -129,9 +143,13 @@ void AUndercroftPawn::Load(){
     Config.Read(Undercroft::File());
     auto Read=[&](const TCHAR* K,int V,int Hi){int N=V; Config.GetInt(TEXT("Room"),K,N);return FMath::Clamp(N,0,Hi);};
     // Keep keyboard increments at five percent. Pointer input is resolved to permille.
-    Rain=Read(TEXT("RainPermille"),1000,1000);
-    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainPermille"),1000,1000));
-    for(int i=0;i<5;++i) Levels[i]=Read(Undercroft::Items[i],20,i==4?30:20);
+    Rain=Read(TEXT("RainPermille"),1000,MaxRain);
+    LastRain=Rain?Rain:FMath::Max(1,Read(TEXT("LastRainPermille"),1000,MaxRain));
+    static_assert(UE_ARRAY_COUNT(Levels)==UE_ARRAY_COUNT(Undercroft::Items));
+    const int Legacy=Read(TEXT("Forest"),20,20);
+    for(int i=0;i<int(UE_ARRAY_COUNT(Levels));++i)
+        Levels[i]=Read(Undercroft::Items[i],i==2||i==5||i>=8?Legacy:20,LevelLimit(i));
+    LightsOut=Read(TEXT("LightsOut"),0,1)!=0;
     Seat=0;
     Speed=Read(TEXT("Speed"),1,2);Turn=Read(TEXT("Turn"),1,2);
 }
@@ -140,7 +158,8 @@ void AUndercroftPawn::Save(){
     auto Write=[&](const TCHAR* K,int N){Config.SetString(TEXT("Room"),K,*FString::FromInt(N));};
     Write(TEXT("Rain"),Rain>0?1:0);
     Write(TEXT("RainPermille"),Rain);Write(TEXT("LastRainPermille"),LastRain);
-    for(int i=0;i<5;++i)Write(Undercroft::Items[i],Levels[i]);
+    Write(TEXT("LightsOut"),LightsOut?1:0);
+    for(int i=0;i<int(UE_ARRAY_COUNT(Levels));++i)Write(Undercroft::Items[i],Levels[i]);
     Write(TEXT("Speed"),Speed);Write(TEXT("Turn"),Turn);
     const FString Path=Undercroft::File();
     Dirty=!(Config.Write(Path+TEXT(".tmp")) && IFileManager::Get().Move(*Path,*(Path+TEXT(".tmp")),true));
@@ -156,18 +175,45 @@ void AUndercroftPawn::EndPlay(const EEndPlayReason::Type Reason){
 }
 void AUndercroftPawn::ApplyLevels(){
     for(auto& S:Sounds)if(auto* C=S.C.Get())C->SetVolumeMultiplier(S.Base*Levels[0]*Levels[S.Index]/400.f);
-    const float Bright=Levels[4]/20.f;
+    const float Bright=LightsOut?0.f:Levels[4]/20.f;
+    for(auto& Ref:RainMats)if(auto* M=Ref.Get()){
+        const FName Name=M->GetMaterial()->GetFName();
+        if(Name=="M_ValleyRain" || Name=="M_PaneRain")M->SetScalarParameterValue(TEXT("WindGain"),Levels[7]/20.f);
+    }
+    UpdateRainHaze(0.f);
     for(auto& L:Lights)if(auto* C=L.C.Get())C->SetIntensity(L.Base*Bright);
     for(auto& L:Lamps)if(auto* M=L.Get())M->SetScalarParameterValue(TEXT("Lanterns"),Bright);
 }
 void AUndercroftPawn::SetRain(int Value){
-    const int Next=FMath::Clamp(Value,0,1000);
+    const int Next=FMath::Clamp(Value,0,MaxRain);
     if(Next==Rain)return;
     Rain=Next;
     if(Rain)LastRain=Rain;
     ApplyRain();Changed();
 }
+// Thicker curtains at street scale. Keep the 2.9 m clear start and existing height falloff.
+void AUndercroftPawn::UpdateRainHaze(float Dt,bool Initial){
+    auto* Fog=RainHaze.Get();
+    if(!Fog)return;
+    const float Target=FMath::Square(FMath::Max(0.f,(Rain*.001f-.35f)/.9f));
+    if(Initial) Haze=Target;
+    Haze+=(Target-Haze)*(1.f-FMath::Exp(-Dt/(Target>Haze?1.2f:2.2f)));
+    const float T=GetWorld()->GetTimeSeconds();
+    const float Gust=FMath::Clamp(.48f+.31f*FMath::Sin(.207f*T+.62f)
+        +.24f*FMath::Sin(.12f*T+1.3f)+.17f*FMath::Sin(.45f*T-.7f)+.09f*FMath::Sin(.73f*T+1.7f),0.f,1.f);
+    const float Wind=Levels[7]/20.f;
+    if(WindLoop)WindLoop->SetVolumeMultiplier(.145f*Levels[0]*Levels[6]/400.f*Wind*(.55f+.65f*Gust));
+    const float Curtain=Haze*(.82f+.18f*FMath::Min(1.f,Wind*Gust));
+    const float Depth=.041f+.074f*Curtain;
+    if(Initial || FMath::Abs(Depth-LastDepth)>.0006f || (Haze<.0001f && LastDepth!=.041f)){
+        LastDepth=Haze<.0001f?.041f:Depth;
+        Fog->SetFogDensity(LastDepth);
+        if(auto* Sky=StormSky.Get())Sky->SetScalarParameterValue(TEXT("RainCurtain"),Curtain);
+        Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(.078f,.091f,.11f),FLinearColor(.103f,.114f,.131f),Curtain));
+    }
+}
 void AUndercroftPawn::ApplyRain(bool Initial){
+    UpdateRainHaze(0.f,Initial);
     // Preserve the last density while drops already on the roof and glass drain.
     const float Density=LastRain/1000.f;
     const float Gain=Rain?FMath::Pow(Density,.72f):.00001f;
@@ -190,7 +236,8 @@ void AUndercroftPawn::ApplyRain(bool Initial){
             M->SetScalarParameterValue(TEXT("FilmAt"),Now);
             continue;
         }
-        M->SetScalarParameterValue(TEXT("RainDensity"),Rain?Density:0.f);
+        const bool Air=M->GetMaterial()->GetFName()=="M_ValleyRain";
+        M->SetScalarParameterValue(TEXT("RainDensity"),Rain||(Air&&!Initial)?Density:0.f);
         M->SetScalarParameterValue(TEXT("DryStart"),!Rain && Initial?1.f:0.f);
         M->SetScalarParameterValue(TEXT("StopAt"),Rain?-1.f:Now);
     }
@@ -206,6 +253,7 @@ void AUndercroftPawn::InitRoom(APlayerController* PC){
     // One weather instance per surface type, including the repeated fronds.
     TMap<UMaterialInterface*,UMaterialInstanceDynamic*> Films;
     for(TActorIterator<AActor> It(GetWorld());It;++It){
+        if(auto* Fog=It->FindComponentByClass<UExponentialHeightFogComponent>()) RainHaze=Fog;
         if(It->ActorHasTag("TrainSound")){
             Rail=It->FindComponentByClass<UAudioComponent>();
             if(Rail.IsValid())RailGain=Rail->VolumeMultiplier;
@@ -229,7 +277,10 @@ void AUndercroftPawn::InitRoom(APlayerController* PC){
                 int Index=N=="A_CanopyRain"?1:(N=="A_BasinRain"||N=="A_RainExterior"?2:3);
                 float Tail=N=="A_CanopyRain"?1.55f:N=="A_BasinRain"?3.3f:N=="A_RainExterior"?1.25f:
                            N=="A_EaveWest"?13.f:N=="A_EaveEast"?16.f:N=="A_RunoffWest"?14.f:0.f;
-                if(It->ActorHasTag("LocalHum")){Index=2;Tail=-1.f;}
+                if(It->ActorHasTag("LocalHum")){
+                    Index=N=="A_DuctedFan"?9:(N=="A_Chiller"||N=="A_Extractor"?10:8);
+                    Tail=-1.f;
+                }
                 if(N=="A_Downpipe"){Index=3;Tail=9.f;}
                 if(Tail!=0)Sounds.Add({C,C->VolumeMultiplier,Index,Tail});
             }
@@ -238,6 +289,7 @@ void AUndercroftPawn::InitRoom(APlayerController* PC){
         auto* C=It->FindComponentByClass<UStaticMeshComponent>();
         if(!C || !C->GetStaticMesh() || !C->GetMaterial(0))continue;
         const FName N=C->GetMaterial(0)->GetFName();
+        if(N=="M_Sky")StormSky=C->CreateDynamicMaterialInstance(0);
         float Drain=0.f;
         auto* Surface=C->GetMaterial(0);
         if(Surface->GetScalarParameterValue(FMaterialParameterInfo(TEXT("DrainTime")),Drain) && Drain>0.f){
@@ -268,7 +320,17 @@ void AUndercroftPawn::InitRoom(APlayerController* PC){
     Trail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
     Trail->SetCastShadow(false);Trail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Trail->SetCanEverAffectNavigation(false);Trail->SetVisibility(false);Trail->RegisterComponent();
+    if(auto* Air=LoadObject<USoundWave>(nullptr,TEXT("/Game/Retreat/V2/Nocturne/Audio/A_TerraceAir"))){
+        WindLoop=NewObject<UAudioComponent>(this);
+        WindLoop->bAutoActivate=false;
+        WindLoop->bAllowSpatialization=false;
+        WindLoop->SetSound(Air);
+        WindLoop->RegisterComponent();
+        WindLoop->SetLowPassFilterEnabled(true);
+        WindLoop->SetLowPassFilterFrequency(720.f);
+    }
     ApplyLevels();ApplyRain(true);Choose(Seat);Ready=true;
+    if(WindLoop)WindLoop->Play();
     UE_LOG(LogTemp,Display,TEXT("Undercroft ready: seat %d, rain %d%%, %d sounds, %d lights, %d shaders, %d weather"),
         Seat,(Rain+5)/10,Sounds.Num(),Lights.Num(),Lamps.Num(),RainMats.Num());
 }
@@ -304,7 +366,7 @@ void AUndercroftPawn::Preview(float Seconds)
         StableDirection=FMath::Lerp(StableDirection,Direction,Response((AimTurn-.004)/.033)).GetSafeNormal();
     }
     Undercroft::FArc Arc;
-    Arc.Trace(StableOrigin,StableDirection);
+    Arc.Trace(StableOrigin,StableDirection,Seat==Railing);
     CanLand=Arc.Valid;
     UE_LOG(LogTemp,VeryVerbose,TEXT("Aim from %s to %s valid %d"),*Arc.Path[0].ToString(),*Arc.Path.Last().ToString(),int(CanLand));
     Landing=FVector2D(Arc.Path.Last());
@@ -410,7 +472,9 @@ void AUndercroftPawn::Choose(int I){
     if(Stereo)Align=6;
 }
 void AUndercroftPawn::Glide(FVector2D Axis,float Dt){
-    if(Seat==Railing || Axis.ContainsNaN() || Axis.Size()<=.26 || Dt<=0 || Dt>.15f)return;
+    if(Axis.ContainsNaN() || Axis.Size()<=.26 || Dt<=0 || Dt>.15f)return;
+    // The railing starts on clear floor, so glide immediately without a seat exit.
+    if(Seat==Railing)Seated=false;
     if(Seated){
         auto& S=Undercroft::Seats[Seat];
         FVector2D Exit(S.ExitX,S.ExitY);
@@ -449,7 +513,7 @@ void AUndercroftPawn::Tick(float Dt){
         const double Separation=FMath::Max(0.,FMath::Abs(TrackY)-2200.);
         const float Gain=FMath::Max(0.,1.-Separation/7800.);
         Source->SetWorldLocation(FVector(1200,TrackY,145.));
-        Source->SetVolumeMultiplier(RailGain*Levels[0]*Levels[2]/400.f*Gain*Gain);
+        Source->SetVolumeMultiplier(RailGain*Levels[0]*Levels[5]/400.f*Gain*Gain);
     }
     if(auto* Beam=PassingLight.Get()){
         const double Lead=(Clock-14.)*1280.+835.;
@@ -489,6 +553,167 @@ void AUndercroftPawn::Tick(float Dt){
         Stereo=XR;Camera->bLockToHmd=Stereo;
         if(!Ready)InitRoom(PC);else Choose(Seat);
         Align=Stereo?6:0;
+    }
+    HazeStep+=Dt;
+    if(HazeStep>=.033f){UpdateRainHaze(HazeStep);HazeStep=0.f;}
+    if(!Stereo && !GIsEditor && FParse::Param(FCommandLine::Get(),TEXT("UndercroftReview"))
+        && FParse::Param(FCommandLine::Get(),TEXT("UndercroftDeluge"))
+        && FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))
+        && FParse::Param(FCommandLine::Get(),TEXT("nohmd"))){
+        static int Frame=0;
+        ++Frame;
+        struct FStormShot {const TCHAR* Name; int Level; double X,Y,Z,Pitch,Yaw;};
+        static constexpr FStormShot StormShots[]={
+            {TEXT("Clear"),0,161,12,166,10,-26},
+            {TEXT("Shower"),500,161,12,166,10,-26},
+            {TEXT("Steady"),1000,161,12,166,10,-26},
+            {TEXT("Downpour"),1250,161,12,166,10,-26},
+            {TEXT("Street"),1250,161,12,166,-22,-27},
+            {TEXT("Towers"),1250,161,12,166,27,25},
+            {TEXT("Divan"),1250,-55,-179,127,-4,37},
+            {TEXT("Daybed"),1250,-222,-58,129,-12,5},
+            {TEXT("DrySeat"),0,-222,-58,129,-12,5}
+        };
+        static constexpr FStormShot Repairs[]={
+            {TEXT("Entry"),1000,-657,207,111,-5,142},
+            {TEXT("Hooks"),1000,-696,280,142,-3,158},
+            {TEXT("Boots"),1000,-705,269,72,-22,149},
+            {TEXT("Fittings"),1000,-144,-299,184,50,-92},
+            {TEXT("Drain"),1000,-109,-270,96,-7,-100},
+            {TEXT("Sign"),1000,104,186,124,-15,91},
+            {TEXT("Leads"),1000,-132,1,163,45,0},
+            {TEXT("Line"),1000,-504,263,108,-16,86},
+            {TEXT("Labels"),1000,-492,26,92,-29,174},
+            {TEXT("Flux"),1000,-454,-308,123,-15,-97},
+            {TEXT("Ceiling"),1000,-308,-177,175,62,-86},
+            {TEXT("TowerClear"),0,161,12,166,30,28},
+            {TEXT("Sleeves"),1000,-710,309,141,0,177},
+            {TEXT("Satchel"),1000,-748,301,61,-19,129},
+            {TEXT("RainAtRail"),1250,161,12,166,9,-27},
+            {TEXT("Wiring"),0,-291,-129,214,68,-106},
+            {TEXT("Return"),0,153,-109,152,61,157},
+            {TEXT("NightSeat"),0,-222,-58,129,-12,5},
+            {TEXT("PanelCheck"),0,-222,-58,129,-12,5}
+        };
+        static constexpr FStormShot DetailShots[]={
+            {TEXT("Seat"),1000,-422,155,117,-39,167},
+            {TEXT("Cloth"),1000,-710,320,142,0,177},
+            {TEXT("Cup"),1000,-519,6,117,-43,163},
+            {TEXT("Overhead"),1000,-189,-124,164,64,-91},
+            {TEXT("Stairs"),1000,112,19,162,12,-82},
+            {TEXT("Books"),1000,-197,12,110,-44,-8},
+            {TEXT("Workbench"),1000,-407,-302,151,-47,-92},
+            {TEXT("Patio"),1000,157,139,160,-24,-110},
+            {TEXT("Light"),0,138,-89,157,18,-85},
+            {TEXT("Console"),0,-525,241,155,-38,92},
+            {TEXT("Slab"),0,-230,-141,193,69,-66}
+        };
+        static constexpr FStormShot BenchFitShots[]={
+            {TEXT("Meter"),1000,-397,-310,129,-39,-82},
+            {TEXT("Bench"),1000,-431,-232,145,-19,-85},
+            {TEXT("Mug"),1000,-524,-352,109,-22,-88},
+            {TEXT("Ratchet"),1000,-359,-356,107,-26,-81},
+            {TEXT("Grip"),1000,-352,-367,89,-4,-92},
+            {TEXT("Worktop"),1000,-500,-298,147,-32,-97},
+            {TEXT("Parcel"),1000,-429,292,174,4,99},
+            {TEXT("ShelfSide"),1000,-474,312,175,6,54},
+            {TEXT("Galley"),1000,-689,30,120,-28,-91},
+            {TEXT("KickLeft"),1000,-685,-92,21,-8,-90},
+            {TEXT("KickRight"),1000,-678.6,-92,21,-8,-90},
+            {TEXT("Corner"),1000,-717,-151,8,-2,-26},
+            {TEXT("Return"),1000,-527,-233,36,-21,-140},
+            {TEXT("FloorLeft"),0,-678,20,93,-22,-90},
+            {TEXT("FloorRight"),0,-671.6,20,93,-22,-90},
+            {TEXT("DarkLeft"),0,-697,-69,45,-17,-90},
+            {TEXT("DarkRight"),0,-690.6,-69,45,-17,-90}
+        };
+        const bool BenchFit=FParse::Param(FCommandLine::Get(),TEXT("UndercroftBenchFit"));
+        static constexpr FStormShot ClearanceShots[]={
+            {TEXT("Entryway"),1000,-643,280,106,-5,165},
+            {TEXT("Threshold"),1000,-706,209,95,-5,145},
+            {TEXT("SatchelSide"),1000,-763,306,47,-9,105},
+            {TEXT("Counter"),1000,-687,237,118,-28,-141},
+            {TEXT("Cabinet"),1000,-727,230,78,-14,-142},
+            {TEXT("Throw"),1000,-168,-95,92,-24,-10},
+            {TEXT("Fringe"),1000,-151,-67,54,-12,-33},
+            {TEXT("Clamps"),0,-162,307,213,20,53},
+            {TEXT("Brackets"),0,-144,185,136,-1,32},
+            {TEXT("Shelving"),0,-204,134,135,-5,43},
+            {TEXT("Pack"),0,-703,317,59,-17,153},
+            {TEXT("WindowPipes"),0,-118,-314,216,18,-37},
+            {TEXT("RackEnd"),0,-105,145,114,10,47},
+            {TEXT("DoorGap"),0,-746,219,136,-6,120},
+            {TEXT("OuterRail"),0,138,178,170,20,137}
+        };
+        const bool Clearance=!BenchFit && FParse::Param(FCommandLine::Get(),TEXT("UndercroftClearance"));
+        const bool Detail=!BenchFit && !Clearance && FParse::Param(FCommandLine::Get(),TEXT("UndercroftDetail"));
+        const bool Refit=!BenchFit && !Clearance && !Detail && FParse::Param(FCommandLine::Get(),TEXT("UndercroftRefit"));
+        const auto* Shots=BenchFit?BenchFitShots:Clearance?ClearanceShots:Detail?DetailShots:Refit?Repairs:StormShots;
+        if(Frame>=90){
+            const int Id=(Frame-90)/30,Age=(Frame-90)%30;
+            if(Id>=int(BenchFit?UE_ARRAY_COUNT(BenchFitShots):Clearance?UE_ARRAY_COUNT(ClearanceShots):Detail?UE_ARRAY_COUNT(DetailShots):Refit?UE_ARRAY_COUNT(Repairs):UE_ARRAY_COUNT(StormShots))){
+                if(BenchFit)LightsOut=false;
+                const float Dry=LastDepth;
+                SetRain(1000);Activate(5,1);
+                bool Ok=StormSky.IsValid() && Rain==1050 && Dry==.041f && Rail.IsValid() && Express.Num()==4;
+                CheckPanel(Ok);Ok &= WindLoop!=nullptr;
+                if(FParse::Param(FCommandLine::Get(),TEXT("UndercroftMigration"))){
+                    // Run this test exclusively on the isolated review INI.
+                    FFileHelper::SaveStringToFile(TEXT("[Room]\nForest=9\nRoof=14\nRainPermille=740\nLanterns=17\n"),*Undercroft::File());
+                    Load();
+                    Ok &= Levels[1]==14 && Levels[2]==9 && Levels[5]==9 && Levels[8]==9 &&
+                          Levels[9]==9 && Levels[10]==9 && Levels[4]==17 && !LightsOut && Rain==740;
+                    ResetDefaults();
+                }
+                SetRain(1400);Save();Load();ApplyRain(true);
+                Ok &= Rain==MaxRain && !Dirty && LastDepth>.10f;
+                if(auto* Sky=StormSky.Get())Ok &= Sky->K2_GetScalarParameterValue(TEXT("RainCurtain"))>.8f;
+                bool Air=false,Pane=false;
+                for(auto& Ref:RainMats)if(auto* Mat=Ref.Get()){
+                    const FName Name=Mat->GetMaterial()->GetFName();
+                    if(Name=="M_ValleyRain")Air=Mat->K2_GetScalarParameterValue(TEXT("RainDensity"))==1.25f;
+                    if(Name=="M_PaneRain")Pane=Mat->K2_GetScalarParameterValue(TEXT("FilmTo"))==1.25f;
+                }
+                SetRain(0);Save();Load();Ok &= !Dirty && !Rain && LastRain==MaxRain;
+                SetRain(LastRain);Ok &= Rain==MaxRain && Air && Pane;
+                SetRain(1000);Save();
+                const auto Result=FString::Printf(TEXT("checks=%s air=%d glass=%d dry=%.3f train=%d rail=%d"),
+                    Ok?TEXT("PASS"):TEXT("FAIL"),int(Air),int(Pane),Dry,Express.Num(),int(Rail.IsValid()));
+                FFileHelper::SaveStringToFile(Result,*(FPaths::ProjectSavedDir()/TEXT("DelugeResults.txt")));
+                FPlatformMisc::RequestExit(false);return;
+            }
+            const auto& Shot=Shots[Id];
+            if(!Age){
+                if(BenchFit)LightsOut=FString(Shot.Name).StartsWith(TEXT("Dark"));
+                if(Refit)LightsOut=FString(Shot.Name)==TEXT("NightSeat");
+                SetRain(Shot.Level);ApplyRain(true);ApplyLevels();
+                SetActorLocationAndRotation(FVector(Shot.X,Shot.Y,0),FRotator(0,Shot.Yaw,0));
+                Camera->SetRelativeLocationAndRotation(FVector(0,0,Shot.Z),FRotator(Shot.Pitch,0,0));
+            }
+            const bool Sweep=Clearance ? (Id==7 || Id==8 || Id==11 || Id==12) : Detail && (Id==3 || Id==10 || Id==1);
+            if(Sweep && Age>=18 && Age<=26){
+                const double Step=double(Age-22);
+                SetActorLocationAndRotation(FVector(Shot.X+Step*1.25,Shot.Y+Step*.55,0),FRotator(0,Shot.Yaw+Step*.68,0));
+                const FString Dir=FPaths::ProjectSavedDir()/TEXT("DelugeReview");
+                const FString Name=Age==22?FString(Shot.Name):FString::Printf(TEXT("%s%02d"),Shot.Name,Age);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dir/(Name+TEXT(".png"))),false,false);
+                return;
+            }
+            if(Refit && (Id==3||Id==10) && Age>=22 && Age<27){
+                const FString Path=FPaths::ProjectSavedDir()/TEXT("DelugeReview");
+                const FString Name=Age==22 ? FString(Shot.Name) : FString::Printf(TEXT("%s%d"),Shot.Name,Age-22);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Path/(Name+TEXT(".png"))),false,false);
+                return;
+            }
+            if(Refit && Age==3 && Id==int(UE_ARRAY_COUNT(Repairs))-1)ShowPanel(true);
+            if(Age==22 || (!BenchFit && !Clearance && !Detail && !Refit && Id==3 && Age>=23 && Age<28)){
+                const FString Dir=FPaths::ProjectSavedDir()/TEXT("DelugeReview");
+                IFileManager::Get().MakeDirectory(*Dir,true);
+                FString Name=Age==22?FString(Shot.Name):FString::Printf(TEXT("Motion%d"),Age-22);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Dir/(Name+TEXT(".png"))),false,false);
+            }
+        }
+        return;
     }
 #if !WITH_EDITOR
     // The installed build can prove it rendered without running the editor test suite.
@@ -614,7 +839,7 @@ void AUndercroftPawn::Tick(float Dt){
         if(Frame==550){SetActorLocationAndRotation(FVector(-222,-58,0),FRotator(0,5,0));Camera->SetRelativeLocationAndRotation(FVector(0,0,129),FRotator(-5,0,0));}
         if(Frame==565){
             Choose(Railing);
-            bool Ok=Seat==Railing && !Undercroft::Free(Anchor,0.);
+            bool Ok=Seat==Railing && Undercroft::Free(Anchor,Undercroft::Radius);
             for (auto Head:{FVector(10,23,122),FVector(-15,27,0),FVector(-21,2,178)}) {
                 PlaceTracked(Head,61.);
                 const auto Eye=GetActorTransform().TransformPosition(Head);
@@ -622,11 +847,26 @@ void AUndercroftPawn::Tick(float Dt){
             }
             Choose(Railing);
             Glide(FVector2D(0,1),.04f);
-            Ok &= Seated && Anchor.Equals(FVector2D(161,12),.01);
+            Ok &= !Seated && Anchor.X>161 && Anchor.X<165;
+            using namespace Undercroft;
+            Ok &= Slide(Anchor,{0,400}).Y>250 && Slide(Anchor,{0,-400}).Y< -98;
+            Ok &= Slide(Anchor,{500,0}).X<=175 && Slide(Anchor,{-500,0}).X>=36;
+            Ok &= Slide({161,169},{-240,0}).X>112 && !Free({55,168},Radius);
+            FArc TestArc;
+            TestArc.Trace({155,10,113},FVector(0,1,-.85).GetSafeNormal(),true);
+            Ok &= TestArc.Valid && TestArc.Path.Last().Y>100;
+            TestArc.Trace({155,10,113},FVector(-1,0,0),true);
+            Ok &= !TestArc.Valid;
+            TestArc.Trace({-55,11,125},FVector(1,0,-.5).GetSafeNormal(),false);
+            Ok &= !TestArc.Valid;
+            TestArc.Trace({155,10,113},FVector(1,0,-.5).GetSafeNormal(),true);
+            Ok &= !TestArc.Valid;
+            TestArc.Trace({155,10,113},FVector(0,-1,0),true);
+            Ok &= !TestArc.Valid;
             Choose((Seat+1)%ViewCount);
             Ok &= Seat==0 && Lift==0.;
             Choose(Railing);
-            UE_LOG(LogTemp,Display,TEXT("Undercroft rail alignment, hold and cycle %s"),Ok?TEXT("PASS"):TEXT("FAIL"));
+            UE_LOG(LogTemp,Display,TEXT("Undercroft rail alignment, glide, teleport, boundaries and cycle %s"),Ok?TEXT("PASS"):TEXT("FAIL"));
         }
         if(Frame==590)Camera->SetRelativeRotation(FRotator(-62,0,0));
         if(Frame==615)Camera->SetRelativeRotation(FRotator(-13,-83,0));
@@ -655,7 +895,7 @@ void AUndercroftPawn::Tick(float Dt){
         if(Frame==315){
             UE_LOG(LogTemp,Display,TEXT("Tracked %d express cars, rail audio %d"),Express.Num(),int(Rail.IsValid()));
             bool Ok=true;
-            for(int Test:{437,0,1000}){
+            for(int Test:{437,0,1250,1000}){
                 SetRain(Test);Save();Rain=-1;Load();
                 Ok=Ok&&!Dirty&&Rain==Test&&Seat==0&&(Test||LastRain==437);
             }
@@ -717,6 +957,7 @@ void AUndercroftPawn::Tick(float Dt){
         auto* Wand=G.Wand.Get();
         Grip(G,Down(4+I),Stereo&&Wand&&Wand->IsTracked(),Wand?Wand->GetComponentTransform():FTransform::Identity);
     }
+    if(Just(EKeys::L))ToggleLights();
     if(Just(EKeys::R))SetRain(Rain?0:LastRain);
     for(int i=0;i<3;i++)if(Just(i==0?EKeys::Eight:i==1?EKeys::Six:EKeys::Seven))
         Slider(i+1,Levels[i+1]>5?5:20);
@@ -741,7 +982,7 @@ void AUndercroftPawn::Tick(float Dt){
     if(Click&&!HeldClick){
         using Undercroft::EPad;
         EPad P=Undercroft::Gesture(Axis(1));
-        if(P==EPad::Aim && Seat!=Railing)Aiming=true;
+        if(P==EPad::Aim)Aiming=true;
         else if(P==EPad::Next)Choose((Seat+1)%ViewCount);
         else if(P==EPad::Home)Choose(0);
         else if(P==EPad::Left||P==EPad::Right)Place(Eyes(),P==EPad::Left?-Snap:Snap);

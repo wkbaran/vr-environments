@@ -3,6 +3,7 @@ Build the packed mask once with node Tools/oxide.cjs before first import.
 Only structural slots on the surrounding architecture are eligible.
 """
 from pathlib import Path
+import runpy
 import unreal as u
 from collections import Counter
 p=Path(__file__).resolve().parents[1]
@@ -56,6 +57,10 @@ def custom(label,n,x,y,code,**pins):
  s=tag+'\n'+code
  if tag in existing:
   a=existing[tag]
+  if label=='bounce' and len(a.get_editor_property('inputs'))==4:
+   a.modify()
+   prop(a,inputs=list(a.get_editor_property('inputs'))+[prop(u.CustomInput(),input_name='P')])
+   link(pins['P'],a,'P')
   if a.get_editor_property('code')!=s:
    a.modify();a.set_editor_property('code',s)
   return a
@@ -141,6 +146,7 @@ deposits+=dripMask*.32*smoothstep(.26,.8,.54*B.g+.46*A.g);
 return float4(stain*.36,saturate(metalEdge),saturate(.72*deposits+.44*shadows+.12*track),weather);
 """
 ports=['BASE_COLOR','METALLIC','NORMAL','ROUGHNESS','EMISSIVE_COLOR']
+graphite=runpy.run_path(str(p/'Tools/driving_rain.py'))['graphite']
 def apply(k):
  global m,existing
  original=base+'Materials/M_'+k
@@ -166,7 +172,8 @@ def apply(k):
    samples.append(a)
   broad,macro,fine=samples
  else:
-  pos=normal=broad=macro=fine=None
+  normal=broad=macro=fine=None
+  pos=next(n for n in M.get_inputs_for_material_expression(m,existing['// Quay oxide wear']) if isinstance(n,u.MaterialExpressionWorldPosition))
  w=custom('wear',4,-694,2150,exposure,P=pos,N=normal,A=broad,B=macro,D=fine)
  rock=k=='Concrete'
  color="""
@@ -181,6 +188,10 @@ float3 c=C*(1.+.31*W.w-.56*W.z);
 c=lerp(c,float3(.117,.055,.022)*(.47+D.r),W.x*.78);
 return lerp(c,float3(.267,.235,.181),saturate(.34*W.y+.17*W.w*A.r+.05*W.z*D.r));
 """
+ if k in ('Steel','Skin','Concrete','Dark'):
+  # Preserve the existing grain, rust, wear and panel seams.
+  body,expr=color.rsplit('return ',1)
+  color=body+graphite(expr.strip().rstrip(';'))
  a=custom('rgb',3,37,2050,color,C=old['BASE_COLOR'],W=w,D=fine,A=broad)
  prop(a,desc='Exterior wear')
  bind(a,'BASE_COLOR')
@@ -190,11 +201,14 @@ return lerp(c,float3(.267,.235,.181),saturate(.34*W.y+.17*W.w*A.r+.05*W.z*D.r));
   if not value and not existing:value=node('Constant',-464,2532,r=.12)
   bind(custom('metal',1,37,2580,'return lerp(M*(1.-.97*W.x),.85,W.y);',M=value,W=w),'METALLIC')
  # Modulate the existing environment response, keeping wet highlights on exposed ridges.
- bind(custom('bounce',3,37,2870,"""
-float3 c=E*(1.-.42*W.x)*( .74+.79*W.w-.64*W.z)+float3(.011,.015,.019)*W.w*(1.-W.z);
+ response="""
+float3 local=lerp(E,dot(E,float3(.213,.715,.072)).xxx,.5*smoothstep(.01,.075,E.r-E.g));
+float3 c=local*(1.-.42*W.x)*( .74+.79*W.w-.64*W.z)+float3(.011,.015,.019)*W.w*(1.-W.z);
 float3 oxide=float3(.029,.0095,.0035)*(.23+.73*A.r+.48*D.b)*(1.-.64*W.w);
 return c+oxide*W.x+W.y*float3(.063,.074,.085)*(.48+.74*D.r);
-""" if not rock else """return E*(1.-.59*W.z)+float3(.017,.009,.005)*W.x+.029*W.w*A.r+W.y*.055;""",E=old['EMISSIVE_COLOR'],W=w,A=broad,D=fine),'EMISSIVE_COLOR')
+""" if not rock else """return E*(1.-.59*W.z)+float3(.017,.009,.005)*W.x+.029*W.w*A.r+W.y*.055;"""
+ body,expr=response.rsplit('return ',1)
+ bind(custom('bounce',3,37,2870,body+graphite(expr.strip().rstrip(';'),True),E=old['EMISSIVE_COLOR'],W=w,A=broad,D=fine,P=pos),'EMISSIVE_COLOR')
  # Tangent-space normal from the physical height gradient (centimetres).
  grad=custom('relief',3,-421,3220,"""
 float h=(.018*W.x+.066*W.w+.39*W.y-.24*W.z)+(.017*W.x+.016*W.z)*(D.b-.5);

@@ -27,20 +27,31 @@
 namespace
 {
 constexpr int W=1200,H=960;
-constexpr float RainX0=79,RainX1=388;
-constexpr float X0=585,X1=1004,Y0=249,Gap=111;
-constexpr int FirstLevel=4, Center=FirstLevel+5,DefaultsIndex=Center+1,ExitRoom=Center+2,Close=Center+3;
-constexpr float RowHeight=5*Gap/FirstLevel;
-constexpr float RoomY(int I){return Y0-Gap*.5f+(I+.5f)*RowHeight;}
+enum ERoomRow { ViewRow, RecenterRow, SnapRow, SpeedRow, RainSwitch, RainLevel, WindLevel, RoomLight, NightRow,
+                MasterRow, RoofRow, ExteriorRow, RunoffRow, WindRow, CityRow, RailRow, MotorsRow, EquipmentRow,
+                PillowRow, DefaultsIndex, ExitRoom, Close, RowCount };
+constexpr float LeftTrack=78,RightTrack=636,Track=368;
 constexpr double PanelCentimetersPerPixel=.078;
+float RowY(int I){
+    if(I<MasterRow)return 190+65*I+(I>=RainSwitch?39:0);
+    return 190+69*(I-MasterRow);
+}
+int LevelIndex(int I){
+    constexpr int IDs[]={-1,-1,-1,-1,-1,-1,7,4,-1,0,1,2,3,6,8,5,9,10};
+    static_assert(UE_ARRAY_COUNT(IDs)==PillowRow);
+    return I>=0&&I<PillowRow?IDs[I]:-1;
+}
 int Hit(FVector2D P){
     if(P.X<0||P.X>W||P.Y<0||P.Y>H)return -1;
-    if(P.X>=1050&&P.Y<137)return Close;
-    if(P.Y>=765&&P.Y<856&&P.X>48&&P.X<=1154)return P.X<414?Center:(P.X<797?DefaultsIndex:ExitRoom);
-    if(P.X>47&&P.X<525)
-        for(int I=0;I<FirstLevel;++I)if(FMath::Abs(P.Y-RoomY(I))<RowHeight*.5f-7)return I;
-    if(P.X>551&&P.X<1155)
-        for(int I=0;I<5;++I)if(FMath::Abs(P.Y-Y0-I*Gap)<51)return I+FirstLevel;
+    if(P.X>=1050&&P.Y<125)return Close;
+    if(P.Y>=795&&P.Y<=875&&P.X>=48&&P.X<1152){
+        int Cell=int(P.X-48)/376;
+        return P.X-48-Cell*376<352?PillowRow+Cell:-1;
+    }
+    for(int I=0;I<PillowRow;++I){
+        float X=I<MasterRow?48:606;
+        if(P.X>=X&&P.X<X+540&&FMath::Abs(P.Y-RowY(I))<=(I<MasterRow?31:34))return I;
+    }
     return -1;
 }
 FVector2D Project(const FTransform& Frame,const FTransform& Wand)
@@ -89,46 +100,43 @@ public:
         Label(459,52,TEXT("ROOM SETTINGS"),18,Sub,true);
         Box(1074,33,78,78,39,S->Highlight==Close?Hover:Card);
         Line({{1099,58},{1127,86}},5,Text); Line({{1127,58},{1099,86}},5,Text);
-        Box(49,133,1102,2,1,Hex(TEXT("34504C")));
-        Label(56,149,TEXT("ROOM & VIEW"),20,Teal,true);
-        Label(564,149,TEXT("SOUND & LIGHT"),20,Gold,true);
-        const TCHAR* Names[]={TEXT("Rain"),TEXT("View"),TEXT("Snap turn"),TEXT("Glide speed")};
+        Label(54,115,TEXT("VIEW & MOVEMENT"),19,Teal,true);
+        Label(54,414,TEXT("WEATHER & LIGHT"),19,Teal,true);
+        Label(612,115,TEXT("SOUND"),19,Gold,true);
         const TCHAR* Seats[]={TEXT("Daybed"),TEXT("Window"),TEXT("Pillow"),TEXT("Reading nook"),TEXT("Railing")};
         const TCHAR* Speeds[]={TEXT("Slow"),TEXT("Normal"),TEXT("Brisk")};
         const TCHAR* Turns[]={TEXT("15°"),TEXT("30°"),TEXT("45°")};
-        const TCHAR* Values[]={nullptr,Seats[S->Seat],Turns[S->Turn],Speeds[S->Speed]};
-        const TCHAR* Levels[]={TEXT("Master volume"),TEXT("Roof rain"),TEXT("City & rail"),TEXT("Eaves & runoff"),TEXT("Room lighting")};
-        for(int I=0;I<FirstLevel;++I){
-            const float Y=RoomY(I),Height=RowHeight-18;
-            Box(48,Y-Height*.5f,476,Height,17,S->Highlight==I?Hover:Card);
-            if(I==0){
-                Label(74,Y-40,TEXT("Rain intensity"),23,Text);
-                const float Knob=RainX0+(RainX1-RainX0)*S->Rain/1000.f;
-                Box(RainX0,Y+17,RainX1-RainX0,11,5,Hex(TEXT("49665F")));
-                if(Knob>RainX0)Box(RainX0,Y+17,Knob-RainX0,11,5,Teal);
-                Box(Knob-16,Y+6,32,32,16,S->Drag==0?Gold:Text);
-                Label(410,Y-11,FString::Printf(TEXT("%d%%"),(S->Rain+5)/10),23,Teal,true);
+        const TCHAR* Names[]={TEXT("View"),TEXT("Recenter view"),TEXT("Snap turn"),TEXT("Glide speed"),
+            TEXT("Rain"),TEXT("Rain intensity"),TEXT("Wind intensity"),TEXT("Room lighting"),S->LightsOut?TEXT("Lights on"):TEXT("Lights out"),
+            TEXT("Master volume"),TEXT("Roof rain"),TEXT("Exterior rain"),TEXT("Eaves & runoff"),TEXT("Wind"),TEXT("City ambience"),TEXT("Train"),TEXT("Passing motors"),TEXT("Workshop hum")};
+
+        const TCHAR* Values[]={Seats[S->Seat],TEXT(""),Turns[S->Turn],Speeds[S->Speed],S->Rain?TEXT("On"):TEXT("Off")};
+        for(int I=0;I<PillowRow;++I){
+            const float Y=RowY(I),X=I<MasterRow?48:606;
+            const auto Accent=I<MasterRow?Teal:Gold;
+            const float Half=I<MasterRow?31:34;
+            Box(X,Y-Half,540,Half*2,15,S->Highlight==I?Hover:Card);
+            const int L=LevelIndex(I);
+            if(I==RainLevel||L>=0){
+                const float Percent=L<0?S->Rain*.1f:S->Levels[L]*5.f;
+                const float Start=X+30,Knob=Start+Track*Percent/(L<0?S->MaxRain*.1f:S->LevelLimit(L)*5.f);
+                Label(X+23,Y-31,Names[I],20,Text);
+                Box(Start,Y+15,Track,9,4,Hex(TEXT("526A68")));
+                if(Knob>Start)Box(Start,Y+15,Knob-Start,9,4,Accent);
+                Box(Knob-13,Y+6,26,26,13,S->Drag==I?Accent:Text);
+                const FString Value=FString::Printf(TEXT("%d%%"),FMath::RoundToInt(Percent));
+                Label(X+425,Y-18,Value,22,Accent,true);
             }else{
-                Label(74,Y-23,Names[I],25,Text);
-                Label(287,Y-22,Values[I],I==1 && S->Seat==3?19:24,Teal,true);
-                Line({{480,Y-10},{490,Y},{480,Y+10}},4,Sub);
+                Label(X+23,Y-20,Names[I],23,Text);
+                if(I<=RainSwitch)Label(X+268,Y-19,Values[I],20,Accent,true);
+                if(I!=NightRow&&I!=RecenterRow)Line({{X+496,Y-9},{X+506,Y},{X+496,Y+9}},4,Sub);
             }
         }
-        for(int I=0;I<5;++I){
-            const float Y=Y0+I*Gap;
-            if(S->Highlight==FirstLevel+I)Box(551,Y-46,605,96,16,Hover);
-            Label(575,Y-40,Levels[I],23,Text);
-            float P=X0+(X1-X0)*S->Levels[I]/(I==4?30.f:20.f);
-            Box(X0,Y+17,X1-X0,11,5,Hex(TEXT("49665F")));
-            if(P>X0)Box(X0,Y+17,P-X0,11,5,Gold);
-            Box(P-16,Y+6,32,32,16,S->Drag==I+FirstLevel?Teal:Text);
-            Label(1040,Y-11,FString::Printf(TEXT("%d%%"),S->Levels[I]*5),23,Gold,true);
-        }
-        const TCHAR* Buttons[]={TEXT("Recenter view"),TEXT("Reset defaults"),S->Confirm?TEXT("Confirm exit"):TEXT("Exit")};
+        const TCHAR* Buttons[]={TEXT("Reset pillows"),TEXT("Reset defaults"),S->Confirm?TEXT("Confirm exit"):TEXT("Exit")};
         for(int I=0;I<3;++I){
             const float X=48+376*I;
-            Box(X,769,350,82,17,S->Highlight==I+Center?Hover:Card);
-            Label(X+(I==2?(S->Confirm?74:142):60),786,Buttons[I],24,I==2?Gold:Text,true);
+            Box(X,795,350,80,17,S->Highlight==I+PillowRow?Hover:Card);
+            Label(X+(I==2?(S->Confirm?74:142):60),814,Buttons[I],23,I==2?Gold:Text,true);
         }
         Label(53,886,S->Stereo?TEXT("Point and squeeze to select or drag.    Menu closes this panel."):TEXT("Tab or ↑ ↓ to focus     ← → to adjust     Enter to select     M to close"),19,Sub);
         if (S->Cursor.X>0 && S->Cursor.X<W && S->Cursor.Y>0 && S->Cursor.Y<H)
@@ -151,7 +159,7 @@ void AUndercroftPawn::Redraw(){
     }
 }
 void AUndercroftPawn::ShowPanel(bool Show){
-    CancelMotion();
+    ReleasePillows();CancelMotion();
     Open=Show;Confirm=false;Block=true;Drag=-1;Highlight=0;KeyFocus=true;Cursor={-1,-1};
     auto* PC=Cast<APlayerController>(GetController());
     if(!Open){
@@ -189,26 +197,30 @@ void AUndercroftPawn::ShowPanel(bool Show){
     Panel->SetComponentTickEnabled(true);Panel->SetVisibility(true);Redraw();
 }
 void AUndercroftPawn::Slider(int I,int Value){
-    const int N=FMath::Clamp(Value,0,I==4?30:20);
-    if(Levels[I]==N)return;
+    const int N=FMath::Clamp(Value,0,LevelLimit(I));
+    if(Levels[I]==N && !(I==4&&LightsOut))return;
+    if(I==4)LightsOut=false;
     Levels[I]=N;ApplyLevels();Changed();
 }
+void AUndercroftPawn::ResetDefaults(){
+    ResetPillows();
+    Speed=Turn=1;Rain=LastRain=1000;LightsOut=false;
+    for(int& V:Levels)V=20;
+    ApplyLevels();ApplyRain();
+    Choose(0);Changed();ShowPanel(false);
+}
 void AUndercroftPawn::Activate(int I,int Step){
-    if(I!=ExitRoom)Confirm=false;
+    if(I!=ExitRoom && Confirm){Confirm=false;Redraw();}
     switch(I){
-    case 0: SetRain(Rain+50*Step);return;
-    case 1: Choose((Seat+Step+ViewCount)%ViewCount);if(Open)ShowPanel(false);return;
-    case 2: Turn=(Turn+Step+3)%3;break;
-    case 3: Speed=(Speed+Step+3)%3;break;
-    case Center: Choose(Seat);ShowPanel(false);return;
-    case DefaultsIndex:{
-        ResetPillows();
-        Speed=1;
-        Turn=1;Rain=LastRain=1000;
-        for(int& V:Levels)V=20;
-        ApplyLevels();ApplyRain();
-        Choose(0);Changed();ShowPanel(false);return;
-    }
+    case ViewRow: Choose((Seat+Step+ViewCount)%ViewCount);if(Open)ShowPanel(false);return;
+    case RecenterRow: Choose(Seat);ShowPanel(false);return;
+    case SpeedRow: Speed=(Speed+Step+3)%3;break;
+    case SnapRow: Turn=(Turn+Step+3)%3;break;
+    case RainSwitch: SetRain(Rain?0:LastRain);return;
+    case RainLevel: SetRain(Rain+Step*50);return;
+    case NightRow: ToggleLights();return;
+    case PillowRow: ResetPillows();Redraw();return;
+    case DefaultsIndex: ResetDefaults();return;
     case ExitRoom:
         if(!Confirm){Confirm=true;ConfirmUntil=GetWorld()->GetTimeSeconds()+5;Redraw();return;}
         ShowPanel(false);UKismetSystemLibrary::QuitGame(this,Cast<APlayerController>(GetController()),EQuitPreference::Quit,false);return;
@@ -231,14 +243,15 @@ bool AUndercroftPawn::PanelInput(APlayerController* PC,bool LeftMenu,bool RightM
         return true;
     }
     if(!Open)return false;
-    if(Key(EKeys::Up)||Key(EKeys::Down)||Key(EKeys::Tab)){
-        Highlight=(FMath::Max(Highlight,0)+(Key(EKeys::Up)?Close:1))%(Close+1);KeyFocus=true;Cursor={-1,-1};Drag=-1;Redraw();return true;
+    if(Drag<0 && (Key(EKeys::Up)||Key(EKeys::Down)||Key(EKeys::Tab))){
+        Highlight=Highlight<0?(Key(EKeys::Up)?RowCount-1:0):(Highlight+(Key(EKeys::Up)?RowCount-1:1))%RowCount;KeyFocus=true;Cursor={-1,-1};Drag=-1;Redraw();return true;
     }
-    if(Key(EKeys::Left)||Key(EKeys::Right)||Key(EKeys::Enter)||Key(EKeys::SpaceBar)){
+    if(Drag<0 && (Key(EKeys::Left)||Key(EKeys::Right)||Key(EKeys::Enter)||Key(EKeys::SpaceBar))){
         const int D=Key(EKeys::Left)?-1:1;
         KeyFocus=true;Cursor={-1,-1};
-        if(Highlight>=FirstLevel&&Highlight<Center)Slider(Highlight-FirstLevel,Levels[Highlight-FirstLevel]+D);
-        else if(Highlight<FirstLevel||Key(EKeys::Enter)||Key(EKeys::SpaceBar))Activate(Highlight,D);
+        const int L=LevelIndex(Highlight);
+        if(L>=0){Confirm=false;Slider(L,Levels[L]+D);Redraw();}
+        else if((Highlight<=NightRow&&Highlight!=RecenterRow)||Key(EKeys::Enter)||Key(EKeys::SpaceBar))Activate(Highlight,D);
         return true;
     }
     FVector2D Aim[2]={{-1,-1},{-1,-1}};
@@ -256,20 +269,56 @@ bool AUndercroftPawn::PanelInput(APlayerController* PC,bool LeftMenu,bool RightM
         if(Press[0]||Press[1]){Hand=Press[0]?0:1;KeyFocus=false;}
         else if(Hit(Aim[Hand])<0&&Hit(Aim[1-Hand])>=0)Hand=1-Hand;
     }
-    if(KeyFocus && !Stereo)return true;
+    if(KeyFocus && !Stereo){
+        float DX=0,DY=0;PC->GetInputMouseDelta(DX,DY);
+        if(DX==0 && DY==0)return true;
+        KeyFocus=false;
+    }
     const FVector2D P=Aim[Hand];
     if(Drag>=0&&(!Held[Hand]||!Tracked[Hand])){Drag=-1;if(Dirty)Save();Redraw();}
     int I=Drag>=0?Drag:Hit(P);
     if(!KeyFocus||I>=0){
         if(!Cursor.Equals(P,.5)||Highlight!=I){Cursor=P;Highlight=I;Redraw();}
     }
-    if(Press[Hand]&&Drag<0){
-        if(I==0||(I>=FirstLevel&&I<Center)){Confirm=false;Drag=I;}
+    if(Press[Hand]&&Drag<0&&Tracked[Hand]){
+        if(I==RainLevel||LevelIndex(I)>=0){Confirm=false;Drag=I;}
         else if(I>=0){Activate(I);return true;}
     }
     if(Drag>=0&&P.Y>=0&&P.Y<H){
-        if(Drag==0)SetRain(FMath::RoundToInt(1000.*(P.X-RainX0)/(RainX1-RainX0)));
-        else Slider(Drag-FirstLevel,FMath::RoundToInt((Drag==Center-1?30.:20.)*(P.X-X0)/(X1-X0)));
+        if(Drag==RainLevel)SetRain(FMath::RoundToInt(MaxRain*(P.X-LeftTrack)/Track));
+        else Slider(LevelIndex(Drag),FMath::RoundToInt(LevelLimit(LevelIndex(Drag))*(P.X-(Drag<MasterRow?LeftTrack:RightTrack))/Track));
     }
     return true;
+}
+
+void AUndercroftPawn::ToggleLights(){
+    LightsOut=!LightsOut;
+    ApplyLevels();Changed();
+}
+
+void AUndercroftPawn::CheckPanel(bool& Ok){
+    for(int I=0; I<PillowRow; ++I) Ok &= Hit({I<MasterRow?255.:850.,RowY(I)})==I;
+    for(int I=0;I<3;++I) Ok &= Hit({220.+376.*I,835.})==PillowRow+I;
+    Ok &= Hit({1110.,72.})==Close;
+    Activate(ExitRoom);Ok &= Confirm;
+    Activate(PillowRow);Ok &= !Confirm;
+    const int Bright=Levels[4];
+    Slider(4,8);Activate(NightRow);Ok &= LightsOut && Levels[4]==8;
+    Activate(NightRow);Ok &= !LightsOut && Levels[4]==8;
+    Slider(4,Bright);
+    Slider(7,25);
+    int WeatherChannels=0;
+    for(auto& Ref:RainMats)if(auto* M=Ref.Get()){
+        const FName Name=M->GetMaterial()->GetFName();
+        if(Name=="M_PaneRain" || Name=="M_ValleyRain"){
+            WeatherChannels |= Name=="M_PaneRain"?1:2;
+            Ok &= M->K2_GetScalarParameterValue(TEXT("WindGain"))==1.25f;
+        }
+    }
+    Ok &= WeatherChannels==3;
+    Slider(5,6);Slider(2,3);ToggleLights();Save();Load();
+    Ok &= Levels[7]==25 && Levels[5]==6 && Levels[2]==3 && LightsOut;
+    ToggleLights();Slider(7,20);Slider(5,20);Slider(2,20);
+    SetRain(1250);Activate(RainSwitch);Ok &= Rain==0;
+    Activate(RainSwitch);Ok &= Rain==1250;
 }

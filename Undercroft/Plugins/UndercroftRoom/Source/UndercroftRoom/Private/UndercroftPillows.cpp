@@ -42,7 +42,8 @@ void AUndercroftPawn::SetupLounge()
         C->SetCollisionObjectType(ECC_PhysicsBody);
         C->SetCollisionResponseToAllChannels(ECR_Ignore);
         C->SetCollisionResponseToChannel(ECC_PhysicsBody,ECR_Block);
-        C->SetCollisionResponseToChannel(ECC_WorldStatic,ECR_Block);
+        // The room's render meshes can have broad automatically generated hulls.
+        // Only other pillows and the fitted supports below should stop a throw.
         C->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
         C->SetPhysMaterialOverride(Linen);
         C->SetMassOverrideInKg(NAME_None,.68f,true);
@@ -62,7 +63,7 @@ void AUndercroftPawn::SetupLounge()
         C->SetWorldLocation(FVector(X,Y,Z));
         C->SetWorldRotation(FRotator(0,Yaw,0));
         C->InitBoxExtent(.5*FVector(Dx,Dy,Dz));
-        C->SetCollisionObjectType(ECC_WorldStatic);
+        C->SetCollisionObjectType(ECC_PhysicsBody);
         C->SetCollisionResponseToAllChannels(ECR_Ignore);
         C->SetCollisionResponseToChannel(ECC_PhysicsBody,ECR_Block);
         C->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);

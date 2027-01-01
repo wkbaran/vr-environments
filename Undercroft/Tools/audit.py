@@ -7,7 +7,7 @@ reg=u.AssetRegistryHelpers.get_asset_registry()
 reg.wait_for_completion()
 e=u.EditorAssetLibrary
 opts=u.AssetRegistryDependencyOptions(include_hard_package_references=True,include_soft_package_references=True)
-queue=['/Game/Undercroft/Maps/L_Undercroft','/Game/Undercroft/Materials/M_UndercroftPanel']
+queue=['/Game/Retreat/V2/Nocturne/Audio/A_TerraceAir','/Game/Undercroft/Maps/L_Undercroft','/Game/Undercroft/Materials/M_UndercroftPanel']
 queue.extend('/Game/'+f.relative_to(p/'Content').with_suffix('').as_posix() for f in (p/'Content/Retreat/Movement').glob('*.uasset'))
 seen=set();missing=set()
 for package in queue:
@@ -25,12 +25,12 @@ for k in ['A_CanopyRain','A_Express','A_DuctedFan','A_Downpipe','A_Extractor','A
  assert '/Game/Undercroft/Audio/'+k in seen,k
 assert not any(k.split('/')[2] in ['PrivateLinen', 'CyberpunkUrbanEssentials', 'CitySampleBuildings', 'BenchTableProps'] for k in seen)
 assert '/Game/Undercroft/Meshes/SM_Down' in seen
-for k in ['ReturnDuct','BenchExtract','FeedLines','Dogleg','HighBay','SalvagedLights','CableSwags','RiserCaps']:
+for k in ['ReturnDuct','BenchExtract','FeedLines','Dogleg','CableSwags','RiserCaps']:
  assert '/Game/Undercroft/Meshes/SM_'+k in seen
 assert '/Game/Undercroft/Materials/Inspection/M_Glow' in seen
 assert '/Game/Undercroft/Meshes/SM_RelayShell' not in seen
 assert '/Game/Undercroft/Maps/LS_PatioLights' in seen
-for name in ['NightNetwork','DispatchSlips','BayGuard','MarketDeck','NightSupper','QuaySupper','ShutterBay','WashLine0','WashLine1','WashLine2','GalleyFit','ZoneDials','PantryTray','GardenRack','ServicePanel','Gyoza','DryMugs','TagLamp','Supplies0','Supplies1','Supplies2','Supplies3','Mends','ServiceBoard','PlyLoft','TradingPC','PorchLamp','ColdLetters','Peripherals','Apron','LowerWard','QuayReturns']:
+for name in ['NightNetwork','DispatchSlips','BayGuard','MarketDeck','NightSupper','QuaySupper','ShutterBay','WashLine0','WashLine1','WashLine2','GalleyFit','ZoneDials','PantryTray','GardenRack','ServicePanel','Gyoza','DryMugs','TagLamp','Supplies0','Supplies1','Supplies2','Supplies3','Mends','ServiceBoard','PlyLoft','TradingPC','PorchLamp','ColdLetters','Peripherals','Apron','LowerWard']:
  assert '/Game/Undercroft/Meshes/SM_'+name in seen,name
 for name in ['NightNetwork','DispatchSlips','QuayMarket','Alloy_R','Flax_R','Twill_R','Pile_R','Walnut_R']:
  assert '/Game/Undercroft/Textures/T_'+name in seen,name
@@ -47,4 +47,6 @@ for k in ('Steel','Skin','Rust','Metal','Dark','Concrete'):
  assert '/Game/Undercroft/Materials/M_Outside'+k in seen,k
 assert not any(x.startswith('/Game/PrivateABKit/') for x in seen)
 assert '/Game/Undercroft/Textures/T_BottlePrint' in seen
+for k in ['BayLights', 'CabinetEnds', 'CardCart', 'HungNotice', 'JoinedBay', 'Junctions', 'LockerThrow', 'PipeBands', 'ServiceDrain', 'SlottedRack', 'StairSconce']:
+ assert '/Game/Undercroft/Entry/SM_'+k in seen,k
 print('GRAPH_PASS')

@@ -59,7 +59,8 @@ if(P.z>39.18 && P.z<44.52 && abs(P.x+134.)<28.1 && abs(P.y+15.48)<54.1){
 if(abs(P.z-85.7)<.09 && P.y< -344.04 && P.y> -416.2 && abs(P.x+433.3)<153.1){
  float lip=1.-smoothstep(.24,3.5,-344.1-P.y);
  float spot=1.-smoothstep(4.,21.,length(P.xy-float2(-498.,-380.)));
- float scorch=1.-smoothstep(.4,1.35,abs(length(P.xy-float2(-524.,-390.))-8.2));
+ // The workbench mug has a 3.56 cm foot radius. Leave the previous set-down slightly offset.
+ float scorch=1.-smoothstep(.18,.55,abs(length(P.xy-float2(-524.,-390.))-3.65));
  float spill=saturate(.44*stain+.36*spot+.52*scorch*chips);
  c*=1.-spill;
  c=lerp(c,float3(.33,.18,.084),lip*chips*.88);
@@ -133,12 +134,14 @@ if(abs(P.x+814.55)<.27 && P.z>88.9 && P.z<157.5){
 }
 """
 patches['Concrete']="""
-if(P.x<0. && P.z>0. && P.z<439.){
+// Fade wall wear out below the 439 cm soffit to avoid a coplanar cutoff.
+if(P.x<0. && P.z>0. && P.z<438.){
+ float wall=1.-smoothstep(409.,437.,P.z);
  float base=1.-smoothstep(10.,65.,P.z);
  float joint=1.-smoothstep(.4,8.,abs(frac(P.z/101.+.5)-.5)*101.);
- float tide=saturate(.52*stain+.47*base+.26*joint);
+ float tide=wall*saturate(.52*stain+.47*base+.26*joint);
  c*=1.-tide*.68;
- c=lerp(c,float3(.139,.084,.05),smoothstep(.39,.87,chips*stain)*.43);
+ c=lerp(c,float3(.139,.084,.05),smoothstep(.39,.87,chips*stain)*.43*wall);
  r+=.21*tide;
 }
 """
@@ -166,18 +169,6 @@ if(abs(P.z)<.09 && P.x< -110. && P.x> -820. && P.y> -420. && P.y<390.){
  float raw=traffic*smoothstep(.47,.87,stain+.39*chips);
  c=lerp(c,c*float3(1.6,1.7,1.82)+float3(.029,.013,.005),raw);
  r+=.18*raw;
-}
-if(P.z>44.33 && P.z<44.51 && abs(P.x+134.)<28.1 && abs(P.y+15.48)<54.1){
- float2 q=P.xy-float2(-153.,27.4);
- float v=abs(q.x+.078*q.y+.18*sin(q.y*1.04)+.082*sin(q.y*3.71));
- float aa=max(.041,.59*fwidth(P.x)+.14*fwidth(P.y));
- float fracture=(1.-smoothstep(.092-aa,.092+aa,v))*min(1.,.164/aa) * smoothstep(-6.,-1.,q.y);
- float2 bow=abs(q-float2(.03,1.47));
- float joint=1.-smoothstep(-aa,aa,max(bow.x-2.43,bow.y-.54-.292*bow.x));
- c=lerp(c,float3(.042,.016,.007),.84*fracture*(1.-joint));
- float grain=sin(15.*q.y+.38*sin(3.3*q.y+q.x))*(1.-smoothstep(.05,.28,fwidth(q.y)));
- c=lerp(c,float3(.07,.028,.011)*(.96+.126*grain+.17*chips),joint);
- r+=.14*joint;
 }
 """
 patches['Rust']+="""
@@ -280,7 +271,7 @@ def commit():
  assert u.EditorAssetLibrary.save_loaded_asset(m,False)
 def sky():
  import runpy
- tag='// Bay clouds v1'
+ tag='// Bay clouds v2'
  wind=runpy.run_path(str(p/'Tools/driving_rain.py'))['wind']
  code=tag+'\n'+wind('T')+"""
 float3 ray=-normalize(V);
@@ -304,14 +295,17 @@ float2 sum=0.;
 }
 float low=smoothstep(.32,.72,sum.x+.087*(cover-.5)+.08*(sum.y-.5));
 float high=smoothstep(.16,.84,sum.y);
-float3 blue=float3(.055,.111,.173);
+// The backdrop lies beyond the fog cutoff. Keep its horizon in step with the height fog.
+float3 blue=lerp(float3(.078,.091,.11),float3(.103,.114,.131),Curtain);
 float3 bank=lerp(float3(.027,.059,.102),float3(.093,.166,.24),.28*high+.72*low);
 return lerp(blue,bank,.90*smoothstep(.19,.92,ray.z));
 """
  m.set_editor_property('is_sky',True)
  prior=previous('EMISSIVE_COLOR',tag)
  if prior:write(prior,code)
- else:bind(custom(code,dict(V=node('CameraVectorWS',-1200,0),T=node('Time',-1200,180)),3),'EMISSIVE_COLOR')
+ else:
+  curtain=node('ScalarParameter',-1200,360,parameter_name='RainCurtain',default_value=0.)
+  bind(custom(code,dict(V=node('CameraVectorWS',-1200,0),T=node('Time',-1200,180),Curtain=curtain),3),'EMISSIVE_COLOR')
 def tea():
  a=input_for('EMISSIVE_COLOR')
  code=a.get_editor_property('code')

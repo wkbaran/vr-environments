@@ -76,12 +76,12 @@ float3 spill=float3(.87,.009,.131)*exp(-length((p-float3(44,-27,-2))*float3(.16,
 float3 R=reflect(-V,N);
 float bank=smoothstep(.17,.94,cos(R.x*17.+R.y*24.+sin(.16*p.z)*.2));
 float band=smoothstep(.57,.95,sin(R.y*33.+R.x*12.));
-shell+=float3(.019,.044,.078)*bank*shade+spill*.32;
+shell+=float3(.019,.044,.078)*bank*shade+spill*.12;
 shell+=band*shade*float3(.056,.077,.119)*(.42+.58*smoothstep(-.45,.2,R.z));
 float occupancy=step(.42+.112*cos(id.y*.88+unit.x*.031)+.075*sin(unit.x*.64),seed);
 float3 lane=float3(.017,.34,1.)*exp(-length((p-float3(169.,3.,2.))*float3(.081,.063,.043)))+float3(1.,.022,.151)*exp(-length((p-float3(108.,97.,2.))*float3(.116,.074,.056)));
-lane+=float3(.55,.016,.65)*exp(-length((p-float3(44.,-26.,2.))*float3(.23,.18,.18)));
-shell+=lane*(.156+.218*shade);
+lane+=float3(.19,.022,.16)*exp(-length((p-float3(44.,-26.,2.))*float3(.23,.18,.18)));
+shell+=lane*(.092+.097*shade);
 light=lerp(light,lerp(float3(.81,.35,.155),float3(.223,.66,.81),district),.495);
 // A few intensely lit rooms on otherwise closed floors.
 float suite=step(.835,frac(seed*86.42))*step(.46,seed)*step(.29,circuit);
@@ -143,8 +143,8 @@ aged=lerp(aged,shadeColor,.8*curtains*shade);
 aged*=lerp(float3(.83,.96,1.12),float3(1.15,.91,.72),smoothstep(.24,.71,lease));
 aged*=1.-.47*bandJoint;
 c=lerp(c,aged,nearField);
-float3 skyline=float3(.018,.098,.161)+float3(.106,.019,.091)*smoothstep(.1,.81,sin(p.y*.027+R.x*3.4));
-float mist=1.-exp(-max(dist-99.,0.)*.0059-max(-p.z-4.,0.)*.019);
+float3 skyline=float3(.067,.083,.108)+float3(.024,.015,.014)*smoothstep(.1,.81,sin(p.y*.027+R.x*3.4));
+float mist=1.-exp(-max(dist-115.,0.)*.0036-max(-p.z-7.,0.)*.009);
 return lerp(c,skyline,mist*.94);
 """
 dusk=runpy.run_path(str(root/'Tools/dusk.py'))
@@ -152,6 +152,7 @@ roomPins=dusk['room_sources'](E)
 facade=facade.replace('c=lerp(c,aged,nearField);',(dusk['rooms'] if roomPins else '')+'\nc=lerp(c,aged,nearField);')
 weather=runpy.run_path(str(root/'Tools/driving_rain.py'))
 beads=weather['pane']
+facade=facade.replace('return lerp(c,skyline,mist*.94);',weather['graphite']('lerp(c,skyline,mist*.94)',True))
 # Optics
 finish=runpy.run_path(str(root/'Tools/workshop_finish.py'),init_globals={'library_only':True})
 mats={}
@@ -303,10 +304,10 @@ return float3(.014,.041,.074)+lights*.75*(.57+.43*cos(P.z*.116));''',dict(P=pos(
   send(constant(.146),'OPACITY')
  elif k=='Glass':
   unlit();transparent()
-  # SolenneRoom rebases these parameters when the slider changes, including mid-drain.
+  # UndercroftRoom rebases these parameters when the slider changes, including mid-drain.
   film=h(m,'float tau=B>A?S:R; return B+(A-B)*exp(-max(0.,T-At)/max(.01,tau));',dict(A=scalar('FilmFrom',1),B=scalar('FilmTo',1),S=scalar('SoakTime',.68),R=scalar('DrainTime',1.93),At=scalar('FilmAt',0),T=clock()),1)
   prop(m,refraction_method=u.RefractionMode.RM_2D_OFFSET)
-  lens=h(m,beads,dict(P=pos(),V=node(m,'CameraVectorWS',-831,104),T=clock(),D=film),4)
+  lens=h(m,beads,dict(P=pos(),V=node(m,'CameraVectorWS',-831,104),T=clock(),D=film,WindGain=scalar('WindGain',1)),4)
   wet=h(m,'return A.r;',dict(A=lens),1)
   send(h(m,'return A.gb;',dict(A=lens),2),'REFRACTION')
   send(wet,'OPACITY')
@@ -324,10 +325,10 @@ return tint+bounce*float3(.83,.78,.72)*(1.-.4*saturate(wet-.08))+catchLight*bead
   unlit();transparent()
   uv=node(m,'TextureCoordinate',-1470,412)
   density=scalar('RainDensity',1)
-  send(vec([.29,.56,.85]),'EMISSIVE_COLOR')
+  send(vec([.46,.58,.72]),'EMISSIVE_COLOR')
   send(h(m,weather['opacity'],dict(P=pos(),UV=uv,D=density),1),'OPACITY')
   wp=pos();prop(wp,world_position_shader_offset=u.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
-  send(h(m,weather['flight'],dict(P=wp,UV=uv,T=clock(),D=density)),'WORLD_POSITION_OFFSET')
+  send(h(m,weather['flight'],dict(P=wp,UV=uv,T=clock(),D=density,WindGain=scalar('WindGain',1),Stop=scalar('StopAt',-1))),'WORLD_POSITION_OFFSET')
 
  elif k=='Gutter':
   unlit();transparent()

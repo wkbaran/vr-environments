@@ -21,6 +21,7 @@ class AUndercroftPawn : public APawn
 {
     GENERATED_BODY()
 public:
+    static constexpr int32 MaxRain=1250;
     static constexpr int32 Railing=4, ViewCount=5;
     AUndercroftPawn();
     virtual void Tick(float Dt) override;
@@ -48,9 +49,19 @@ private:
     TArray<FSound> Sounds;
     TArray<FLight> Lights;
     TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> RainMats, Lamps;
-    // Master, roof, forest, eaves, lanterns. Unit steps of five percent.
-    int Levels[5]={20,20,20,20,20};
+    // Five percent steps. Keep channel order aligned with Items and LevelIndex.
+    int Levels[11]={20,20,20,20,20,20,20,20,20,20,20};
+    int LevelLimit(int I) const {return I==4?30:I==7?25:20;}
+    UPROPERTY() TObjectPtr<class UAudioComponent> WindLoop;
+    bool LightsOut=false;
+    void ToggleLights();
+    void ResetDefaults();
+    void CheckPanel(bool& Ok);
     int Seat=0, Speed=1, Turn=1;
+    TWeakObjectPtr<class UExponentialHeightFogComponent> RainHaze;
+    TWeakObjectPtr<class UMaterialInstanceDynamic> StormSky;
+    float Haze=0.f,LastDepth=-1.f,HazeStep=0.f;
+    void UpdateRainHaze(float Dt,bool Initial=false);
     int Rain=1000, LastRain=1000;
     bool Ready=false, Stereo=false, Seated=true;
     bool Open=false, MenuHeld=false, Block=false, KeyFocus=true, Confirm=false;

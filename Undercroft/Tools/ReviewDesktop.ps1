@@ -11,7 +11,7 @@ if($status -ne 0){exit $status}
 # The Unreal process can exit successfully even if an in-game regression test fails.
 $checks=@('origin test PASS','glide exits, speeds, dead zone, long frame and barriers PASS',
           'glide speed and snap controls PASS','panel waits for pad release PASS',
-          'settings round trip passed','rail alignment, hold and cycle PASS','pillow test PASS')
+          'settings round trip passed','rail alignment, glide, teleport, boundaries and cycle PASS','pillow test PASS')
 foreach($test in $checks){
  if(-not (Select-String -LiteralPath $reviewLog -SimpleMatch "Undercroft $test" -Quiet)){
   throw "Failed or incomplete Undercroft review. Expected $test"

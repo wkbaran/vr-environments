@@ -65,8 +65,11 @@ def bent(k,x,y,z,w,h,phase):
 for x,y,w,d in [(-3,-.15,6,8.1),(-7.1,1.02,2.2,5.76)]:
  b('Concrete',x,y,-.24,w,d,.237);b('Concrete',x,y,4.07,w,d,.17)
 for x,y,w,d in [(-4.1,3.995,8.22,.19),(-3,-4.295,6,.19),(-8.295,1.02,.19,5.78),(-6.095,-3.03,.19,2.34),(-7.1,-1.955,2.2,.19)]:
- b('Concrete',x,y,0,w,d,4.07)
- b('Steel',x,y,.01,w+.067,d+.067,.15)
+ # Close the stepped lift return against the slab behind the plank joints.
+ # Leave the top of the kick plate and the ceiling datum unchanged.
+ lap=.04 if y in (-1.955,-3.03) else 0.
+ b('Concrete',x,y,-lap,w,d,4.07+lap)
+ b('Steel',x,y,.01-lap,w+.067,d+.067,.15+lap)
  for i in range(1,4):b('Skin',x,y,i*1.01,w+.01,d+.01,.014)
 for i in range(27):
  for j in range(5):

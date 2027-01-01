@@ -38,3 +38,9 @@ The enhanced project uses [Workshop Props Vol. 1](https://www.fab.com/listings/2
 ## Bay 17 galley and shelf update
 
 The cabinetry, copper fixtures, dinner setting, workshop stock, lamp and public cooktop controls are original procedural models. The printed labels use fictional brands and original artwork generated with Windows drawing primitives and system fonts. The public wear material samples the existing procedural oxide texture. The gallery depicts the enhanced edition. No purchased electronics meshes or private project files are required.
+
+## Patio and repair pass
+
+[fit_entry.py](Tools/fit_entry.py) exports eleven original meshes to Art/Entry using Blender 5.3 and the public Meridian helpers. [repairs.py](Tools/repairs.py) installs them on the public map and refreshes the rain, exterior finishes and indoor wear. The wind channel uses a local copy of the repository’s A_TerraceAir sound from Solenne. It has no runtime dependency on the Solenne project.
+
+The tour shows the enhanced room. The public map keeps the original coat rack and workshop equipment. The imported outerwear, footwear, backpack and purchased bench props remain outside this checkout.
